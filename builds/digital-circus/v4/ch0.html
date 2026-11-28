@@ -410,6 +410,17 @@ function loop(){
 }
 
 // ───────────────────────── 시작 ─────────────────────────
+/** 앉은 서아 모델: 레포에서는 .glb, 아티팩트에서는 .glb를 못 올려서 base64 글자 파일을 되돌려 읽음. 둘 다 없으면 서아 없이 진행 */
+async function loadSeoaModel(){
+  const gl = new THREE.GLTFLoader();
+  const parse = buf => new Promise((res, rej) => gl.parse(buf, '', res, rej));
+  try { const r = await fetch('img/seoa-sit.glb'); if(r.ok) return await parse(await r.arrayBuffer()); } catch(e){}
+  try { const r = await fetch('img/seoa-sit.b64.txt'); if(r.ok){
+      const bin = atob((await r.text()).trim()), u = new Uint8Array(bin.length);
+      for(let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+      return await parse(u.buffer); } } catch(e){}
+  return null;
+}
 /** 그림·대본 불러오기 */
 async function load(){
   const img = src => new Promise((res,rej) => loader.load(src, t => res(px(t)), undefined, () => rej(new Error(src))));
@@ -418,7 +429,7 @@ async function load(){
   [TEX.drumWash, TEX.drumDry].forEach(t => t.center.set(.5,.5));   // 가운데를 축으로 돌림
   ['calm','smile','worry'].forEach(f => { new Image().src = `img/vn-seoa-${f}.png`; });   // 미리 받아 두기
   ['img/bg-bus.jpg','img/win-normal.jpg','img/win-wrong.jpg'].forEach(s => { new Image().src = s; });
-  TEX.seoaModel = await new Promise(res => new THREE.GLTFLoader().load('img/seoa-sit.glb', res, undefined, () => res(null)));   // 없으면 서아 없이 진행
+  TEX.seoaModel = await loadSeoaModel();
   // 비공개 아티팩트에서는 대본이 같은 폴더에 있음 → 먼저 시도, 없으면 레포의 비밀 폴더
   let r = await fetch('v4-ch0.ink').catch(() => null);
   if(!r || !r.ok) r = await fetch(INK_URL);

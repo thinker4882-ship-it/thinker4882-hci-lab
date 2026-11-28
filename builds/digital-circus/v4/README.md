@@ -43,7 +43,7 @@ v3 첫 판 후기 → 서사 깊이 파기(`../design/v3-why-chain.md`) → 말�
 
 ## 0장 다섯째 판 (11/29) — 서아 3D
 - 정웅 결정: 서아를 3D 모델로 의자에 앉힘. 앉은 서아 그림(배경 제거본 2259fa49-f77f-4f0a-86c2-afe1a181057c) → 힉스필드 image_to_3d(30크레딧, job 7062e2ee-7746-4d7a-ae2a-e88397c2f911) → `img/seoa-sit.glb`(정점 약 3.6만, 4.9MB). 뼈대·움직임 없이 앉은 자세로 굳은 모델.
-- 맡은 곳: `GLTFLoader` 스크립트(three r128 짝, MIT), `load()`에서 불러오기(없으면 서아 없이 진행), `seatSeoa`(키 1.25m로 맞추고 발을 바닥에, 세탁기 쪽을 보게, PS1 떨림 재질 적용).
+- 맡은 곳: `GLTFLoader` 스크립트(three r128 짝, MIT), `loadSeoaModel`(레포는 .glb, 아티팩트는 .glb를 못 올려서 base64 글자 파일 `img/seoa-sit.b64.txt`를 되돌려 읽음. 둘 다 없으면 서아 없이 진행), `seatSeoa`(키 1.25m로 맞추고 발을 바닥에, 세탁기 쪽을 보게, PS1 떨림 재질 적용).
 
 ## 해 본 결과
 (체험 뒤 채움)
