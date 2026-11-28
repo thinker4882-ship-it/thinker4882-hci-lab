@@ -11,6 +11,7 @@
   html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:'Noto Sans KR',system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
   canvas#view{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
   .layer{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:0;transition:opacity .9s}
+  #cg{object-fit:contain;background:#000}  /* 창틀까지 다 보이게 (패드 4:3에서도 잘리지 않음) */
   #bg.sway{animation:sway 6s ease-in-out infinite}
   @keyframes sway{0%,100%{transform:scale(1.04) translate(0,0)}50%{transform:scale(1.04) translate(-.4%,.3%)}}
   #dim{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .35s}
@@ -270,7 +271,8 @@ function buildLaundry(){
   clickable(bench,'의자',[-.45,.22],[-.45,.7,-2.6],'chair');
   // 서아 (서 있는 판 / 앉은 판)
   W.seoa = new THREE.Sprite(new THREE.SpriteMaterial({map:TEX.seoaStand, transparent:true, alphaTest:.5}));
-  W.seoa.center.set(.5,0); scene.add(W.seoa); placeSeoa('bench');   // 들어오자마자 앉아서 기다림
+  W.seoa.center.set(.5,0); scene.add(W.seoa); placeSeoa('bench');
+  W.seoa.visible = false;   // 2D 판은 시점 따라 어색해서 숨김 (3D 모델로 바꿀지 정웅 결정 대기). 대화는 미연시 창으로
   // 나 (카메라)
   W.pos = new THREE.Vector3(-3.1,0,1.4); W.yaw = -Math.PI/2 + .5; W.pitch = -.05; W.target = null; W.bob = 0;
 }
@@ -365,9 +367,9 @@ const EV = {
   async sit(){ W.sitDrop = -.45; },
   async timeskip(){ await fade(1,900); W.myDrum.visible = false; await sleep(800); await fade(0,900); },
   async flicker(){ for(const ms of [90,60,150]){ W.tubes.forEach(l=>l.intensity=0); await sleep(ms); W.tubes.forEach(l=>l.intensity=.75); await sleep(70); } },
-  async look_out(){ await turnTo([-4,1.5,-1.4]); await showCG('img/out-normal.jpg'); },
+  async look_out(){ await turnTo([-4,1.5,-1.4]); await showCG('img/win-normal.jpg'); },
   async look_back(){ $('cg').style.opacity = 0; stand.style.opacity = 1; await sleep(500); },
-  async outside_2(){ $('cg').style.opacity = 0; await turnTo([-4,1.5,-1.4]); await sleep(300); await showCG('img/out-wrong.jpg'); },
+  async outside_2(){ $('cg').style.opacity = 0; await turnTo([-4,1.5,-1.4]); await sleep(300); await showCG('img/win-wrong.jpg'); },
   async backdoor_open(){ $('cg').style.opacity = 0; for(let a=0;a<=.85;a+=.05){ W.back.rotation.y = -a; await sleep(30); } W.backLight.intensity = 2.4; },
   async go_through(){ W.ending = true; },
 };
@@ -401,7 +403,7 @@ async function load(){
     ['img/tex-floor.jpg','img/tex-washer.jpg','img/tex-vending.jpg','img/seoa-full.png','img/seoa-sit.png','img/tex-drum-wash.jpg','img/tex-drum-dry.jpg','img/tex-board.jpg'].map(img));
   [TEX.drumWash, TEX.drumDry].forEach(t => t.center.set(.5,.5));   // 가운데를 축으로 돌림
   ['calm','smile','worry'].forEach(f => { new Image().src = `img/vn-seoa-${f}.png`; });   // 미리 받아 두기
-  ['img/bg-bus.jpg','img/out-normal.jpg','img/out-wrong.jpg'].forEach(s => { new Image().src = s; });
+  ['img/bg-bus.jpg','img/win-normal.jpg','img/win-wrong.jpg'].forEach(s => { new Image().src = s; });
   // 비공개 아티팩트에서는 대본이 같은 폴더에 있음 → 먼저 시도, 없으면 레포의 비밀 폴더
   let r = await fetch('v4-ch0.ink').catch(() => null);
   if(!r || !r.ok) r = await fetch(INK_URL);
