@@ -59,6 +59,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- inkjs 2.3.2 full: Ink 대본을 브라우저에서 바로 컴파일·실행. 대사를 코드와 분리하려고 씀. MIT 라이선스 -->
 <script src="https://cdn.jsdelivr.net/npm/inkjs@2.3.2/dist/ink-full.js"></script>
+<!-- GLTFLoader (three r128 짝): 앉은 서아 3D 모델(.glb) 불러오기, MIT 라이선스 -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 // ───────────────────────── 설정 ─────────────────────────
 // 대본은 비밀 폴더에만 있음(스포일러 규칙). 서버 루트 = builds/digital-circus
@@ -272,10 +274,22 @@ function buildLaundry(){
   // 서아 (서 있는 판 / 앉은 판)
   W.seoa = new THREE.Sprite(new THREE.SpriteMaterial({map:TEX.seoaStand, transparent:true, alphaTest:.5}));
   W.seoa.center.set(.5,0); scene.add(W.seoa); placeSeoa('bench');
-  W.seoa.visible = false;   // 2D 판은 시점 따라 어색해서 숨김 (3D 모델로 바꿀지 정웅 결정 대기). 대화는 미연시 창으로
+  W.seoa.visible = false;   // 2D 판은 시점 따라 어색해서 안 씀 → 3D 모델로 의자에 앉힘
+  if(TEX.seoaModel) seatSeoa(TEX.seoaModel);
   // 나 (카메라)
   W.pos = new THREE.Vector3(-3.1,0,1.4); W.yaw = -Math.PI/2 + .5; W.pitch = -.05; W.target = null; W.bob = 0;
 }
+/** 앉은 서아 3D 모델을 의자 오른쪽에 앉히기: 키 1.25m로 맞추고, 엉덩이가 의자 높이(0.42m)에 오게, 세탁기 쪽을 바라보게 */
+function seatSeoa(gltf){
+  const m = gltf.scene; const b = new THREE.Box3().setFromObject(m), size = b.getSize(new THREE.Vector3());
+  const k = 1.25 / size.y; m.scale.setScalar(k);
+  const b2 = new THREE.Box3().setFromObject(m), c = b2.getCenter(new THREE.Vector3());
+  m.position.set(.5 - c.x, -b2.min.y + SEAT_DROP, .12 - c.z);
+  m.rotation.y = Math.PI;   // 모델의 앞(+z)이 세탁기(-z)를 보게
+  m.traverse(o => { if(o.isMesh){ o.castShadow = true; o.receiveShadow = true; psx(o.material); o.material.needsUpdate = true; } });
+  scene.add(m); W.seoa3d = m;
+}
+const SEAT_DROP = 0;   // 모델 발이 바닥에 닿는 기준 (앉은 그림이라 발이 바닥, 엉덩이가 의자 높이에 옴)
 /** 서아를 정해진 자리에 세우기 (대화가 시작될 때 화면이 어두워진 틈에 옮김) */
 const SEOA_SPOTS = { enter:[-2.6,2.2,'stand'], washer:[-1.1,-1.0,'stand'], dryer:[1.5,-.7,'stand'], vending:[2.7,1.3,'stand'], board:[2.9,1.1,'stand'],
                      bench:[.5,.16,'sit'], door:[-3.1,2.2,'stand'], backdoor:[2.7,-1.1,'stand'] };
@@ -404,6 +418,7 @@ async function load(){
   [TEX.drumWash, TEX.drumDry].forEach(t => t.center.set(.5,.5));   // 가운데를 축으로 돌림
   ['calm','smile','worry'].forEach(f => { new Image().src = `img/vn-seoa-${f}.png`; });   // 미리 받아 두기
   ['img/bg-bus.jpg','img/win-normal.jpg','img/win-wrong.jpg'].forEach(s => { new Image().src = s; });
+  TEX.seoaModel = await new Promise(res => new THREE.GLTFLoader().load('img/seoa-sit.glb', res, undefined, () => res(null)));   // 없으면 서아 없이 진행
   // 비공개 아티팩트에서는 대본이 같은 폴더에 있음 → 먼저 시도, 없으면 레포의 비밀 폴더
   let r = await fetch('v4-ch0.ink').catch(() => null);
   if(!r || !r.ok) r = await fetch(INK_URL);
