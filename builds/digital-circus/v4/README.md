@@ -77,3 +77,7 @@ v3 첫 판 후기 → 서사 깊이 파기(`../design/v3-why-chain.md`) → 말�
 | 1장 안 규칙 = 버티기 | `battle`(단계별 길이 `PHASE`, 막대 `[■■··]`), 몸이 다 깨지면 그 단계 다시 |
 | 마무리 = 시스템 개입 오류창 → 감정 없는 안내 | `errorBox`(대본 `# ev:error`), `EV.restore`, `EV.door`, `ending` |
 | 소리 = 누른 뒤에만 시작 | `initAudio`, `beep`·`noise`·`droneOn` |
+
+## 1장 둘째 판 (11/29) — 난이도
+- 정웅 후기: 시각적으로는 좋음. 너무 어려워서 못 깸 → easy/medium/hard 선택.
+- 고친 것: 시작 화면에서 난이도 고르기(`DIFF`, `setDiff`). 첫 판 = HARD. EASY는 몸 8칸·탄환 간격 1.8배·속도 0.7배·버티는 시간 0.7배·벽 덜 좁아짐, MEDIUM은 그 중간. 오류 팝업 깜빡임도 쉬울수록 길게(`popWarn`). 몸이 다 깨지면 "그대로 다시 / 한 단계 낮추고 다시"를 고를 수 있음(`battle`).

@@ -69,7 +69,7 @@
   <div id="pad"><div><button data-k="left">◀</button><button data-k="right">▶</button></div><div><button data-k="jump">▲</button></div></div>
   <div id="end"><div>1장 끝<br><span style="font-size:.6em;opacity:.7">다음 코스로</span></div></div>
 </div></div>
-<div id="start"><div><button>▶ 전원</button><p>소리 켜고 · 눌러서 / 스페이스로 넘기기 · ←→ 이동, ↑·스페이스 점프</p></div></div>
+<div id="start"><div><div style="margin-bottom:14px;opacity:.8">▶ 전원 · 난이도</div><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button data-d="easy">EASY</button><button data-d="medium">MEDIUM</button><button data-d="hard">HARD</button></div><p>소리 켜고 · 눌러서 / 스페이스로 넘기기 · ←→ 이동, ↑·스페이스 점프</p></div></div>
 <div id="loaderr"></div>
 
 <!-- inkjs 2.3.2 full: Ink 대본을 브라우저에서 바로 컴파일·실행. 대사를 코드와 분리하려고 씀. MIT 라이선스 -->
@@ -178,24 +178,28 @@ document.querySelectorAll('#pad button').forEach(b => {
   b.addEventListener('pointerdown', e => { e.stopPropagation(); keys[b.dataset.k] = true; });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => keys[b.dataset.k] = false));
 });
+// 난이도 (11/29 정웅: 너무 어려움 → 선택). hard = 첫 판 그대로. gap = 탄환 간격 배수, spd = 탄환 속도 배수, len = 버티는 시간 배수, wall = 3단계 벽이 좁아지는 폭
+const DIFF = {easy: {hp: 8, gap: 1.8, spd: .7, len: .7, wall: 35}, medium: {hp: 6, gap: 1.3, spd: .85, len: .85, wall: 55}, hard: {hp: 5, gap: 1, spd: 1, len: 1, wall: 70}};
+const DORDER = ['easy', 'medium', 'hard'];
+let dname = 'medium', D = DIFF.medium;
 const PHASE = {1: {len: 22, word: .55}, 2: {len: 26, word: .8, bar: 2.4, pop: 3.2}, 3: {len: 30, word: .6, bar: 2.0, pop: 2.4, wall: true}};
 let words = ['데려가'], timers = {};
 /** 탄환 하나 만들기 */
 function spawn(kind){
   const gy = ground();
   if(kind === 'word'){ const w = words[Math.random() * words.length | 0]; ox.font = '10px "Nanum Gothic Coding",monospace';
-    S.bullets.push({k: 'word', t: w, x: S.L + 10 + Math.random() * (S.R - S.L - 40), y: 30, vy: 34 + Math.random() * 22 + S.battle * 6, ph: Math.random() * 6, w: ox.measureText(w).width, h: 9}); }
+    S.bullets.push({k: 'word', t: w, x: S.L + 10 + Math.random() * (S.R - S.L - 40), y: 30, vy: (34 + Math.random() * 22 + S.battle * 6) * D.spd,ph: Math.random() * 6, w: ox.measureText(w).width, h: 9}); }
   if(kind === 'bar'){ const left = S.battle === 3 && Math.random() < .4;
-    S.bullets.push({k: 'bar', x: left ? S.L - 46 : S.R + 4, y: gy - 7, vx: left ? 125 : -125, w: 44, h: 7}); }
+    S.bullets.push({k: 'bar', x: left ? S.L - 46 : S.R + 4, y: gy - 7, vx: (left ? 125 : -125) * D.spd, w: 44, h: 7}); }
   if(kind === 'pop'){ const x = Math.max(S.L + 4, Math.min(S.R - 30, S.px - 13 + (Math.random() * 40 - 20)));
     S.bullets.push({k: 'pop', x, y: 34, w: 26, h: gy - 34, life: 0}); }
 }
 /** 한 프레임 탄막 진행 */
 function stepBattle(dt){
   const P = PHASE[S.battle], gy = ground();
-  S.prog += dt / P.len;
-  for(const k of ['word', 'bar', 'pop']){ if(!P[k]) continue; timers[k] = (timers[k] || 0) - dt; if(timers[k] <= 0){ spawn(k); timers[k] = P[k] * (.7 + Math.random() * .6); } }
-  if(P.wall){ const sq = Math.min(1, S.prog * 1.6); const m = 70 * sq + Math.sin(performance.now() / 500) * 8 * sq; S.L = m; S.R = W - m; }
+  S.prog += dt / (P.len * D.len);
+  for(const k of ['word', 'bar', 'pop']){ if(!P[k]) continue; timers[k] = (timers[k] || 0) - dt; if(timers[k] <= 0){ spawn(k); timers[k] = P[k] * D.gap * (.7 + Math.random() * .6); } }
+  if(P.wall){ const sq = Math.min(1, S.prog * 1.6); const m = D.wall * sq + Math.sin(performance.now() / 500) * 8 * sq; S.L = m; S.R = W - m; }
   S.warp = S.battle * .6 + (S.battle === 3 ? S.prog * 1.5 : 0);
   // 내 몸
   const sp = 95; S.vx = (keys.right - keys.left) * sp; S.px += S.vx * dt;
@@ -207,19 +211,21 @@ function stepBattle(dt){
   S.bullets = S.bullets.filter(b => {
     if(b.k === 'word'){ b.y += b.vy * dt; b.x += Math.sin(b.ph + b.y * .05) * 18 * dt; if(b.y > gy + 4) return false; }
     if(b.k === 'bar'){ b.x += b.vx * dt; if(b.x < S.L - 60 || b.x > S.R + 60) return false; }
-    if(b.k === 'pop'){ b.life += dt; if(b.life > 1.5) return false; if(b.life < .8) return true; }
+    if(b.k === 'pop'){ b.life += dt; if(b.life > popWarn() + .7) return false; if(b.life < popWarn()) return true; }
     const by = b.k === 'word' ? b.y - b.h : b.y;
     if(S.inv <= 0 && !GOD && me.x < b.x + b.w && me.x + me.w > b.x && me.y < by + b.h && me.y + me.h > by){ S.hp--; S.inv = 1.2; noise(); $('screen').classList.remove('shake'); void $('screen').offsetWidth; $('screen').classList.add('shake'); }
     return true;
   });
 }
+/** 오류 팝업이 떨어지기 전 깜빡이는 시간 (쉬울수록 길게) */
+const popWarn = () => .8 / D.spd;
 /** 탄환 그리기 */
 function drawBullets(){
   ox.font = '10px "Nanum Gothic Coding",monospace';
   S.bullets.forEach(b => {
     if(b.k === 'word'){ ox.fillStyle = '#d8ffe4'; ox.fillText(b.t, b.x, b.y); }
     if(b.k === 'bar'){ ox.strokeStyle = '#39ff7a'; ox.strokeRect(b.x + .5, b.y + .5, b.w, b.h); ox.fillStyle = '#39ff7a'; const n = 6; for(let i = 0; i < n; i++) ox.fillRect(b.x + 2 + i * 7, b.y + 2, 5, b.h - 3); }
-    if(b.k === 'pop'){ const warn = b.life < .8;
+    if(b.k === 'pop'){ const warn = b.life < popWarn();
       if(!warn || (b.life * 10 | 0) % 2){ ox.fillStyle = '#c0c0c0'; ox.fillRect(b.x, b.y - 12, b.w, 12); ox.fillStyle = '#000080'; ox.fillRect(b.x + 1, b.y - 11, b.w - 2, 3); ox.fillStyle = '#d00'; ox.fillRect(b.x + 10, b.y - 7, 5, 5); }
       if(warn){ ox.strokeStyle = 'rgba(255,80,80,.5)'; ox.setLineDash([2, 3]); ox.strokeRect(b.x + .5, b.y, b.w, b.h); ox.setLineDash([]); }
       else { ox.fillStyle = 'rgba(216,255,228,.85)'; ox.fillRect(b.x + 3, b.y, b.w - 6, b.h); } }
@@ -234,12 +240,15 @@ async function battle(n, ws){
   if(ws) words = ws.split('/');
   $('screen').classList.add('battle'); droneOn(); await sleep(900);
   for(;;){
-    Object.assign(S, {battle: n, prog: 0, hp: 5, inv: 1, bullets: [], px: W / 2, py: 0, vy: 0, L: 0, R: W}); timers = {};
+    Object.assign(S, {battle: n, prog: 0, hp: D.hp, inv: 1, bullets: [], px: W / 2, py: 0, vy: 0, L: 0, R: W}); timers = {};
     while(S.prog < 1 && S.hp > 0) await sleep(50);
     if(S.hp > 0) break;
-    S.battle = 0; S.bullets = []; await say('시스템', '신호가 약합니다. 다시 연결합니다', {fast: true}); await sleep(600);
+    S.battle = 0; S.bullets = []; await say('시스템', '신호가 약합니다. 다시 연결합니다', {fast: true});
+    const di = DORDER.indexOf(dname);   // 못 깨면 그 자리에서 쉽게 바꿀 수 있게
+    if(di > 0 && await choose([{text: '그대로 다시'}, {text: DORDER[di - 1].toUpperCase() + '로 낮추고 다시'}]) === 1) setDiff(DORDER[di - 1]);
+    await sleep(400);
   }
-  S.battle = 0; S.bullets = []; S.L = 0; S.R = W; S.hp = 5;
+  S.battle = 0; S.bullets = []; S.L = 0; S.R = W; S.hp = D.hp;
 }
 
 /* ───────── 그리기 루프 ───────── */
@@ -254,7 +263,7 @@ function loop(now){
   if(S.door){ ox.strokeStyle = '#d8ffe4'; ox.fillStyle = 'rgba(216,255,228,' + (.15 + Math.sin(t * 3) * .08) + ')'; ox.fillRect(S.doorX - 8, gy - 30, 16, 30); ox.strokeRect(S.doorX - 8.5, gy - 30.5, 17, 31); }
   if(S.people){
     S.sx += (S.px - 10 - S.sx) * Math.min(1, dt * 7); S.sy += (S.py - S.sy) * Math.min(1, dt * 9);
-    const dmg = 5 - S.hp, blink = S.inv > 0 && (t * 12 | 0) % 2;
+    const dmg = Math.round((1 - S.hp / D.hp) * 5), blink = S.inv > 0 && (t * 12 | 0) % 2;
     if(!blink) drawPerson(S.px | 0, gy + S.py | 0, '#39ff7a', dmg);
     drawPerson(S.sx | 0, gy + S.sy | 0, '#8ff0ff');
     if(S.hold && Math.abs(S.px - S.sx) < 16){ ox.fillStyle = '#9fffc0'; ox.fillRect(Math.min(S.sx, S.px) + 3 | 0, gy + Math.min(S.py, S.sy) - 9 | 0, Math.abs(S.px - S.sx) - 5 | 0, 1); }
@@ -291,7 +300,8 @@ async function say(who, text, o = {}){
 }
 let choiceSel = 0, choiceDone = null;
 function choiceKey(e){
-  if(!choiceDone) return false; const bs = $('choices').children;
+  if(!choiceDone) return false; if(e.repeat) return true;   // 점프하려고 누르고 있던 스페이스가 선택지를 고르지 않게
+  const bs = $('choices').children;
   if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){ choiceSel = (choiceSel + (e.key === 'ArrowDown' ? 1 : bs.length - 1)) % bs.length; [...bs].forEach((b, i) => b.classList.toggle('sel', i === choiceSel)); return true; }
   if(e.key === '1' || e.key === '2') { choiceDone(+e.key - 1); return true; }
   if(e.key === 'Enter' || e.key === ' ') { choiceDone(choiceSel); return true; }
@@ -370,11 +380,13 @@ async function load(){
 }
 const ready = load().catch(e => { $('loaderr').textContent = '불러오기 실패: ' + e.message + '\n(builds/digital-circus 폴더를 서버 루트로 열어야 대본을 읽을 수 있어)'; });
 fit(); requestAnimationFrame(loop);
-$('start').addEventListener('pointerup', async () => {
-  initAudio(); $('start').style.display = 'none'; await ready; if(!story) return;
+/** 난이도 바꾸기 */
+function setDiff(n){ dname = n; D = DIFF[n]; }
+document.querySelectorAll('#start button').forEach(b => b.addEventListener('pointerup', async () => {
+  setDiff(b.dataset.d); initAudio(); $('start').style.display = 'none'; await ready; if(!story) return;
   if(Q.get('knot')){ $('screen').classList.remove('off'); S.people = S.hold = true; S.nuri = 1; }
   await run();
-});
+}));
 </script>
 </body>
 </html>
