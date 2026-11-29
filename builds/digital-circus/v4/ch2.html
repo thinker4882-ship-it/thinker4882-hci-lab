@@ -318,14 +318,14 @@ const EV = {
 };
 /** knot 하나 실행 */
 async function knot(name){
-  talking = true; camOn = false; $('vf').style.display = 'none'; $('bShot').style.display = 'none'; $('btns').style.visibility = 'hidden'; story.ChoosePathString(name);
+  talking = true; camOn = false; $('vf').style.display = 'none'; $('bShot').style.display = 'none'; $('btns').style.visibility = $('pad').style.visibility = 'hidden'; story.ChoosePathString(name);   // 대화 중엔 버튼을 숨겨 대사창을 가리지 않게 (11/29 정웅)
   for(;;){
     while(story.canContinue){ const text = story.Continue().trim(); for(const t of story.currentTags){ const [k, v] = t.split(':').map(s => s.trim()); if(k === 'ev' && EV[v]) await EV[v](); }
       if(!text) continue; const k = text.indexOf(':'); await say(text.slice(0, k), text.slice(k + 1).trim()); }
     if(!story.currentChoices.length) break;
     story.ChooseChoiceIndex(await choose(story.currentChoices));
   }
-  $('talk').style.display = 'none'; $('btns').style.visibility = ''; talking = false; S.done.add(name);
+  $('talk').style.display = 'none'; $('btns').style.visibility = $('pad').style.visibility = ''; talking = false; S.done.add(name);
 }
 
 /* ───────── 이야기 순서 (첫 판) ───────── */
