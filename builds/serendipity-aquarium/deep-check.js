@@ -83,7 +83,7 @@ const VARIANTS = [
   { id: 'E·작은조+절반만', kind: 'full', rh: 5, meet: 'groups', copy: 'half' },
 ];
 const SEEDS = +(process.argv[2] || 60), CUTS = [5, 10, 20, 40, 80];
-const ALLT = [...BASE, ...VARIANTS], stat = Object.fromEntries(ALLT.map(d => [d.id, { mean: CUTS.map(() => 0), kinds: CUTS.map(() => 0), win: 0, beatC: 0 }]));
+const ALLT = [...BASE, ...VARIANTS], stat = Object.fromEntries(ALLT.map(d => [d.id, { mean: CUTS.map(() => 0), kinds: CUTS.map(() => 0), win: 0, beatC: 0, beatOrig: 0 }]));
 for (let s = 0; s < SEEDS; s++) {
   const seed = 9000 + s, f = makeNK(mulberry32(seed)), r0 = mulberry32(seed + 1e6);
   const start = Array.from({ length: PEOPLE }, () => Math.floor(r0() * (ALL + 1)));
@@ -100,7 +100,8 @@ for (let s = 0; s < SEEDS; s++) {
   for (const def of BASE) if (fin[def.id] === Math.max(...BASE.map(d => fin[d.id]))) stat[def.id].win++;
   for (const def of VARIANTS) if (fin[def.id] > baseMax(def.id)) stat[def.id].win++;
   for (const def of ALLT) if (fin[def.id] > fin.C) stat[def.id].beatC++;
+  for (const def of VARIANTS) { const o = def.id[0] === "B" ? "B" : "E"; if (fin[def.id] > fin[o]) stat[def.id].beatOrig++; } // 원래 팀(B 또는 E)보다 높았나
   if ((s + 1) % 10 === 0) console.error(`지형 ${s + 1}/${SEEDS}`);
 }
 console.log(`지형 ${SEEDS}개. 평균 점수(라운드 ${CUTS.join('/')}) | 서로 다른 레시피 수 | 우승(변형은 E 대신 나갔을 때) | C보다 높았던 횟수`);
-for (const d of ALLT) { const x = stat[d.id]; console.log(d.id.padEnd(16) + x.mean.map(v => v.toFixed(3)).join(' ') + ' | ' + x.kinds.map(v => v.toFixed(0).padStart(2)).join(' ') + ` | 우승 ${x.win} | C보다 높음 ${x.beatC}`); }
+for (const d of ALLT) { const x = stat[d.id]; console.log(d.id.padEnd(16) + x.mean.map(v => v.toFixed(3)).join(' ') + ' | ' + x.kinds.map(v => v.toFixed(0).padStart(2)).join(' ') + ` | 우승 ${x.win} | C보다 높음 ${x.beatC} | 원래 팀보다 높음 ${x.beatOrig}`); }

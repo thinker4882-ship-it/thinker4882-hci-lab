@@ -172,6 +172,13 @@
   .dtab th:first-child, .dtab td:first-child { text-align: left; white-space: nowrap; }
   .dtab .hl { background: color-mix(in srgb, var(--tc) 30%, transparent); font-weight: 700; }
   .dtab .win { outline: 2px solid var(--broth); outline-offset: -2px; font-weight: 700; }
+  /* 번외 게임: 메인 질문 상자 + 고를 수 있는 카드 */
+  .mainq { background: var(--cream); color: var(--ink); border: 4px solid var(--ink); border-radius: 14px; padding: 12px 16px; box-shadow: 6px 6px 0 var(--chili); }
+  .mainq .tag { display: inline-block; background: var(--chili); color: var(--cream); border-radius: 6px; padding: 0 8px; font-size: .8rem; font-weight: 700; }
+  .mainq h2 { font-size: 1.35rem; margin: 4px 0 0; color: var(--ink); }
+  .mainq p { margin: 8px 0 0; padding-top: 8px; border-top: 2px dashed var(--ink); font-weight: 600; }
+  .qcard small { display: block; font-weight: 400; font-size: .85rem; margin-top: 4px; }
+  .qcard:disabled { opacity: .55; cursor: not-allowed; }
 
   /* ===== 중계석 (모든 화면 공통) ===== */
   /* 중계석은 화면 아래에 붙어 따라온다: 긴 결과 화면에서도 해설이 보이게 */
@@ -368,8 +375,26 @@
       <h2 style="font-size:1.5rem">궁금한 질문을 골라 보세요</h2>
       <div class="qgrid" id="qgrid"></div>
       <div class="dpanel" id="dpanel" hidden></div>
-      <div class="row"><button class="btn ghost" id="btnDeepBack">◀ 결과로 돌아가기</button></div>
+      <div class="row"><button class="btn hot" id="btnBonus">🧪 번외 게임: 직접 바꿔 보기 ▶</button><button class="btn ghost" id="btnDeepBack">◀ 결과로 돌아가기</button></div>
       <p class="src">표의 숫자: 이 게임과 같은 규칙으로 서로 다른 지형 60~200개에서 돌린 결과 (<code>nk-check.js</code>). 한 판은 지형 운이 섞여 결과가 다를 수 있으므로, 해설은 많이 돌렸을 때의 경향을 이야기한다.</p>
+    </section>
+
+    <!-- 8. 번외 게임 (심화 해설 화면의 버튼으로만 들어온다): 메인 질문 → A·B 고르기 → 설명 -->
+    <section class="screen" id="s-bonus" hidden>
+      <div class="eyebrow">BONUS · 번외 게임</div>
+      <div class="mainq">
+        <span class="tag">메인 질문</span>
+        <h2>1등 답을 통째로 베끼는 단톡방·수련회, 살릴 수 있을까?</h2>
+        <p id="mainAns" hidden></p>
+      </div>
+      <div class="qgrid" id="bgrid"></div>
+      <div class="dpanel" id="bpanel" hidden>
+        <h3 id="btitle"></h3>
+        <div class="chartwrap"><canvas id="bchart" width="1000" height="230" aria-label="번외 게임 팀별 평균 점수 그래프"></canvas></div>
+        <div id="bstat"></div>
+      </div>
+      <div class="row"><button class="btn ghost" id="btnBonusBack">◀ 심화 해설로 돌아가기</button></div>
+      <p class="src">방금 본 경기와 같은 지형·같은 출발 레시피에서 규칙 하나만 바꿔 다시 돌린다. 표의 숫자는 같은 규칙으로 지형 200개에서 돌린 결과 (<code>deep-check.js</code>).</p>
     </section>
   </div>
 
@@ -447,10 +472,19 @@ function makeTeam(def, f, start, seed) {
   const rng = mulberry32(seed * 7 + def.id.charCodeAt(0));
   return { def, f, rng, nb: makeNet(def.kind, rng), sol: start.slice(), sparks: 0, last: 0, hist: [], convergedAt: null };
 }
+/** 60명을 무작위 6명 조 10개로 나눈 이웃 목록 (번외 게임용) */
+function randomGroups(rng) {
+  const o = [...Array(PEOPLE).keys()];
+  for (let i = o.length - 1; i > 0; i--) { const k = Math.floor(rng() * (i + 1)); [o[i], o[k]] = [o[k], o[i]]; }
+  const g = [];
+  for (let i = 0; i < PEOPLE; i += 6) { const grp = o.slice(i, i + 6); for (const a of grp) g[a] = grp.filter(b => b !== a); }
+  return g;
+}
 /** 한 라운드: 섞기(불꽃) → 따라 하기 → 혼자 궁리 순서로 시도 */
 function stepTeam(T, t) {
-  const { f, nb, rng, def } = T, sol = T.sol, sc = sol.map(f), next = sol.slice();
+  const { f, rng, def } = T, sol = T.sol, sc = sol.map(f), next = sol.slice();
   const connected = !def.rh || t % def.rh === def.rh - 1;
+  const nb = connected && def.meet === 'groups' ? randomGroups(rng) : T.nb; // 번외: 모일 때마다 무작위 6명 조
   let sp = 0;
   for (let a = 0; a < PEOPLE; a++) {
     let best = -1;
@@ -463,8 +497,14 @@ function stepTeam(T, t) {
         if (fc > sc[a] && fc > sc[b] && (best < 0 || fc > sc[best])) { next[a] = child; sp++; continue; }
       }
     }
-    if (best >= 0 && sc[best] > sc[a]) next[a] = sol[best];
-    else { const c = sol[a] ^ (1 << Math.floor(rng() * N)); if (f(c) > sc[a]) next[a] = c; }
+    if (best >= 0 && sc[best] > sc[a]) {
+      if (def.copy !== 'half') { next[a] = sol[best]; continue; }
+      // 번외: 1등과 다른 스위치 중 절반만 가져와 보고, 나아지면 채택 (아니면 혼자 궁리)
+      let mask = 0; for (let i = 0; i < N; i++) if (rng() < 0.5) mask |= 1 << i;
+      const child = sol[a] ^ ((sol[a] ^ sol[best]) & mask);
+      if (f(child) > sc[a]) { next[a] = child; continue; }
+    }
+    const c = sol[a] ^ (1 << Math.floor(rng() * N)); if (f(c) > sc[a]) next[a] = c;
   }
   T.sol = next; T.sparks += sp; T.last = sp;
   const s = next.map(f), distinct = new Set(next).size;
@@ -766,15 +806,15 @@ function renderRace(t) {
   drawChart(t);
 }
 /** 평균 점수 그래프: 팀별 선, 끝에 이름표 */
-function drawChart(t) {
-  const cv = $('chart'), g = cv.getContext('2d'), W = cv.width, H = cv.height, pad = { l: 40, r: 120, t: 14, b: 26 };
+function drawChart(t, teams = GAME.teams, cv = $('chart')) {
+  const g = cv.getContext('2d'), W = cv.width, H = cv.height, pad = { l: 40, r: 120, t: 14, b: 26 };
   const X = r => pad.l + (W - pad.l - pad.r) * r / ROUNDS, Y = v => H - pad.b - (H - pad.t - pad.b) * v;
   g.fillStyle = '#0d1636'; g.fillRect(0, 0, W, H);
   g.font = '13px "IBM Plex Sans KR", sans-serif'; g.lineWidth = 1;
   for (let i = 0; i <= 4; i++) { const v = i / 4, y = Y(v); g.strokeStyle = '#26356f'; g.beginPath(); g.moveTo(pad.l, y); g.lineTo(W - pad.r, y); g.stroke(); g.fillStyle = '#aab4dc'; g.fillText(v.toFixed(2), 4, y + 4); }
   for (const r of [0, 20, 40, 60, 80]) g.fillText(r === 80 ? '80라운드' : r, X(r) - 8, H - 7);
   const ends = [];
-  for (const T of GAME.teams) {
+  for (const T of teams) {
     g.strokeStyle = T.def.color; g.lineWidth = T.def.id === bet ? 4 : 2.5; g.beginPath();
     T.hist.forEach((h, i) => i ? g.lineTo(X(i + 1), Y(h.mean)) : g.moveTo(X(1), Y(h.mean))); g.stroke();
     if (T.hist.length) ends.push({ T, y: Y(T.hist.at(-1).mean), x: X(T.hist.length) });
@@ -998,6 +1038,85 @@ async function openDeep(i, btn) {
   $('dpanel').innerHTML = DEEP[i].panel(); $('dpanel').hidden = false;
   await script(DEEP[i].lines);
 }
+// ================= 8. 번외 게임 =================
+// 숫자 출처: deep-check.js, 게임과 같은 규칙(섞기 켬, 80라운드)으로 지형 200개 (README "더 깊이 ①②")
+// 표 한 줄 = [팀 이름, 색, 20라운드 평균, 80라운드 평균, 80라운드에 남은 레시피 수, 원래 팀보다 높았던 지형 수]
+const B_HALF = { id: 'B2', name: '단톡방·절반만', kind: 'full', rh: 0, copy: 'half', color: '#ffa99e' };
+const E_GRP = { id: 'E2', name: '수련회·작은 조', kind: 'full', rh: 5, meet: 'groups', color: '#e0ccff' };
+const E_BOTH = { id: 'E3', name: '작은 조+절반만', kind: 'full', rh: 5, meet: 'groups', copy: 'half', color: '#6fe0cf' };
+const BONUS = [
+  { key: 'A', title: '따라 하는 방식 바꾸기', sub: '단톡방 군단이 1등 레시피를 <b>절반만</b> 가져온다', teams: [byId.B, B_HALF, byId.C], orig: 'B', vari: 'B2',
+    rows: [['B 단톡방 (원래)', byId.B.color, .53, .53, 1, '—'], ['단톡방·절반만', B_HALF.color, .69, .78, 4, '173번'], ['C 골목 (기준)', byId.C.color, .58, .76, 1, '—']],
+    lines: r => [
+      ['C', '단톡방 군단이 이번엔 1등 레시피를 통째로가 아니라 절반만 가져옵니다!'],
+      ['P', `이번 지형에서 원래 단톡방 ${r.o}, 절반만 따라 한 단톡방 ${r.v}.${r.v > r.o ? '' : ' 이번 판은 원래 방식이 나았네요. 이런 지형도 있어요.'}`],
+      ['P', `끝에 남은 레시피는 원래 단톡방 ${r.ko}종, 절반만 따라 한 쪽 ${r.kv}종. 절반만 가져오니 내 레시피 일부가 남아서, 모여도 다름이 한 번에 사라지지 않아요.`],
+      ['P', '지형 200개로 돌리면 절반만 따라 한 쪽이 173번 더 높았어요. 평균 점수는 0.53에서 0.78, 골목(0.76)보다도 높습니다.'],
+      ['C', '꼴찌권이던 단톡방이 따라 하는 방식 하나 바꿨다고 1등권이라니!'],
+      ['P', '사람 실험과 결과가 달랐던 이유 후보, 기억나시죠? 사람은 남의 답을 통째로 베끼지 않아요. 그 차이만으로도 결과가 뒤집힐 수 있다는 겁니다.']] },
+  { key: 'B', title: '모이는 방식 바꾸기', sub: '수련회가 모일 때마다 <b>무작위 6명 조</b>로 나뉘어 모인다', teams: [byId.E, E_GRP, byId.C], orig: 'E', vari: 'E2',
+    rows: [['E 수련회 (원래)', byId.E.color, .55, .55, 1, '—'], ['수련회·작은 조', E_GRP.color, .66, .75, 1, '165번'], ['C 골목 (기준)', byId.C.color, .58, .76, 1, '—']],
+    lines: r => [
+      ['C', '수련회가 이번엔 모일 때마다 무작위로 6명씩 조를 짜서 모입니다!'],
+      ['P', `이번 지형에서 원래 수련회 ${r.o}, 작은 조로 모인 수련회 ${r.v}.${r.v > r.o ? '' : ' 이번 판은 원래 방식이 나았네요. 이런 지형도 있어요.'}`],
+      ['P', '조가 작으니 모이는 날에도 1등 답은 조 안에서만 퍼져요. 다음 모임엔 조가 바뀌니까 좋은 답이 여러 조를 천천히 건너갑니다. 골목처럼요.'],
+      ['P', '지형 200개로 돌리면 원래 수련회보다 165번 더 높았어요. 평균 0.55에서 0.75, 골목(0.76)과 거의 나란합니다.'],
+      ['C', '모이는 게 문제가 아니라, 모이는 순간 한꺼번에 다 같아지는 게 문제였군요!']] },
+  { key: 'C', title: '둘 다 하면 최강?', sub: '수련회가 작은 조로 모이고, 1등 레시피도 절반만 가져온다', teams: [E_GRP, E_BOTH, byId.C], orig: 'E2', vari: 'E3', locked: true,
+    rows: [['수련회·작은 조', E_GRP.color, .66, .75, 1, '—'], ['작은 조+절반만', E_BOTH.color, .29, .57, 42, '원래 수련회보다 111번'], ['C 골목 (기준)', byId.C.color, .58, .76, 1, '—']],
+    lines: r => [
+      ['C', '좋은 걸 둘 다 합쳤습니다! 작은 조로 모이고, 절반만 따라 하기! 이건 최강 아닙니까?'],
+      ['P', `이번 지형에서 작은 조만 한 수련회 ${r.o}, 둘 다 한 수련회 ${r.v}.`],
+      ['P', `80라운드가 끝났는데 레시피가 아직 ${r.kv}종이나 남아 있어요. 좋은 답이 너무 천천히 퍼져서 경기 안에 모두에게 닿지 못한 겁니다.`],
+      ['P', '지형 200개로 돌려도 평균 0.57. 작은 조만 했을 때(0.75)보다 한참 낮고, 원래 수련회(0.55)와 비슷해요.'],
+      ['C', '다양함을 너무 지켜도 안 되는군요!'],
+      ['P', '다름을 지키는 건 나중에 그중 좋은 답을 고르기 위해서예요. 고를 시간 없이 경기가 끝나면 다양함은 쓰이지 못한 채 남습니다.']] },
+];
+const bonusSeen = new Set();
+const ANS1 = '답: 살릴 수 있다. 1등 답을 일부만 가져오거나, 작은 조로 나눠 모이면 된다. 둘 다 <b>1등 답이 모두에게 퍼지는 속도를 늦춘 것</b>이다.';
+const ANS2 = ' 단, 너무 늦추면 경기 안에 좋은 답이 모이지 못한다. 속도를 <b>적절히</b> 늦추는 것이 핵심.';
+/** 번외 게임 화면을 연다 */
+function goBonus() {
+  show('s-bonus'); $('bpanel').hidden = true;
+  renderBonusCards();
+  script([['C', '번외 게임입니다! 방금 경기와 같은 지형에서 규칙 하나만 바꿔 다시 달려 봅니다. 카드를 골라 주세요!']]);
+}
+/** A·B 카드 (C는 A·B를 다 본 뒤에 열린다) */
+function renderBonusCards(busy = false) {
+  const open = bonusSeen.has('A') && bonusSeen.has('B');
+  $('bgrid').innerHTML = BONUS.map((b, i) => b.locked && !open
+    ? `<button type="button" class="qcard" disabled>🔒 숨은 카드<small>A와 B를 모두 보면 열린다</small></button>`
+    : `<button type="button" class="qcard${bonusSeen.has(b.key) ? ' seen' : ''}" data-i="${i}" ${busy ? 'disabled' : ''}>${b.key}. ${b.title}<small>${b.sub}</small></button>`).join('');
+  $('bgrid').querySelectorAll('.qcard[data-i]').forEach(c => c.onclick = () => runBonus(+c.dataset.i));
+}
+/** 고른 카드: 같은 지형에서 세 팀을 빠르게 달리게 하고, 결과 표와 설명 대사 */
+async function runBonus(i) {
+  const b = BONUS[i];
+  sfx.click(); await hush(); screenSkip = false;
+  renderBonusCards(true);
+  const rng = mulberry32(GAME.seed + 99), start = Array.from({ length: PEOPLE }, () => Math.floor(rng() * (ALL + 1)));
+  const teams = b.teams.map(d => makeTeam(d, GAME.f, start, GAME.seed));
+  $('btitle').textContent = `${b.key}. ${b.title}: 같은 지형에서 다시 달리는 중…`; $('bstat').innerHTML = ''; $('bpanel').hidden = false;
+  for (let t = 1; t <= ROUNDS; t++) { for (const T of teams) stepTeam(T, t - 1); drawChart(t, teams, $('bchart')); await sleep(30); }
+  const by = id => teams.find(T => T.def.id === id).hist.at(-1);
+  const o = by(b.orig), v = by(b.vari);
+  const r = { o: o.mean.toFixed(2), v: v.mean.toFixed(2), ko: o.distinct, kv: v.distinct };
+  $('btitle').textContent = `${b.key}. ${b.title}: 이번 지형 결과`;
+  $('bstat').innerHTML = `<p style="margin:0 0 8px">${teams.map(T => `<b style="color:${T.def.color}">${T.def.name} ${T.hist.at(-1).mean.toFixed(2)}</b> (레시피 ${T.hist.at(-1).distinct}종)`).join(' · ')}</p>
+    <h3>지형 200개에서 돌리면</h3><table class="dtab"><tr><th>팀</th><th>20라운드 평균</th><th>80라운드 평균</th><th>80라운드에 남은 레시피</th><th>원래 팀보다 높았던 지형</th></tr>
+    ${b.rows.map(([n, c, a, e, k, w]) => `<tr><td style="color:${c}">${n}</td><td>${a.toFixed(2)}</td><td>${e.toFixed(2)}</td><td>${k}종</td><td>${w}</td></tr>`).join('')}</table>`;
+  const before = bonusSeen.has('A') && bonusSeen.has('B');
+  bonusSeen.add(b.key);
+  renderBonusCards();
+  await script(b.lines(r));
+  if (!before && bonusSeen.has('A') && bonusSeen.has('B')) {
+    $('mainAns').innerHTML = ANS1; $('mainAns').hidden = false; sfx.chime();
+    await script([['C', '메인 질문의 답이 나왔습니다! 그런데 좋은 방법 두 개를 다 쓰면 어떻게 될까요? 숨은 카드가 열렸습니다!']]);
+  }
+  if (b.key === 'C') { $('mainAns').innerHTML = ANS1 + ANS2; await script([['P', '그래서 메인 질문의 답에 한 줄을 더합니다. 늦추되, 적당히.']]); }
+}
+$('btnBonus').onclick = async () => { sfx.click(); await hush(); goBonus(); };
+$('btnBonusBack').onclick = async () => { sfx.click(); await hush(); goDeep(); };
 $('btnDeep').onclick = async () => { sfx.click(); await hush(); goDeep(); };
 $('btnDeepBack').onclick = async () => { sfx.click(); await hush(); show('s-result'); };
 $('btnAgain').onclick = async () => { sfx.chime(); await hush(); prepareLandscape(); startRace(); };
