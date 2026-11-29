@@ -334,11 +334,12 @@ async function shoot(){
 async function roomShot(){
   if(S.done.has('room_shot') || talking) return;
   // 사진은 화면 비율 그대로, 배경도 CSS object-fit:cover와 같게 잘라 그림 (11/29 정웅: 사진 속 유리 짜부)
-  SFX.shutter(); const rr = $('room').getBoundingClientRect(), W = 1280, H = Math.round(W * rr.height / rr.width), c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  SFX.shutter(); const rm = $('room'), W = 1280, H = Math.round(W * rm.clientHeight / rm.clientWidth), c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
   { const b = $('roomBg'), k = Math.max(W / b.naturalWidth, H / b.naturalHeight), dw = b.naturalWidth * k, dh = b.naturalHeight * k; x.drawImage(b, (W - dw) / 2, (H - dh) / 2, dw, dh); }
   const m = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = 'img/ch2-yuri-mask.png'; });
-  const yr = $('roomYuri').getBoundingClientRect();   // 풍경 속 유리 자리 그대로
-  x.drawImage(m, (yr.left - rr.left) / rr.width * W, (yr.top - rr.top) / rr.height * H, yr.width / rr.width * W, yr.height / rr.height * H);
+  // 풍경 속 유리 자리 그대로. offset 값은 폰에서 화면을 돌려도 가로세로가 안 바뀜 (getBoundingClientRect는 바뀜, 11/29 폰 후기)
+  const yu = $('roomYuri'), sx = W / rm.clientWidth, sy = H / rm.clientHeight;
+  x.drawImage(m, yu.offsetLeft * sx, yu.offsetTop * sy, yu.offsetWidth * sx, yu.offsetHeight * sy);
   const fl = $('flash'); fl.style.transition = 'none'; fl.style.opacity = .9; await sleep(40); fl.style.transition = 'opacity .5s'; fl.style.opacity = 0;
   $('photoImg').src = c.toDataURL('image/jpeg', .85); $('photo').classList.add('show');
   hint(''); await sleep(2200); await knot('room_shot'); $('photo').classList.remove('show'); finish();
