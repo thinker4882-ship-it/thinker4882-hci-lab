@@ -251,11 +251,11 @@ function buildLaundry(){
     const d = box(.74,1.6,.7,[side,side,side,side,lam({map:TEX.washer, color:0xbfc3c8}),side],x,.8,-2.62);
     if(i===2){ const sp = new THREE.Mesh(new THREE.CircleGeometry(.215,20), psx(new THREE.MeshLambertMaterial({map:TEX.drumDry, emissive:0x2a1a08})));
       sp.scale.y = 1.6; /* 앞면 사진이 세로로 늘어나 있어서 타원 */ sp.position.set(x,.816,-2.266); scene.add(sp); W.dryerSpin = sp; clickable(d,'건조기',[x,-1.35],[x,.8,-2.6],'dryer'); } }
-  // 직원용 뒷문 (오른벽 안쪽, 돌쩌귀로 열림)
+  // 뒷문 = 뒷골목으로 이어지는 비상구 (오른벽 안쪽, 돌쩌귀로 열림). 직원문은 밖으로 안 이어져 보여서 바꿈 (다섯째 판 후기)
   W.back = new THREE.Group(); W.back.position.set(3.97,0,-2.2);
   const bd = new THREE.Mesh(new THREE.BoxGeometry(.05,2.1,.9), lam({color:0x6b4a3a})); bd.position.set(0,1.05,.45); bd.castShadow = true; W.back.add(bd);
-  const st = new THREE.Mesh(new THREE.PlaneGeometry(.5,.15), psx(new THREE.MeshBasicMaterial({map:signTex('STAFF ONLY','#fff','#111')}))); st.position.set(-.03,1.65,.45); st.rotation.y = -Math.PI/2; W.back.add(st);
-  scene.add(W.back); clickable(bd,'직원용 문',[3.1,-1.75],[4,1.1,-1.75],'backdoor');
+  const st = new THREE.Mesh(new THREE.PlaneGeometry(.5,.15), psx(new THREE.MeshBasicMaterial({map:signTex('비상구 →','#1f8a4c','#fff')}))); st.position.set(-.03,1.65,.45); st.rotation.y = -Math.PI/2; W.back.add(st);
+  scene.add(W.back); clickable(bd,'뒷문',[3.1,-1.75],[4,1.1,-1.75],'backdoor');
   W.backLight = new THREE.PointLight(0xfff3cf, 0, 6); W.backLight.position.set(3.6,1.2,-1.75); scene.add(W.backLight);
   plane(.88,2.08,new THREE.MeshBasicMaterial({color:0xfffbea}),3.995,1.05,-1.75,0,-Math.PI/2);   // 문 뒤 빛 판 (열리면 보임)
   // 자판기 (오른벽, 앞면 사진 질감)
