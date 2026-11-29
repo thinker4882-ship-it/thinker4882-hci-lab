@@ -41,7 +41,7 @@
   #photo img{width:100%;display:block}
   #photo.show{transform:rotate(3deg)}
   /* 버튼들 */
-  #btns{right:3%;bottom:4%;display:none;gap:12px}
+  #btns{right:3%;bottom:4%;display:none;gap:12px;grid-template-areas:'. jump .' 'act cam shot';grid-template-columns:repeat(3,64px)}
   #btns button,#pad button{width:64px;height:64px;border-radius:50%;border:0;background:rgba(255,255,255,.85);box-shadow:0 4px 12px rgba(0,0,0,.15);font-size:26px;cursor:pointer}
   #pad{left:3%;bottom:4%;display:none;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,58px);gap:6px}
   #pad button{width:58px;height:58px;border-radius:16px;font-size:20px}
@@ -69,8 +69,8 @@
 <div class="ui" id="hint"></div>
 <div class="ui" id="prompt"></div>
 <div class="ui" id="talk"><div class="who" id="who"></div><div id="line"></div><div id="choices"></div><div class="next" id="next">▼</div></div>
-<div class="ui" id="pad"><span></span><button data-k="f">▲</button><button data-k="j" title="점프">⤒</button><button data-k="l">◀</button><button data-k="b">▼</button><button data-k="r">▶</button></div>
-<div class="ui" id="btns" style="display:none"><button id="bAct" title="말 걸기 (E)">💬</button><button id="bCam" title="카메라 (C)">📷</button><button id="bShot" title="찍기 (F)" style="display:none">⚪</button></div>
+<div class="ui" id="pad"><span></span><button data-k="f">▲</button><span></span><button data-k="l">◀</button><button data-k="b">▼</button><button data-k="r">▶</button></div>
+<div class="ui" id="btns" style="display:none"><button id="bJump" title="점프 (스페이스)" style="grid-area:jump;visibility:hidden">⤒</button><button id="bAct" title="말 걸기 (E)" style="grid-area:act">💬</button><button id="bCam" title="카메라 (C)" style="grid-area:cam">📷</button><button id="bShot" title="찍기 (F)" style="display:none;grid-area:shot">⚪</button></div>
 <div id="exp"><img id="expImg" alt=""><div class="bar"><i id="expBar"></i></div><button id="expOut">나가기</button></div>
 <div id="start"><div><h1>꿈의 들판</h1><p>낙원 서비스 · 2장 (첫 판)</p><p>눌러서 시작 (소리가 나요)</p><p style="font-size:14px">WASD·방향키 이동 · 끌어서 둘러보기 · E 말 걸기 · C 카메라 · F/스페이스 찍기</p></div></div>
 <div id="end"><div>2장 첫 판 끝<br><span style="font-size:.6em;opacity:.7">다음 체험관은 다음 판에서</span></div></div>
@@ -324,7 +324,7 @@ function choose(list){
 $('talk').addEventListener('pointerup', () => { if(advance) advance(); });
 addEventListener('keydown', e => { if((e.key === ' ' || e.key === 'Enter') && talking && advance) advance(); });
 const EV = {
-  arrive(){ SFX.chime(); }, camera(){ gotCam = true; $('btns').style.display = 'flex'; SFX.chime(); },
+  arrive(){ SFX.chime(); }, camera(){ gotCam = true; $('btns').style.display = 'grid'; SFX.chime(); },
   mission(){ $('film').textContent = film + '/' + FILM; }, gauge(){ $('gauge').style.display = 'block'; },
   door_open(){ SFX.door(); }, door_close(){ SFX.door(); }, end(){ S.ended = true; },
 };
@@ -406,7 +406,8 @@ function loop(now){
 $('bAct').onpointerup = e => { e.stopPropagation(); act(); };
 $('bCam').onpointerup = e => { e.stopPropagation(); toggleCam(); };
 $('bShot').onpointerup = e => { e.stopPropagation(); if(camOn && !talking) shoot(); };
-if(matchMedia('(pointer:coarse)').matches) $('pad').style.display = 'grid';
+if(matchMedia('(pointer:coarse)').matches){ $('pad').style.display = 'grid'; $('bJump').style.visibility = ''; }   // 점프 버튼은 터치 화면에서만
+const bj = $('bJump'); bj.addEventListener('pointerdown', e => { e.stopPropagation(); keys.pad_j = true; }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => bj.addEventListener(ev, () => keys.pad_j = false));
 async function load(){
   let r = await fetch('v4-ch2.ink').catch(() => null);   // 비공개 아티팩트: 같은 폴더
   if(!r || !r.ok) r = await fetch(INK_URL);               // 레포: 비밀 폴더
@@ -416,7 +417,7 @@ const ready = load().catch(e => { $('loaderr').textContent = '불러오기 실�
 fit(); requestAnimationFrame(loop);
 $('start').addEventListener('pointerup', async () => {
   initAudio(); $('start').style.display = 'none'; await ready; if(!story) return;
-  if(Q.get('skip') === 'roam'){ gotCam = true; $('btns').style.display = 'flex'; S.step = 'roam'; return; }   // 확인용
+  if(Q.get('skip') === 'roam'){ gotCam = true; $('btns').style.display = 'grid'; S.step = 'roam'; return; }   // 확인용
   me.yaw = 0; await knot('arrive'); S.step = 'shoot_haru'; hint('📷 카메라를 들고(C) 하루를 찍어 보자 (F)');
 });
 </script>
