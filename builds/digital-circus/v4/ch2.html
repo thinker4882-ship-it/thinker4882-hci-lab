@@ -55,8 +55,6 @@
     #room{position:absolute;inset:0;z-index:3;display:none;background:#000}
   #room .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   #room .who{position:absolute;bottom:4%;height:56%;display:none}
-  #handCam{position:absolute;z-index:4;left:50%;top:92%;transform:translate(-50%,-50%);font-size:64px;display:none;transition:top .7s ease,left .7s ease,transform .7s ease;pointer-events:none}
-  #handBtn{position:absolute;left:50%;top:6%;transform:translateX(-50%);z-index:5;font:inherit;font-size:18px;padding:8px 20px;border-radius:18px;border:0;background:rgba(255,255,255,.9);display:none;cursor:pointer}
   #note{left:16px;top:34px;color:#46606e;font-size:15px;display:none}
   #start,#end{position:absolute;inset:0;z-index:10;display:grid;place-items:center;text-align:center;background:linear-gradient(#7cc4ff,#d9f2ff);color:#2f5b78}
   #start h1{font-size:clamp(28px,6vmin,56px);margin:0 0 8px;letter-spacing:.1em}
@@ -77,9 +75,7 @@
 <div class="ui" id="talk"><div class="who" id="who"></div><div id="line"></div><div id="choices"></div><div class="next" id="next">▼</div></div>
 <div class="ui" id="pad"><span></span><button data-k="f">▲</button><span></span><button data-k="l">◀</button><button data-k="b">▼</button><button data-k="r">▶</button></div>
 <div class="ui" id="btns" style="display:none"><button id="bJump" title="점프 (스페이스)" style="grid-area:jump;visibility:hidden">⤒</button><button id="bAct" title="말 걸기 (E)" style="grid-area:act">💬</button><button id="bCam" title="카메라 (C)" style="grid-area:cam">📷</button><button id="bShot" title="찍기 (F)" style="display:none;grid-area:shot">⚪</button></div>
-<div id="room"><img class="bg" id="roomBg" alt=""><img class="who" id="roomYuri" src="img/ch2-yuri-0.png" alt="" style="left:50%;transform:translateX(-50%)"><img class="who" id="roomHaru" src="img/ch2-haru-0.png" alt="" style="left:10%;bottom:0;height:72%"></div>
-<button id="handBtn">카메라 건네기</button>
-<div id="handCam">📷</div>
+<div id="room"><img class="bg" id="roomBg" alt=""><img class="who" id="roomYuri" src="img/ch2-yuri-0.png" alt="" style="left:72%;bottom:16%;height:32%"><img class="who" id="roomHaru" src="img/ch2-haru-0.png" alt="" style="left:10%;bottom:0;height:72%"></div>
 <div class="ui" id="note">📒 0</div>
 <div id="exp"><img id="expImg" alt=""><div class="bar"><i id="expBar"></i></div><button id="expOut">나가기</button></div>
 <div id="start"><div><h1>꿈의 들판</h1><p>낙원 서비스 · 2장 (첫 판)</p><p>눌러서 시작 (소리가 나요)</p><p style="font-size:14px">WASD·방향키 이동 · 끌어서 둘러보기 · E 말 걸기 · C 카메라 · F/스페이스 찍기</p></div></div>
@@ -339,10 +335,11 @@ async function roomShot(){
   if(S.done.has('room_shot') || talking) return;
   SFX.shutter(); const W = 1280, H = 720, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
   x.drawImage($('roomBg'), 0, 0, W, H); const m = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = 'img/ch2-yuri-mask.png'; });
-  const h = H * .56, w = h * m.width / m.height; x.drawImage(m, (W - w) / 2, H * .96 - h, w, h);
+  const rr = $('room').getBoundingClientRect(), yr = $('roomYuri').getBoundingClientRect();   // 풍경 속 유리 자리 그대로
+  x.drawImage(m, (yr.left - rr.left) / rr.width * W, (yr.top - rr.top) / rr.height * H, yr.width / rr.width * W, yr.height / rr.height * H);
   const fl = $('flash'); fl.style.transition = 'none'; fl.style.opacity = .9; await sleep(40); fl.style.transition = 'opacity .5s'; fl.style.opacity = 0;
   $('photoImg').src = c.toDataURL('image/jpeg', .85); $('photo').classList.add('show');
-  $('handBtn').style.display = 'none'; hint(''); await sleep(2200); await knot('room_shot'); $('photo').classList.remove('show'); finish();
+  hint(''); await sleep(2200); await knot('room_shot'); $('photo').classList.remove('show'); finish();
 }
 
 /* ───────── 대화 (Ink) ───────── */
@@ -377,7 +374,7 @@ const EV = {
     sun.color.set(0xffa66a); sun.position.set(BENCH_F.x * 100, 25, BENCH_F.z * 100); HEMI.color.set(0xffc9a0); scene.fog.color.set(0xffc49a); },
   haru_come(){ PEOPLE.haru.place(BENCH.x + BENCH_F.x * 3 + 1.2, BENCH.z + BENCH_F.z * 3); },   // 앉은 자리 앞쪽에서 다가옴
   room(){ mode = 'room'; $('roomBg').src = 'img/ch2-room.png'; $('room').style.display = 'block'; SFX.door(); },
-  yuri_in(){ $('roomYuri').style.display = 'block'; }, hand_back: async () => { const h = $('handCam'); h.style.top = '92%'; h.style.transform = 'translate(-50%,-50%) rotate(0)'; await sleep(750); h.style.display = 'none'; gotCam = true; $('btns').style.visibility = ''; },
+  yuri_in(){ $('roomYuri').style.display = 'block'; },
   haru_in(){ $('roomHaru').style.display = 'block'; }, end2(){},
 };
 /** knot 하나 실행 */
@@ -430,7 +427,7 @@ async function act(){
       await experience('stage-' + (story.variablesState['role'] || 'knight')); await knot('stage_out'); PEOPLE.yuri.place(STAGE.x - 5, STAGE.z + 2); hint('주민들과 이야기해 보자'); return; }
     S.stageVisits = (S.stageVisits || 1) + 1; if(!S.done.has('stage_again')) await knot('stage_again');
     await experience('stage-' + (story.variablesState['role'] || 'knight'), Math.max(40, 100 - (S.stageVisits - 1) * 20)); return; }
-  if(t === 'room'){ hint(''); await knot('room_in'); $('handBtn').style.display = 'block'; return; }
+  if(t === 'room'){ hint(''); await knot('room_in'); hint('📷 카메라를 들고(C) 풍경을 찍어 보자 (F)'); return; }   // 서아가 꿈꾸던 풍경을 찍다가 구석의 유리가 찍힘 (11/29 정웅: 2번)
   if(t === 'bench'){ me.x = BENCH.x + BENCH_F.x * .15; me.z = BENCH.z + BENCH_F.z * .15; me.yaw = Math.atan2(-BENCH_F.x, -BENCH_F.z); me.pitch = -.02; S.sit = true; }
   await knot(t); S.sit = false;
   if(t === 'yuri_again') hint('');
@@ -472,9 +469,6 @@ function loop(now){
 
 /* ───────── 시작 ───────── */
 $('bAct').onpointerup = e => { e.stopPropagation(); act(); };
-$('handBtn').onpointerup = async e => { e.stopPropagation(); if(talking) return; $('handBtn').style.display = 'none';
-  const h = $('handCam'); gotCam = false; h.style.display = 'block'; await sleep(30); h.style.top = '62%'; h.style.transform = 'translate(-50%,-50%) rotate(-12deg)'; await sleep(800);   // 유리 손으로 (11/29 정웅: 건네는 게 안 보임)
-  await knot('room_hand'); };
 $('bCam').onpointerup = e => { e.stopPropagation(); toggleCam(); };
 $('bShot').onpointerup = e => { e.stopPropagation(); if(camOn && !talking) shoot(); };
 if(matchMedia('(pointer:coarse)').matches){ $('pad').style.display = 'grid'; $('bJump').style.visibility = ''; }   // 점프 버튼은 터치 화면에서만
