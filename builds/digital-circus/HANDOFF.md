@@ -322,3 +322,9 @@ curl -o assets/corridor.png "https://d8j0ntlcm91z4.cloudfront.net/user_3F7q9qnOL
 2. 남은 0장 다듬기 후보: 벽·천장 질감이 단조로움, 편의점 간판 색이 실제 체인과 비슷해 보일 수 있음(공개 전 확인), 버스 장면의 서아 상반신 여러 표정 더.
 3. 0장 통과 뒤 1장(채팅창): 만들기 전에 정웅 가설부터, 왜 표 1장 칸과 말투 가이드로 대본(Claude 초안 → Sonnet 다듬기).
 4. 아티팩트 메모: .glb를 못 올려서 base64 글자 파일로 우회(`loadSeoaModel`). Galmuri 같은 외부 글꼴 CSS는 막힘 → Google Fonts만.
+
+**다음 세션은 여기부터 (11/29 1장 첫 판)** (11/29 0장 마무리 목록을 대체)
+- 지도: 뿌리 = 낙원 서비스 → 줄기 = v4 한 장씩 끝까지, 0장 마무리 → **1장 첫 판(채팅창 2D)** → 다음 = 정웅 플레이·가설 비교.
+1. 0장 가설 비교 받음(`playtest/v4-ch0-final-review.md`). 1장 가설·스케치·원리 결정(맞으면 체력+몸 깨짐 / 버티기 / 시스템 개입 마무리)은 `v4/README.md`와 `design/v3-why-chain.md` '1장 다듬기'.
+2. 1장 첫 판: `v4/ch1.html`, 대본 `script/secret/v4-ch1.ink`, 아티팩트 https://claude.ai/artifact/Vd9kdvhpuqtM5z6owAStG7. Ink 컴파일·두 갈래 끝까지·JS 문법은 확인. **브라우저 실플레이는 Claude가 못 해 봄**(미리보기 서버가 권한에 막힘) → 정웅 첫 플레이가 첫 실행.
+3. 다음: 정웅 플레이 → 가설 비교 → 개선 목록. 보류 중인 원리: 3b의 받기(②)·명령어 입력(③).
