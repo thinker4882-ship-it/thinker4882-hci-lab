@@ -52,6 +52,11 @@
   #exp .bar{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);width:40%;height:14px;border-radius:8px;background:rgba(255,255,255,.5);overflow:hidden}
   #exp .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb3c7,#ff7fa8)}
   #exp button{position:absolute;right:4%;bottom:5%;font:inherit;font-size:18px;padding:8px 20px;border-radius:18px;border:0;background:rgba(255,255,255,.85);display:none;cursor:pointer}
+    #room{position:absolute;inset:0;z-index:3;display:none;background:#000}
+  #room .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  #room .who{position:absolute;bottom:4%;height:56%;display:none}
+  #handBtn{position:absolute;left:50%;top:6%;transform:translateX(-50%);z-index:5;font:inherit;font-size:18px;padding:8px 20px;border-radius:18px;border:0;background:rgba(255,255,255,.9);display:none;cursor:pointer}
+  #note{left:16px;top:34px;color:#46606e;font-size:15px;display:none}
   #start,#end{position:absolute;inset:0;z-index:10;display:grid;place-items:center;text-align:center;background:linear-gradient(#7cc4ff,#d9f2ff);color:#2f5b78}
   #start h1{font-size:clamp(28px,6vmin,56px);margin:0 0 8px;letter-spacing:.1em}
   #start p{margin:6px;opacity:.8}
@@ -71,9 +76,12 @@
 <div class="ui" id="talk"><div class="who" id="who"></div><div id="line"></div><div id="choices"></div><div class="next" id="next">▼</div></div>
 <div class="ui" id="pad"><span></span><button data-k="f">▲</button><span></span><button data-k="l">◀</button><button data-k="b">▼</button><button data-k="r">▶</button></div>
 <div class="ui" id="btns" style="display:none"><button id="bJump" title="점프 (스페이스)" style="grid-area:jump;visibility:hidden">⤒</button><button id="bAct" title="말 걸기 (E)" style="grid-area:act">💬</button><button id="bCam" title="카메라 (C)" style="grid-area:cam">📷</button><button id="bShot" title="찍기 (F)" style="display:none;grid-area:shot">⚪</button></div>
+<div id="room"><img class="bg" id="roomBg" alt=""><img class="who" id="roomYuri" src="img/ch2-yuri-0.png" alt="" style="left:50%;transform:translateX(-50%)"><img class="who" id="roomHaru" src="img/ch2-haru-0.png" alt="" style="right:6%"></div>
+<button id="handBtn">카메라 건네기</button>
+<div class="ui" id="note">📒 0</div>
 <div id="exp"><img id="expImg" alt=""><div class="bar"><i id="expBar"></i></div><button id="expOut">나가기</button></div>
 <div id="start"><div><h1>꿈의 들판</h1><p>낙원 서비스 · 2장 (첫 판)</p><p>눌러서 시작 (소리가 나요)</p><p style="font-size:14px">WASD·방향키 이동 · 끌어서 둘러보기 · E 말 걸기 · C 카메라 · F/스페이스 찍기</p></div></div>
-<div id="end"><div>2장 첫 판 끝<br><span style="font-size:.6em;opacity:.7">다음 체험관은 다음 판에서</span></div></div>
+<div id="end"><div>2장 둘째 판 끝<br><span style="font-size:.6em;opacity:.7">다음은 다음 판에서</span></div></div>
 <div id="loaderr"></div>
 </div>
 
@@ -222,14 +230,26 @@ DOORS.forEach((d, i) => {
   const leaf = new THREE.Mesh(new THREE.BoxGeometry(2, 3.3, .1), fm); leaf.geometry.translate(1, 0, 0); leaf.position.set(-1.1, 1.7, .1); leaf.rotation.y = -1.9; g.add(leaf);
   g.traverse(m => { if(m.isMesh) m.castShadow = true; }); g.position.set(x, y, z); g.rotation.y = Math.PI / 2; scene.add(g); d.pos = new THREE.Vector3(x + 1.5, y, z);   // 동쪽(길) 바라봄
 });
-// 다음 체험관 표지판 (다음 판)
-const SIGN = new THREE.Vector3(48, 0, -60);
-{ const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d');
-  x.fillStyle = '#fff6e0'; x.fillRect(0, 0, 512, 256); x.fillStyle = '#c0574f'; x.font = 'bold 64px "Gowun Dodum",sans-serif'; x.textAlign = 'center'; x.fillText('주인공 무대 →', 256, 120); x.font = '40px "Gowun Dodum",sans-serif'; x.fillStyle = '#8a6b4a'; x.fillText('곧 만나요!', 256, 190);
-  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
-  const b = new THREE.Mesh(new THREE.BoxGeometry(4, 2, .15), [0, 0, 0, 0, 1, 0].map(k => k ? new THREE.MeshLambertMaterial({map: t}) : new THREE.MeshLambertMaterial({color: 0xc99a62})));
-  const y = hgt(SIGN.x, SIGN.z); b.position.set(SIGN.x, y + 2.2, SIGN.z); b.lookAt(0, y + 2.2, -30); b.castShadow = true; scene.add(b);
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(.1, .1, 1.2), new THREE.MeshLambertMaterial({color: 0x8a5a3b})); pole.position.set(SIGN.x, y + .6, SIGN.z); scene.add(pole); SIGN.y = y; }
+// 체험관 2: 무엇이든 주인공 무대 (나무 무대 + 빨간 막)
+const STAGE = new THREE.Vector3(48, 0, -62);
+{ const g = new THREE.Group(), y = hgt(STAGE.x, STAGE.z), wood = new THREE.MeshLambertMaterial({color: 0xc99a62}), red = new THREE.MeshLambertMaterial({color: 0xd8423e}), gold = new THREE.MeshLambertMaterial({color: 0xf2c230});
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(9, .8, 5), wood); floor.position.y = .4; g.add(floor);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(9, 5, .3), red); back.position.set(0, 3.3, -2.4); g.add(back);
+  for(const sx of [-4.3, 4.3]){ const c = new THREE.Mesh(new THREE.BoxGeometry(.6, 5.4, 1.2), red); c.position.set(sx, 3.1, -1.8); g.add(c); }
+  const top = new THREE.Mesh(new THREE.BoxGeometry(9.6, .7, 1.4), gold); top.position.set(0, 6, -1.8); g.add(top);
+  for(let i = 0; i < 6; i++){ const l = new THREE.Mesh(new THREE.SphereGeometry(.18, 8, 6), new THREE.MeshBasicMaterial({color: 0xfff3b0})); l.position.set(-3.75 + i * 1.5, 6, -1.05); g.add(l); }
+  g.traverse(m => { if(m.isMesh){ m.castShadow = true; m.receiveShadow = true; } }); g.position.set(STAGE.x, y, STAGE.z); g.lookAt(20, y, -58); scene.add(g);
+  const dir = new THREE.Vector3(20 - STAGE.x, 0, -58 - STAGE.z).normalize(); STAGE.addScaledVector(dir, 4.5); STAGE.y = y; }
+// 벤치 (노을 대화)
+const BENCH = new THREE.Vector3(26, 0, -44);
+{ const g = new THREE.Group(), wood = new THREE.MeshLambertMaterial({color: 0xb07a4a}), iron = new THREE.MeshLambertMaterial({color: 0x555a60});
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(2.4, .12, .6), wood); seat.position.y = .55; const back = new THREE.Mesh(new THREE.BoxGeometry(2.4, .5, .08), wood); back.position.set(0, .95, -.28);
+  g.add(seat, back); for(const sx of [-1, 1]){ const l = new THREE.Mesh(new THREE.BoxGeometry(.1, .55, .55), iron); l.position.set(sx, .27, 0); g.add(l); }
+  g.traverse(m => { if(m.isMesh) m.castShadow = true; }); g.position.set(BENCH.x, hgt(BENCH.x, BENCH.z), BENCH.z); g.lookAt(0, g.position.y, -120); scene.add(g); }
+// 체험관 3: 두 사람만을 위한 방 (하늘색 지붕 집)
+const ROOM = new THREE.Vector3(6, 0, -84);
+house(ROOM.x, ROOM.z, 1.2, 0x8fd3ff);
+{ const y = hgt(ROOM.x, ROOM.z), dir = new THREE.Vector3(-ROOM.x, 0, -ROOM.z).normalize(); ROOM.addScaledVector(dir, 4); ROOM.y = y; }
 
 /* ───────── 사람들: 판 그림(늘 나를 바라봄). photo = 사진에만 찍히는 얼굴 ───────── */
 const PEOPLE = {};
@@ -247,8 +267,8 @@ person('haru', 'img/ch2-haru-0.png', 0, -4, 2.05);
 person('yuri', 'img/ch2-yuri-0.png', -5, -14, 1.55, 'img/ch2-yuri-1.png');
 person('boy', 'img/ch2-res-boy.png', 9, -8, 1.5);
 person('grandma', 'img/ch2-res-grandma.png', -9, 3, 1.5);
-person('boy2', 'img/ch2-res-boy.png', -14, -46, 1.5);
-person('grandma2', 'img/ch2-res-grandma.png', 12, -50, 1.5);
+person('boy2', 'img/ch2-res-boy.png', 38, -54, 1.5);
+person('grandma2', 'img/ch2-res-grandma.png', 30, -66, 1.5);
 
 /* ───────── 나: 1인칭 이동 ───────── */
 const me = {x: 0, z: 1, yaw: 0, pitch: -.05, jy: 0, vy: 0};   // 하루 바로 앞에서 시작 (11/29 정웅)
@@ -282,7 +302,7 @@ function move(dt){
 /* ───────── 기념품 카메라 ───────── */
 let camOn = false, film = 0, gotCam = false;
 const FILM = 10;
-function toggleCam(){ if(!gotCam || talking || mode !== 'field') return; camOn = !camOn; $('vf').style.display = camOn ? 'block' : 'none'; $('bShot').style.display = camOn ? '' : 'none'; SFX.blip(); }
+function toggleCam(){ if(!gotCam || talking || (mode !== 'field' && mode !== 'room')) return; camOn = !camOn; $('vf').style.display = camOn ? 'block' : 'none'; $('bShot').style.display = camOn ? '' : 'none'; SFX.blip(); }
 /** 초점 원 안에 있는 사람 (가장 가까운) */
 function subject(){
   let best = null; const v = new THREE.Vector3(), ring = .25;
@@ -298,12 +318,24 @@ function subject(){
 async function shoot(){
   if(film >= FILM) { hint('필름을 다 썼다'); return; }
   film++; $('film').textContent = film + '/' + FILM; SFX.shutter();
+  if(mode === 'room') return roomShot();
   const s = subject(); if(s) s.mesh.material.map = s.photo[s.stage] || s.t0;
   $('vf').style.display = 'none'; renderer.render(scene, cam); const url = cv.toDataURL('image/jpeg', .85); $('vf').style.display = 'block';
   if(s) s.mesh.material.map = s.t0;
   const fl = $('flash'); fl.style.transition = 'none'; fl.style.opacity = .9; await sleep(40); fl.style.transition = 'opacity .5s'; fl.style.opacity = 0;
   $('photoImg').src = url; $('photo').classList.add('show'); setTimeout(() => $('photo').classList.remove('show'), 3200);
   onPhoto(s ? s.id : null);
+}
+
+/** 방 안 사진: 방 그림 + 유리를 캔버스에 겹쳐 그림 (유리는 사진에서만 다른 얼굴) */
+async function roomShot(){
+  if(S.done.has('room_shot') || talking) return;
+  SFX.shutter(); const W = 1280, H = 720, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  x.drawImage($('roomBg'), 0, 0, W, H); const m = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = 'img/ch2-yuri-mask.png'; });
+  const h = H * .56, w = h * m.width / m.height; x.drawImage(m, (W - w) / 2, H * .96 - h, w, h);
+  const fl = $('flash'); fl.style.transition = 'none'; fl.style.opacity = .9; await sleep(40); fl.style.transition = 'opacity .5s'; fl.style.opacity = 0;
+  $('photoImg').src = c.toDataURL('image/jpeg', .85); $('photo').classList.add('show');
+  $('handBtn').style.display = 'none'; hint(''); await sleep(2200); await knot('room_shot'); $('photo').classList.remove('show'); finish();
 }
 
 /* ───────── 대화 (Ink) ───────── */
@@ -326,7 +358,13 @@ addEventListener('keydown', e => { if((e.key === ' ' || e.key === 'Enter') && ta
 const EV = {
   arrive(){ SFX.chime(); }, camera(){ gotCam = true; $('btns').style.display = 'grid'; SFX.chime(); },
   mission(){ $('film').textContent = film + '/' + FILM; }, gauge(){ $('gauge').style.display = 'block'; },
-  door_open(){ SFX.door(); }, door_close(){ SFX.door(); }, end(){ S.ended = true; },
+  door_open(){ SFX.door(); }, door_close(){ SFX.door(); },
+  note(){ S.notes = (S.notes || 0) + 1; const n = $('note'); n.style.display = 'block'; n.textContent = '📒 ' + S.notes; SFX.blip(); },
+  sunset(){ sun.color.set(0xffb27a); scene.fog.color.set(0xffd9b8); },   // 노을빛만, 해는 그대로 (안 짐)
+  haru_come(){ PEOPLE.haru.place(BENCH.x + 2.5, BENCH.z + 1.5); },
+  room(){ mode = 'room'; $('roomBg').src = 'img/ch2-room.png'; $('room').style.display = 'block'; SFX.door(); },
+  yuri_in(){ $('roomYuri').style.display = 'block'; }, hand_back(){ $('handBtn').style.display = 'none'; },
+  haru_in(){ $('roomHaru').style.display = 'block'; }, end2(){},
 };
 /** knot 하나 실행 */
 async function knot(name){
@@ -348,7 +386,7 @@ function hint(t){ const h = $('hint'); h.textContent = t; h.style.display = t ? 
 async function onPhoto(id){
   await sleep(600);
   if(S.step === 'shoot_haru' && id === 'haru'){ await knot('first_shot'); S.step = 'roam'; hint('언덕 위 체험관으로 가 보자'); }
-  else if(id === 'yuri' && S.done.has('yuri_again') && !S.done.has('yuri_shot')){ await knot('yuri_shot'); finish(); }
+  else if(id === 'yuri' && S.done.has('yuri_again') && !S.done.has('yuri_shot')){ await knot('yuri_shot'); }
 }
 /** 가까이 있는 말 걸 대상 */
 function nearTarget(){
@@ -357,7 +395,14 @@ function nearTarget(){
   if(S.step === 'roam' && !S.done.has('lobby_yuri') && at(y, 3.5)) return 'lobby_yuri';
   if(S.step === 'after_resort' && !S.done.has('yuri_again') && at(y, 3.5)) return 'yuri_again';
   if((S.step === 'roam' || S.done.has('resort_out')) && DOORS.some(d => at(d.pos, 2.6))) return 'resort';
-  if(S.done.has('yuri_again') && !S.ended && at(SIGN, 5)) return 'sign';
+  if(S.done.has('lobby_end') && at(STAGE, 4)) return 'stage';
+  if(S.done.has('stage_out')){
+    if(!S.done.has('yuri_stage') && at(y, 3.5)) return 'yuri_stage';
+    if(!S.done.has('talk_boy') && at(PEOPLE.boy2.mesh.position, 3)) return 'talk_boy';
+    if(!S.done.has('talk_grandma') && at(PEOPLE.grandma2.mesh.position, 3)) return 'talk_grandma';
+    if(S.done.has('yuri_stage') && !S.done.has('bench') && at(BENCH, 3)) return 'bench';
+  }
+  if(S.done.has('bench') && !S.done.has('room_in') && at(ROOM, 3.5)) return 'room';
   return null;
 }
 async function act(){
@@ -366,9 +411,15 @@ async function act(){
     S.visits = (S.visits || 1) + 1; SFX.door(); await experience(d.id, Math.max(40, 100 - (S.visits - 1) * 20)); return; }
   if(t === 'resort'){ await knot('resort_in'); await experience(story.variablesState['door'] || 'beach'); await knot('resort_out');
     PEOPLE.yuri.place(DOOR_C.x + 3, DOOR_C.z + 7); PEOPLE.yuri.stage = 1; S.step = 'after_resort'; hint(''); return; }
-  if(t === 'sign'){ finish(); return; }
+  if(t === 'stage'){
+    if(!S.done.has('stage_in')){ await knot('stage_in'); await experience('stage'); await knot('stage_out'); PEOPLE.yuri.place(STAGE.x - 5, STAGE.z + 2); hint('주민들과 이야기해 보자'); return; }
+    S.stageVisits = (S.stageVisits || 1) + 1; if(!S.done.has('stage_again')) await knot('stage_again');
+    await experience('stage', Math.max(40, 100 - (S.stageVisits - 1) * 20)); return; }
+  if(t === 'room'){ hint(''); await knot('room_in'); $('handBtn').style.display = 'block'; return; }
   await knot(t);
   if(t === 'yuri_again') hint('');
+  if(t === 'yuri_stage') hint('벤치에서 좀 쉬자');
+  if(t === 'bench') hint('하늘색 지붕 집으로');
 }
 /** 체험관 안: 문 너머 휴양지에서 쉼 (행복 게이지가 차오름) */
 async function experience(id, cap = 100){   // cap: 다시 할수록 게이지가 덜 참
@@ -378,10 +429,9 @@ async function experience(id, cap = 100){   // cap: 다시 할수록 게이지�
   for(let t = 0; t < T && !quit; t += .1){ $('expBar').style.width = Math.min(cap, t / T * 100) + '%'; if(t > 8) out.style.display = 'block'; await sleep(100); }
   S.happy = cap; padOff(); e.style.display = 'none'; mode = 'field';
 }
-/** 첫 판 끝 */
+/** 둘째 판 끝 */
 async function finish(){
-  if(S.ended && $('end').style.display === 'grid') return;
-  if(!S.done.has('lobby_end')) await knot('lobby_end');
+  if(S.ended) return;
   S.ended = true; await sleep(400); const e = $('end'); e.style.display = 'grid'; await sleep(50); e.style.opacity = 1;
 }
 
@@ -390,6 +440,7 @@ let last = performance.now();
 function loop(now){
   const dt = Math.min(.05, (now - last) / 1000), t = now / 1000; last = now;
   move(dt);
+  if(S.done.has('yuri_again') && !S.done.has('lobby_end') && !talking && mode === 'field' && (S.done.has('yuri_shot') || Math.hypot(PEOPLE.yuri.mesh.position.x - me.x, PEOPLE.yuri.mesh.position.z - me.z) > 14)){ knot('lobby_end').then(() => hint('언덕 너머 무대로 가 보자')); }
   cam.position.set(me.x, hgt(me.x, me.z) + 1.6 + me.jy, me.z); cam.rotation.set(me.pitch, me.yaw, 0, 'YXZ');
   const tf = camOn ? 42 : 70; if(Math.abs(cam.fov - tf) > .1){ cam.fov += (tf - cam.fov) * .2; cam.updateProjectionMatrix(); }
   for(const p of Object.values(PEOPLE)){ p.mesh.rotation.y = Math.atan2(cam.position.x - p.mesh.position.x, cam.position.z - p.mesh.position.z); }
@@ -398,12 +449,13 @@ function loop(now){
   if(S.happy > 0 && mode === 'field'){ S.happy = Math.max(0, S.happy - dt * 1.2); } $('gauge').firstChild.style.width = S.happy + '%';
   if(camOn) document.querySelector('#vf .ring').classList.toggle('lock', !!subject());
   const nt = !talking && mode === 'field' ? nearTarget() : null; const pr = $('prompt');
-  pr.style.display = nt ? 'block' : 'none'; if(nt) pr.textContent = nt === 'resort' ? 'E · 💬  문 열기' : nt === 'sign' ? 'E · 💬  다음으로' : 'E · 💬  말 걸기';
+  pr.style.display = nt ? 'block' : 'none'; if(nt) pr.textContent = ({resort: 'E · 💬  문 열기', stage: 'E · 💬  무대에 오르기', bench: 'E · 💬  앉기', room: 'E · 💬  들어가기'})[nt] || 'E · 💬  말 걸기';
   renderer.render(scene, cam); requestAnimationFrame(loop);
 }
 
 /* ───────── 시작 ───────── */
 $('bAct').onpointerup = e => { e.stopPropagation(); act(); };
+$('handBtn').onpointerup = async e => { e.stopPropagation(); if(talking) return; $('handBtn').style.display = 'none'; await knot('room_hand'); };
 $('bCam').onpointerup = e => { e.stopPropagation(); toggleCam(); };
 $('bShot').onpointerup = e => { e.stopPropagation(); if(camOn && !talking) shoot(); };
 if(matchMedia('(pointer:coarse)').matches){ $('pad').style.display = 'grid'; $('bJump').style.visibility = ''; }   // 점프 버튼은 터치 화면에서만
