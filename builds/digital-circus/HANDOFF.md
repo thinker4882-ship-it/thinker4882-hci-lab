@@ -328,3 +328,10 @@ curl -o assets/corridor.png "https://d8j0ntlcm91z4.cloudfront.net/user_3F7q9qnOL
 1. 0장 가설 비교 받음(`playtest/v4-ch0-final-review.md`). 1장 가설·스케치·원리 결정(맞으면 체력+몸 깨짐 / 버티기 / 시스템 개입 마무리)은 `v4/README.md`와 `design/v3-why-chain.md` '1장 다듬기'.
 2. 1장 첫 판: `v4/ch1.html`, 대본 `script/secret/v4-ch1.ink`, 아티팩트 https://claude.ai/artifact/Vd9kdvhpuqtM5z6owAStG7. Ink 컴파일·두 갈래 끝까지·JS 문법은 확인. **브라우저 실플레이는 Claude가 못 해 봄**(미리보기 서버가 권한에 막힘) → 정웅 첫 플레이가 첫 실행.
 3. 다음: 정웅 플레이 → 가설 비교 → 개선 목록. 보류 중인 원리: 3b의 받기(②)·명령어 입력(③).
+
+**다음 세션은 여기부터 (11/29 2장 기획)** (11/29 1장 첫 판 목록을 대체)
+- 지도: 뿌리 = 낙원 서비스 → 줄기 = v4 한 장씩 끝까지, 0장·1장 마무리(`playtest/v4-ch1-final-review.md`) → **2장 꿈의 들판 기획 끝, 비밀 대본 첫 판 범위 완료** → 다음 = 첫 시제품.
+1. 2장 결정 전부: `design/v3-why-chain.md` '2장 다듬기'. 이미지 초안 `assets/ch2-draft-*.png` (Wii풍 저폴리, 맑은 날씨, 얼굴 5종+깨지는 가면).
+2. 비밀: `script/secret/v4-ch2-outline.md`(장 전체 박자), `script/secret/v4-ch2.ink`(첫 판 범위, Claude 초안 → Sonnet 다듬기, 컴파일 확인). knot를 장면마다 `ChoosePathString`으로 부르는 구조.
+3. 첫 시제품: `v4/ch2.html` — three.js 들판 로비 + 체험관 1(휴양지 문) + 기념품 카메라(뷰파인더, 사진 속 얼굴 단계) + Ink. 1장처럼 폰은 화면 통째 축소.
+4. 지하실 이미지는 정웅에게 보여 주지 않음(반전), 만들 때 비밀 쪽에.
