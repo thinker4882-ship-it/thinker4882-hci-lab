@@ -41,7 +41,7 @@
   @keyframes blink{50%{opacity:0}}
   #choices{display:flex;flex-direction:column;gap:2px}
   #choices button{all:unset;cursor:pointer;padding:2px 6px;color:var(--g)}
-  #choices button:hover,#choices button.sel{background:var(--g);color:var(--bg);text-shadow:none}
+  #choices button.sel{background:var(--g);color:var(--bg);text-shadow:none}
   #next{position:absolute;right:18px;bottom:8px;animation:blink 1s steps(1) infinite;display:none}
   /* 오류창 */
   #err{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:8;display:none;min-width:58%;background:#c0c0c0;color:#000;border:2px solid;border-color:#fff #404040 #404040 #fff;font-size:clamp(14px,2vw,20px);text-shadow:none}
@@ -279,9 +279,10 @@ function loop(now){
 
 /* ───────── 아래 칸: system 대화창 ───────── */
 const CLS = {'나': 'me', '서아': 'seoa', '누리': 'nuri', '시스템': 'sys'};
-const JUNK = '▓▒░#%&@$?01';
-/** 글리치 단계만큼 글자를 깨뜨림 */
-function corrupt(s, g){ if(!g) return s; return [...s].map(c => c !== ' ' && Math.random() < g * .05 ? JUNK[Math.random() * JUNK.length | 0] : (Math.random() < g * .02 ? c + c : c)).join(''); }
+// 깨진 글자는 블록 문자만: & ? 같은 기호는 오타로 읽힘 (11/29 정웅 후기)
+const JUNK = '▓▒░█';
+/** 글리치 단계만큼 글자를 깨뜨림 (1단계는 글자 그대로, 타자 속도만 흔들림) */
+function corrupt(s, g){ if(g < 2) return s; return [...s].map(c => c !== ' ' && Math.random() < (g - 1) * .05 ? JUNK[Math.random() * JUNK.length | 0] : (g >= 3 && Math.random() < g * .02 ? c + c : c)).join(''); }
 let skip = false, advance = null;
 function waitAdvance(){ $('next').style.display = 'block'; return new Promise(r => advance = () => { advance = null; $('next').style.display = 'none'; r(); }); }
 $('screen').addEventListener('pointerup', () => { if(advance) advance(); else skip = true; });
@@ -313,6 +314,7 @@ function choose(list){
   return new Promise(res => {
     choiceDone = i => { choiceDone = null; box.innerHTML = ''; $('prompt').innerHTML = ''; beep(500, .05); res(i); };
     list.forEach((c, i) => { const b = document.createElement('button'); b.textContent = '○△□'[i] + ' ' + c.text; if(!i) b.classList.add('sel');
+      b.addEventListener('pointerenter', () => { choiceSel = i; [...box.children].forEach((x, j) => x.classList.toggle('sel', j === i)); });   // 마우스가 올라간 쪽에만 불
       b.addEventListener('pointerup', e => { e.stopPropagation(); choiceDone(i); }); box.appendChild(b); });
   });
 }
@@ -381,7 +383,7 @@ async function load(){
 const ready = load().catch(e => { $('loaderr').textContent = '불러오기 실패: ' + e.message + '\n(builds/digital-circus 폴더를 서버 루트로 열어야 대본을 읽을 수 있어)'; });
 fit(); requestAnimationFrame(loop);
 /** 난이도 바꾸기 */
-function setDiff(n){ dname = n; D = DIFF[n]; }
+function setDiff(n){ dname = n; D = DIFF[n]; S.hp = D.hp; }   // 체력도 맞춰야 시작부터 몸이 깨져 보이지 않음
 document.querySelectorAll('#start button').forEach(b => b.addEventListener('pointerup', async () => {
   setDiff(b.dataset.d); initAudio(); $('start').style.display = 'none'; await ready; if(!story) return;
   if(Q.get('knot')){ $('screen').classList.remove('off'); S.people = S.hold = true; S.nuri = 1; }
