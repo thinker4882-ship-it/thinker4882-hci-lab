@@ -141,7 +141,7 @@ const GHOST = ['...#####...', '..#######..', '.##.###.##.', '.#########.', '.###
 /** 누리 그리기: 글리치 단계만큼 흔들리고 찢어짐 */
 function drawNuri(t){
   if(!S.nuri) return;
-  const g = S.glitch, cxn = W / 2, top = 6, sc = H > 140 ? 3 : 2;
+  const g = S.calm ? 0 : S.glitch, cxn = W / 2, top = 6, sc = H > 140 ? 3 : 2;
   ox.globalAlpha = Math.min(1, S.nuri);
   GHOST.forEach((row, j) => {
     const dx = g ? Math.sin(t * 9 + j) * g * .8 + (Math.random() < g * .05 ? (Math.random() * 8 - 4) * g : 0) : Math.sin(t * 2 + j * .4) * .6;
@@ -281,8 +281,8 @@ function loop(now){
 const CLS = {'나': 'me', '서아': 'seoa', '누리': 'nuri', '시스템': 'sys'};
 // 깨진 글자는 블록 문자만: & ? 같은 기호는 오타로 읽힘 (11/29 정웅 후기)
 const JUNK = '▓▒░█';
-/** 글리치 단계만큼 글자를 깨뜨림 (1단계는 글자 그대로, 타자 속도만 흔들림) */
-function corrupt(s, g){ if(g < 2) return s; return [...s].map(c => c !== ' ' && Math.random() < (g - 1) * .05 ? JUNK[Math.random() * JUNK.length | 0] : (g >= 3 && Math.random() < g * .02 ? c + c : c)).join(''); }
+/** 글리치 단계만큼 글자를 깨뜨림 (1단계는 글자 그대로). 앞 절반은 안 깨뜨림: "좋겠다"가 "▓겠다"가 되면 뜻을 못 읽음 (11/29 정웅) */
+function corrupt(s, g){ if(g < 2) return s; const a = [...s], from = Math.ceil(a.length / 2); return a.map((c, i) => i < from || c === ' ' ? c : Math.random() < (g - 1) * .08 ? JUNK[Math.random() * JUNK.length | 0] : (g >= 3 && Math.random() < g * .02 ? c + c : c)).join(''); }
 let skip = false, advance = null;
 function waitAdvance(){ $('next').style.display = 'block'; return new Promise(r => advance = () => { advance = null; $('next').style.display = 'none'; r(); }); }
 $('screen').addEventListener('pointerup', () => { if(advance) advance(); else skip = true; });
@@ -290,11 +290,12 @@ addEventListener('keydown', e => { if(e.key === ' ' || e.key === 'Enter'){ if(S.
 /** 한 줄 찍기 (타자 효과) */
 async function say(who, text, o = {}){
   const log = $('log'), div = document.createElement('div');
-  div.innerHTML = `<span class="who">${who}: </span><span class="${CLS[who] || ''}${S.glitch >= 3 && who === '누리' ? ' jit' : ''}"></span>`;
+  div.innerHTML = `<span class="who">${who}: </span><span class="${CLS[who] || ''}${S.glitch >= 3 && !S.calm && who === '누리' ? ' jit' : ''}"></span>`;
   log.appendChild(div); while(log.children.length > 40) log.firstChild.remove();
   const span = div.lastChild, g = who === '누리' ? S.glitch : 0, out = corrupt(text, g);
   skip = false;
-  for(let i = 1; i <= out.length; i++){ if(skip) { i = out.length; } span.textContent = out.slice(0, i); if(i % 2 && who !== '시스템') beep(who === '누리' ? 900 + Math.random() * 200 : 600, .02, 'square', .015); await sleep(o.fast ? 12 : (g >= 3 ? 25 + Math.random() * 70 : 32)); }
+  for(let i = 1; i <= out.length; i++){ if(skip) { i = out.length; } span.textContent = out.slice(0, i); if(i % 2 && who !== '시스템') beep(who === '누리' ? 900 + Math.random() * 200 : 600, .02, 'square', .015); await sleep(o.fast || o.cut ? 14 : (g >= 3 ? 25 + Math.random() * 70 : 32)); }
+  if(o.cut) { noise(.25, .1); EV.flicker(); await sleep(350); return; }   // 시스템이 말을 끊음: 끝까지 못 찍고 바로 넘어감
   if(o.fast) { await sleep(250); return; }
   if(S.battle) { await sleep(1500); return; }   // 탄막 중엔 저절로 넘어감
   await waitAdvance();
@@ -329,7 +330,8 @@ const EV = {
   shake(){ const s = $('screen'); s.classList.remove('shake'); void s.offsetWidth; s.classList.add('shake'); },
   flicker(){ const s = $('screen'); s.classList.remove('flick'); void s.offsetWidth; s.classList.add('flick'); noise(.5, .06); },
   rampage(){ EV.shake(); S.warp = 1.5; droneOn(); },
-  calm(){ S.warp = 0; droneOff(); $('screen').classList.remove('battle'); },
+  calm(){ S.calm = true; S.warp = 0;   // 탄막이 끝나면 화면·누리 흔들림도 멈춤 (11/29 정웅: 정신사나움)
+    droneOff(); $('screen').classList.remove('battle'); },
   async type(){ const p = $('prompt'); p.innerHTML = '&gt; <span class="cur">_</span>'; await waitAdvance(); beep(500, .05);
     for(let i = 0; i <= 13; i++){ p.textContent = '[' + '■'.repeat(i) + '·'.repeat(20 - i) + '] ' + Math.round(i / 20 * 100) + '%'; await sleep(120 + i * 15); }
     await sleep(500); },
@@ -361,7 +363,7 @@ async function run(){
       if(!text) continue;
       const k = text.indexOf(':'), who = k > 0 && k < 5 ? text.slice(0, k) : '시스템', line = k > 0 && k < 5 ? text.slice(k + 1).trim() : text;
       if(S.pendingErr && who === '시스템'){ S.pendingErr = false; await errorBox(line); continue; }
-      await say(who, line, {fast: !!m.fast});
+      await say(who, line, {fast: !!m.fast, cut: !!m.cut});
     }
     if(!story.currentChoices.length) break;
     story.ChooseChoiceIndex(await choose(story.currentChoices));
