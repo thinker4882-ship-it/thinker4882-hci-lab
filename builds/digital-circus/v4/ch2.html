@@ -75,7 +75,7 @@
 <div class="ui" id="talk"><div class="who" id="who"></div><div id="line"></div><div id="choices"></div><div class="next" id="next">▼</div></div>
 <div class="ui" id="pad"><span></span><button data-k="f">▲</button><span></span><button data-k="l">◀</button><button data-k="b">▼</button><button data-k="r">▶</button></div>
 <div class="ui" id="btns" style="display:none"><button id="bJump" title="점프 (스페이스)" style="grid-area:jump;visibility:hidden">⤒</button><button id="bAct" title="말 걸기 (E)" style="grid-area:act">💬</button><button id="bCam" title="카메라 (C)" style="grid-area:cam">📷</button><button id="bShot" title="찍기 (F)" style="display:none;grid-area:shot">⚪</button></div>
-<div id="room"><img class="bg" id="roomBg" alt=""><img class="who" id="roomYuri" src="img/ch2-yuri-0.png" alt="" style="left:72%;bottom:16%;height:32%"><img class="who" id="roomHaru" src="img/ch2-haru-0.png" alt="" style="left:10%;bottom:0;height:72%"></div>
+<div id="room"><img class="bg" id="roomBg" alt=""><img class="who" id="roomYuri" src="img/ch2-yuri-0.png" alt="" style="left:63%;bottom:5%;height:42%"><img class="who" id="roomHaru" src="img/ch2-haru-0.png" alt="" style="left:10%;bottom:0;height:72%"></div>
 <div class="ui" id="note">📒 0</div>
 <div id="exp"><img id="expImg" alt=""><div class="bar"><i id="expBar"></i></div><button id="expOut">나가기</button></div>
 <div id="start"><div><h1>꿈의 들판</h1><p>낙원 서비스 · 2장 (첫 판)</p><p>눌러서 시작 (소리가 나요)</p><p style="font-size:14px">WASD·방향키 이동 · 끌어서 둘러보기 · E 말 걸기 · C 카메라 · F/스페이스 찍기</p></div></div>
@@ -333,9 +333,11 @@ async function shoot(){
 /** 방 안 사진: 방 그림 + 유리를 캔버스에 겹쳐 그림 (유리는 사진에서만 다른 얼굴) */
 async function roomShot(){
   if(S.done.has('room_shot') || talking) return;
-  SFX.shutter(); const W = 1280, H = 720, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-  x.drawImage($('roomBg'), 0, 0, W, H); const m = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = 'img/ch2-yuri-mask.png'; });
-  const rr = $('room').getBoundingClientRect(), yr = $('roomYuri').getBoundingClientRect();   // 풍경 속 유리 자리 그대로
+  // 사진은 화면 비율 그대로, 배경도 CSS object-fit:cover와 같게 잘라 그림 (11/29 정웅: 사진 속 유리 짜부)
+  SFX.shutter(); const rr = $('room').getBoundingClientRect(), W = 1280, H = Math.round(W * rr.height / rr.width), c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  { const b = $('roomBg'), k = Math.max(W / b.naturalWidth, H / b.naturalHeight), dw = b.naturalWidth * k, dh = b.naturalHeight * k; x.drawImage(b, (W - dw) / 2, (H - dh) / 2, dw, dh); }
+  const m = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = 'img/ch2-yuri-mask.png'; });
+  const yr = $('roomYuri').getBoundingClientRect();   // 풍경 속 유리 자리 그대로
   x.drawImage(m, (yr.left - rr.left) / rr.width * W, (yr.top - rr.top) / rr.height * H, yr.width / rr.width * W, yr.height / rr.height * H);
   const fl = $('flash'); fl.style.transition = 'none'; fl.style.opacity = .9; await sleep(40); fl.style.transition = 'opacity .5s'; fl.style.opacity = 0;
   $('photoImg').src = c.toDataURL('image/jpeg', .85); $('photo').classList.add('show');
@@ -421,10 +423,10 @@ async function act(){
   if(t === 'resort' && S.done.has('resort_out')){ const d = DOORS.reduce((a, b) => Math.hypot(a.pos.x - me.x, a.pos.z - me.z) < Math.hypot(b.pos.x - me.x, b.pos.z - me.z) ? a : b);
     S.visits = (S.visits || 1) + 1; SFX.door(); await experience(d.id, Math.max(40, 100 - (S.visits - 1) * 20)); return; }
   if(t === 'resort'){ await knot('resort_in'); await experience(story.variablesState['door'] || 'beach'); await knot('resort_out');
-    comeToMe(PEOPLE.yuri); PEOPLE.yuri.stage = 1; S.step = 'after_resort'; hint(''); return; }   // 어느 문에서 나와도 유리가 내 앞으로 옴 (11/29 정웅)
+    { const d = DOORS.reduce((a, b) => Math.hypot(a.pos.x - me.x, a.pos.z - me.z) < Math.hypot(b.pos.x - me.x, b.pos.z - me.z) ? a : b); comeToMe(PEOPLE.yuri, d.pos.x, d.pos.z); } PEOPLE.yuri.stage = 1; S.step = 'after_resort'; hint(''); return; }   // 어느 문에서 나와도 유리가 내 앞으로 옴 (11/29 정웅)
   if(t === 'stage'){
     if(!S.done.has('stage_in')){ PEOPLE.haru.place(STAGE.x + STAGE_SIDE.x * 1.8 + STAGE_DIR.x * 1.2, STAGE.z + STAGE_SIDE.z * 1.8 + STAGE_DIR.z * 1.2); await knot('stage_in');   // 하루가 먼저 와 있음 (11/29 정웅: 하루가 안 보임)
-      await experience('stage-' + (story.variablesState['role'] || 'knight')); await knot('stage_out'); comeToMe(PEOPLE.yuri); hint('주민들과 이야기해 보자'); return; }
+      await experience('stage-' + (story.variablesState['role'] || 'knight')); await knot('stage_out'); comeToMe(PEOPLE.yuri, STAGE.x - STAGE_DIR.x * 4.5, STAGE.z - STAGE_DIR.z * 4.5); hint('주민들과 이야기해 보자'); return; }
     S.stageVisits = (S.stageVisits || 1) + 1; if(!S.done.has('stage_again')) await knot('stage_again');
     await experience('stage-' + (story.variablesState['role'] || 'knight'), Math.max(40, 100 - (S.stageVisits - 1) * 20)); return; }
   if(t === 'room'){ hint(''); await knot('room_in'); hint('📷 카메라를 들고(C) 풍경을 찍어 보자 (F)'); return; }   // 서아가 꿈꾸던 풍경을 찍다가 구석의 유리가 찍힘 (11/29 정웅: 2번)
@@ -435,7 +437,9 @@ async function act(){
   if(t === 'bench') hint('하늘색 지붕 집으로');
 }
 /** 체험관에서 나와 돌아서면 그 사람이 눈앞 2.8m(말 걸 수 있는 거리)에 와 있음 (찾으러 다니지 않게) */
-function comeToMe(p){ me.yaw += Math.PI; me.pitch = -.05; p.place(me.x - Math.sin(me.yaw) * 2.8, me.z - Math.cos(me.yaw) * 2.8); }
+function comeToMe(p, fx, fz){   // fx,fz = 방금 나온 곳(문·무대 가운데). 그 반대쪽에 세워서 겹치지 않게 (11/29 정웅: 무대와 겹침)
+  let dx = me.x - fx, dz = me.z - fz; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
+  p.place(me.x + dx * 2.8, me.z + dz * 2.8); me.yaw = Math.atan2(-dx, -dz); me.pitch = -.05; }
 /** 체험관 안: 문 너머 휴양지에서 쉼 (행복 게이지가 차오름) */
 async function experience(id, cap = 100){   // cap: 다시 할수록 게이지가 덜 참
   mode = 'exp'; const e = $('exp'); $('expImg').src = `img/ch2-${id}.png`; e.style.display = 'block'; padOn();
