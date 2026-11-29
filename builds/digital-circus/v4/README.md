@@ -111,3 +111,20 @@ v3 첫 판 후기 → 서사 깊이 파기(`../design/v3-why-chain.md`) → 말�
 ## 1장 여덟째 판 (11/29)
 - 후기: 점프하다 탄막이 끝나면 공중에 뜬 채로 대화가 이어짐.
 - 고친 것: 탄막 밖에서도 공중이면 중력으로 바닥까지 떨어짐(`loop`).
+
+## 2장 · 꿈의 들판 (11/29~)
+- 기획: `design/v3-why-chain.md` '2장 다듬기'. 가설 = 주민이 일그러져 정체가 드러나고 "도망치지 마"라며 쫓아올 때 도망치는 순간.
+- 첫 판 (`ch2.html`, 아티팩트 https://claude.ai/artifact/PnBGkvguHqbpwpWZ7RkzaN): 도착 → 기념품 카메라 → 로비(유리) → 체험관 1 '어디든 휴양지'(문 넷) → 사진 → 끝 카드. 나머지 체험관·대면·팝업·추격은 다음 판.
+- 도구: three.js r128(0장과 같음, MIT), inkjs 2.3.2(MIT), Gowun Dodum(Google Fonts, OFL). 그림은 힉스필드 gpt_image_2_6(11/29)로 만든 `img/ch2-*.png`(주민 판 그림 = 투명 배경, 휴양지 4장).
+
+### 판별 지도: 결정 → 맡은 곳 (`ch2.html`에서 검색)
+| 결정 | 맡은 곳 |
+|---|---|
+| Wii풍 밝은 저폴리 들판, 맑은 날씨 | `hgt`(언덕), 하늘 구·구름·`sun`, `house`, `tree`, 울타리 InstancedMesh |
+| 들판 = 로비 + 체험관(구조 1·4) | `DOORS`(문 넷, 문 안 그림), `experience`(문 너머 체험 + 게이지) |
+| 기념품 카메라, 사진 속 얼굴은 맨눈과 다름 | `toggleCam`, `subject`(초점 원), `shoot`(찍는 순간만 `photo[stage]` 그림으로 바꿔 렌더) |
+| 역치는 은근히 | `#gauge`(작은 행복 게이지, 밖에선 천천히 줄어듦, `loop`) |
+| 대사는 비밀 대본 | `knot`(장면마다 Ink knot 실행), `EV` 태그 |
+| 이야기 순서 | `S.step`, `nearTarget`, `act`, `onPhoto`, `finish` |
+| 폰 | `#rot` 회전(1장과 같음), 돌린 화면에서 끌기 방향 보정 `rotated` |
+- 확인용: `?skip=roam`(도착 건너뜀), `?fast`(체험 3초).
