@@ -10,8 +10,11 @@
   :root{ --g:#39ff7a; --g2:#1f9e4a; --g3:#0b3d1d; --bg:#020a04; }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;background:#0d0d0d;overflow:hidden;font-family:'Nanum Gothic Coding',monospace;color:var(--g);user-select:none;-webkit-user-select:none;touch-action:none}
+  /* 폰을 세로로 들면 화면 전체를 90도 돌려 가로로 플레이 (11/29 정웅: 폰에서 대사가 잘림). 크기는 vw 대신 이 칸 기준(cq 단위) */
+  #rot{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;container-type:size}
+  @media (orientation:portrait) and (max-width:600px){ #rot{width:100vh;width:100dvh;height:100vw;transform:translateX(100vw) rotate(90deg);transform-origin:top left} }
   /* 모니터 틀(베젤) */
-  #crt{position:absolute;inset:0;margin:auto;width:min(96vw,calc(92vh*1.33));height:min(92vh,calc(96vw/1.33));background:#2a2a27;border-radius:28px;padding:3.2% 3.6%;box-shadow:inset 0 0 0 3px #3a3a36,inset 0 -10px 30px rgba(0,0,0,.6),0 20px 60px rgba(0,0,0,.8)}
+  #crt{position:absolute;inset:0;margin:auto;width:min(96cqw,calc(92cqh*1.33));height:min(92cqh,calc(96cqw/1.33));background:#2a2a27;border-radius:28px;padding:3.2% 3.6%;box-shadow:inset 0 0 0 3px #3a3a36,inset 0 -10px 30px rgba(0,0,0,.6),0 20px 60px rgba(0,0,0,.8)}
   #screen{position:relative;width:100%;height:100%;background:var(--bg);border-radius:22px/30px;overflow:hidden;display:flex;flex-direction:column;box-shadow:inset 0 0 60px rgba(57,255,122,.12)}
   #screen.off{filter:brightness(0)}
   #screen.on{animation:poweron .9s ease-out}
@@ -26,7 +29,7 @@
   #arenaWrap{flex:0 0 38%;position:relative;border-bottom:1px solid var(--g3);transition:flex-basis .8s ease}
   #screen.battle #arenaWrap{flex-basis:78%}
   #arena{width:100%;height:100%;display:block;image-rendering:pixelated}
-  #term{flex:1;position:relative;padding:14px 22px 10px;display:flex;flex-direction:column;overflow:hidden;font-size:clamp(14px,2.1vw,21px);line-height:1.55;text-shadow:0 0 6px rgba(57,255,122,.6)}
+  #term{flex:1;position:relative;padding:14px 22px 10px;display:flex;flex-direction:column;overflow:hidden;font-size:clamp(14px,2.1cqw,21px);line-height:1.55;text-shadow:0 0 6px rgba(57,255,122,.6)}
   #log{flex:1;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
   #log div{white-space:pre-wrap;word-break:keep-all}
   .who{opacity:.75}
@@ -44,7 +47,7 @@
   #choices button.sel{background:var(--g);color:var(--bg);text-shadow:none}
   #next{position:absolute;right:18px;bottom:8px;animation:blink 1s steps(1) infinite;display:none}
   /* 오류창 */
-  #err{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:8;display:none;min-width:58%;background:#c0c0c0;color:#000;border:2px solid;border-color:#fff #404040 #404040 #fff;font-size:clamp(14px,2vw,20px);text-shadow:none}
+  #err{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:8;display:none;min-width:58%;background:#c0c0c0;color:#000;border:2px solid;border-color:#fff #404040 #404040 #fff;font-size:clamp(14px,2cqw,20px);text-shadow:none}
   #err .bar{background:#000080;color:#fff;padding:3px 8px;font-weight:700}
   #err .body{padding:16px 18px;display:flex;gap:14px;align-items:center}
   #err .icon{width:34px;height:34px;border-radius:50%;background:#d00;color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
@@ -57,11 +60,22 @@
   #start,#end{position:absolute;inset:0;display:grid;place-items:center;z-index:10;background:#0d0d0d;text-align:center}
   #start button{font:inherit;font-size:22px;color:var(--g);background:none;border:2px solid var(--g2);padding:14px 30px;cursor:pointer}
   #start p{opacity:.6;font-size:14px;margin-top:18px}
-  #end{display:none;background:var(--bg);font-size:clamp(18px,3vw,30px);opacity:0;transition:opacity 2s}
+  #end{display:none;background:var(--bg);font-size:clamp(18px,3cqw,30px);opacity:0;transition:opacity 2s}
+  /* 폰 가로(높이가 낮음): 베젤 얇게, 왼쪽 = 가상현실 칸 / 오른쪽 = 대화창 */
+  @container (max-height:520px){
+    #crt{width:100cqw;height:100cqh;border-radius:0;padding:6px 8px}
+    #screen{flex-direction:row;border-radius:12px}
+    #arenaWrap{flex-basis:52%;border-bottom:0;border-right:1px solid var(--g3)}
+    #screen.battle #arenaWrap{flex-basis:70%}
+    #term{font-size:13px;line-height:1.45;padding:8px 12px 6px}
+    #pad button{width:50px;height:50px}
+    #start button{font-size:17px;padding:10px 20px}
+  }
   #loaderr{position:absolute;left:10px;bottom:10px;color:#f66;white-space:pre-wrap;z-index:11}
 </style>
 </head>
 <body>
+<div id="rot">
 <div id="crt"><div id="screen" class="off">
   <div id="arenaWrap"><canvas id="arena"></canvas></div>
   <div id="term"><div id="log"></div><div id="prompt"></div><div id="choices"></div><div id="next">▼</div></div>
@@ -71,6 +85,7 @@
 </div></div>
 <div id="start"><div><div style="margin-bottom:14px;opacity:.8">▶ 전원 · 난이도</div><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button data-d="easy">EASY</button><button data-d="medium">MEDIUM</button><button data-d="hard">HARD</button></div><p>소리 켜고 · 눌러서 / 스페이스로 넘기기 · ←→ 이동, ↑·스페이스 점프</p></div></div>
 <div id="loaderr"></div>
+</div>
 
 <!-- inkjs 2.3.2 full: Ink 대본을 브라우저에서 바로 컴파일·실행. 대사를 코드와 분리하려고 씀. MIT 라이선스 -->
 <script src="https://cdn.jsdelivr.net/npm/inkjs@2.3.2/dist/ink-full.js"></script>
@@ -384,10 +399,12 @@ async function load(){
 }
 const ready = load().catch(e => { $('loaderr').textContent = '불러오기 실패: ' + e.message + '\n(builds/digital-circus 폴더를 서버 루트로 열어야 대본을 읽을 수 있어)'; });
 fit(); requestAnimationFrame(loop);
+/** 폰이면 전체 화면 + 가로 고정 시도 (안드로이드 크롬만 됨, 안 되면 CSS 회전이 대신함) */
+function landscape(){ if(!matchMedia('(pointer:coarse)').matches) return; document.documentElement.requestFullscreen?.()?.then(() => screen.orientation?.lock?.('landscape')).catch(() => {}); }
 /** 난이도 바꾸기 */
 function setDiff(n){ dname = n; D = DIFF[n]; S.hp = D.hp; }   // 체력도 맞춰야 시작부터 몸이 깨져 보이지 않음
 document.querySelectorAll('#start button').forEach(b => b.addEventListener('pointerup', async () => {
-  setDiff(b.dataset.d); initAudio(); $('start').style.display = 'none'; await ready; if(!story) return;
+  setDiff(b.dataset.d); initAudio(); landscape(); $('start').style.display = 'none'; await ready; if(!story) return;
   if(Q.get('knot')){ $('screen').classList.remove('off'); S.people = S.hold = true; S.nuri = 1; }
   await run();
 }));
