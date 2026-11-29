@@ -1,6 +1,6 @@
 # 세렌디피티 수족관 → 특급 라면 대전
 
-> 상태: **마무리 (2026-11-29)** — 「특급 라면 대전」 v9 (본 게임 + 심화 해설 + 번외 게임). v0(2D 수족관)은 git 기록에 있음. **루프 4의 최종 구현물.** 공개 링크(GitHub Pages): https://thinker4882-ship-it.github.io/thinker4882-hci-lab/04-ramen-battle/ (`docs/04-ramen-battle/`에 복사본) · 비공개 아티팩트: https://claude.ai/artifact/Gi9zDk9HCRQygZt98Jmccv (정웅이 가족에게 공유) · 로컬 미리보기 `aquarium` (`.claude/launch.json`)
+> 상태: **마무리 (2026-11-29)** — 「특급 라면 대전」 v9 (본 게임 + 심화 해설 + 번외 게임). v0(2D 수족관)은 git 기록에 있음. **루프 4의 최종 구현물.** 공개 링크(GitHub Pages): https://thinker4882-ship-it.github.io/thinker4882-hci-lab/04-ramen-battle/ (`docs/04-ramen-battle/`에 복사본) · 초안 v0 수족관: https://thinker4882-ship-it.github.io/thinker4882-hci-lab/04-ramen-battle/v0/ (커밋 eafa9d6의 v0.1, 고정본) · 비공개 아티팩트: https://claude.ai/artifact/Gi9zDk9HCRQygZt98Jmccv (정웅이 가족에게 공유) · 로컬 미리보기 `aquarium` (`.claude/launch.json`)
 
 ## 결산 (11/29, 정웅: "꽤나 성공적이었다")
 - **만든 것**: 협력 방식 다섯 가지를 다섯 팀으로 만든 라면 대회 중계 게임. 직접 스위치 눌러 보기 → 우승 예상 → 80라운드 경기 → 결과 해설 → 심화 해설(질문 카드 7개) → 번외 게임(따라 하는 방식·모이는 방식 바꿔 보기).
