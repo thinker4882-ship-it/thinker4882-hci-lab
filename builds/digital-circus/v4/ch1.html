@@ -27,12 +27,13 @@
   #screen.shake{animation:shake .4s linear 2}
   @keyframes shake{25%{transform:translate(4px,-2px)}50%{transform:translate(-3px,3px)}75%{transform:translate(2px,1px)}}
   /* 위 = 가상현실 칸, 아래 = system 대화창 (정웅 스케치) */
-  #arenaWrap{flex:0 0 38%;position:relative;border-bottom:1px solid var(--g3);transition:flex-basis .8s ease}
-  #screen.battle #arenaWrap{flex-basis:78%}
+  #arenaWrap{flex:0 0 60%;position:relative;border-bottom:1px solid var(--g3);transition:flex-basis .8s ease}
+  #screen.battle #arenaWrap{flex-basis:80%}
   #arena{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
-  #term{flex:1;position:relative;padding:14px 22px 10px;display:flex;flex-direction:column;overflow:hidden;font-size:20px;line-height:1.55;text-shadow:0 0 6px rgba(57,255,122,.6)}
+  #term{flex:1;position:relative;padding:14px 22px 10px;display:flex;flex-direction:column;overflow:hidden;font-size:22px;line-height:1.5;text-shadow:0 0 6px rgba(57,255,122,.6)}
   #log{flex:1;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
   #log div{white-space:pre-wrap;word-break:keep-all}
+  #log div:not(:nth-last-child(-n+4)){display:none}   /* 최근 4줄만 (11/29 정웅: 다 보이면 별로) */
   .who{opacity:.75}
   .nuri{color:#d8ffe4}
   .sys{color:var(--bg);background:var(--g);padding:0 4px}
@@ -132,7 +133,8 @@ function scaleCRT(){ const r = $('rot'), k = Math.min(r.clientWidth * .96 / 1000
   c.style.transform = `translate(-50%,-50%) scale(${k})`; c.style.setProperty('--pad', Math.max(58, 50 / k) + 'px'); }
 new ResizeObserver(scaleCRT).observe($('rot'));
 /** 칸 크기에 맞춰 내부 해상도 갱신 (가로 320 고정) */
-function fit(){ const r = cv.getBoundingClientRect(); if(!r.width) return; const h = Math.max(60, Math.round(W * r.height / r.width)); if(h !== H || cv.width !== W){ H = h; cv.width = off.width = W; cv.height = off.height = H; } }
+// clientWidth: 화면을 90도 돌리면 getBoundingClientRect는 가로세로가 뒤바뀌어 그림이 짜부됨
+function fit(){ const r = {width: cv.clientWidth, height: cv.clientHeight}; if(!r.width) return; const h = Math.max(60, Math.round(W * r.height / r.width)); if(h !== H || cv.width !== W){ H = h; cv.width = off.width = W; cv.height = off.height = H; } }
 new ResizeObserver(fit).observe($('arenaWrap'));
 
 const S = {          // 장면 상태
