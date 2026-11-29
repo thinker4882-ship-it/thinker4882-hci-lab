@@ -76,7 +76,7 @@
 <div class="ui" id="talk"><div class="who" id="who"></div><div id="line"></div><div id="choices"></div><div class="next" id="next">▼</div></div>
 <div class="ui" id="pad"><span></span><button data-k="f">▲</button><span></span><button data-k="l">◀</button><button data-k="b">▼</button><button data-k="r">▶</button></div>
 <div class="ui" id="btns" style="display:none"><button id="bJump" title="점프 (스페이스)" style="grid-area:jump;visibility:hidden">⤒</button><button id="bAct" title="말 걸기 (E)" style="grid-area:act">💬</button><button id="bCam" title="카메라 (C)" style="grid-area:cam">📷</button><button id="bShot" title="찍기 (F)" style="display:none;grid-area:shot">⚪</button></div>
-<div id="room"><img class="bg" id="roomBg" alt=""><img class="who" id="roomYuri" src="img/ch2-yuri-0.png" alt="" style="left:50%;transform:translateX(-50%)"><img class="who" id="roomHaru" src="img/ch2-haru-0.png" alt="" style="right:6%"></div>
+<div id="room"><img class="bg" id="roomBg" alt=""><img class="who" id="roomYuri" src="img/ch2-yuri-0.png" alt="" style="left:50%;transform:translateX(-50%)"><img class="who" id="roomHaru" src="img/ch2-haru-0.png" alt="" style="left:10%;bottom:0;height:72%"></div>
 <button id="handBtn">카메라 건네기</button>
 <div class="ui" id="note">📒 0</div>
 <div id="exp"><img id="expImg" alt=""><div class="bar"><i id="expBar"></i></div><button id="expOut">나가기</button></div>
@@ -231,17 +231,17 @@ DOORS.forEach((d, i) => {
   g.traverse(m => { if(m.isMesh) m.castShadow = true; }); g.position.set(x, y, z); g.rotation.y = Math.PI / 2; scene.add(g); d.pos = new THREE.Vector3(x + 1.5, y, z);   // 동쪽(길) 바라봄
 });
 // 체험관 2: 무엇이든 주인공 무대 (나무 무대 + 빨간 막)
-const STAGE = new THREE.Vector3(48, 0, -62);
+const STAGE = new THREE.Vector3(61, 0, -64);   // 길 끝(52,-58)과 안 겹치게 (11/29 정웅)
 { const g = new THREE.Group(), y = hgt(STAGE.x, STAGE.z), wood = new THREE.MeshLambertMaterial({color: 0xc99a62}), red = new THREE.MeshLambertMaterial({color: 0xd8423e}), gold = new THREE.MeshLambertMaterial({color: 0xf2c230});
   const floor = new THREE.Mesh(new THREE.BoxGeometry(9, .8, 5), wood); floor.position.y = .4; g.add(floor);
   const back = new THREE.Mesh(new THREE.BoxGeometry(9, 5, .3), red); back.position.set(0, 3.3, -2.4); g.add(back);
   for(const sx of [-4.3, 4.3]){ const c = new THREE.Mesh(new THREE.BoxGeometry(.6, 5.4, 1.2), red); c.position.set(sx, 3.1, -1.8); g.add(c); }
   const top = new THREE.Mesh(new THREE.BoxGeometry(9.6, .7, 1.4), gold); top.position.set(0, 6, -1.8); g.add(top);
   for(let i = 0; i < 6; i++){ const l = new THREE.Mesh(new THREE.SphereGeometry(.18, 8, 6), new THREE.MeshBasicMaterial({color: 0xfff3b0})); l.position.set(-3.75 + i * 1.5, 6, -1.05); g.add(l); }
-  g.traverse(m => { if(m.isMesh){ m.castShadow = true; m.receiveShadow = true; } }); g.position.set(STAGE.x, y, STAGE.z); g.lookAt(20, y, -58); scene.add(g);
-  const dir = new THREE.Vector3(20 - STAGE.x, 0, -58 - STAGE.z).normalize(); STAGE.addScaledVector(dir, 4.5); STAGE.y = y; }
+  g.traverse(m => { if(m.isMesh){ m.castShadow = true; m.receiveShadow = true; } }); g.position.set(STAGE.x, y, STAGE.z); g.lookAt(52, y, -58); scene.add(g);
+  const dir = new THREE.Vector3(52 - STAGE.x, 0, -58 - STAGE.z).normalize(); STAGE.addScaledVector(dir, 4.5); STAGE.y = y; }
 // 벤치 (노을 대화)
-const BENCH = new THREE.Vector3(26, 0, -44);
+const BENCH = new THREE.Vector3(26, 0, -44), BENCH_F = new THREE.Vector3(-26, 0, -76).normalize();
 { const g = new THREE.Group(), wood = new THREE.MeshLambertMaterial({color: 0xb07a4a}), iron = new THREE.MeshLambertMaterial({color: 0x555a60});
   const seat = new THREE.Mesh(new THREE.BoxGeometry(2.4, .12, .6), wood); seat.position.y = .55; const back = new THREE.Mesh(new THREE.BoxGeometry(2.4, .5, .08), wood); back.position.set(0, .95, -.28);
   g.add(seat, back); for(const sx of [-1, 1]){ const l = new THREE.Mesh(new THREE.BoxGeometry(.1, .55, .55), iron); l.position.set(sx, .27, 0); g.add(l); }
@@ -342,7 +342,9 @@ async function roomShot(){
 let talking = false, advance = null;
 const COLOR = {'나': '#6aaee0', '서아': '#f08fa8', '하루': '#6cc3a0', '유리': '#f0b93f', '주민': '#9ab', '시스템': '#889'};
 /** 한 줄 찍기 */
+const FACE = {'하루': 'haru', '유리': 'yuri'};
 async function say(who, text){
+  S.face = mode === 'field' && FACE[who] ? PEOPLE[FACE[who]] : null;   // 하루가 말하면 하루를 봄 (11/29 정웅)
   const t = $('talk'); t.style.display = 'block'; $('who').textContent = who; $('who').style.background = COLOR[who] || '#9ab'; $('choices').innerHTML = ''; $('next').style.display = 'none';
   let skip = false; advance = () => skip = true;
   for(let i = 1; i <= text.length; i++){ if(skip){ i = text.length; } $('line').textContent = text.slice(0, i); if(i % 3 === 0) SFX.blip(); await sleep(28); }
@@ -361,7 +363,7 @@ const EV = {
   door_open(){ SFX.door(); }, door_close(){ SFX.door(); },
   note(){ S.notes = (S.notes || 0) + 1; const n = $('note'); n.style.display = 'block'; n.textContent = '📒 ' + S.notes; SFX.blip(); },
   sunset(){ sun.color.set(0xffb27a); scene.fog.color.set(0xffd9b8); },   // 노을빛만, 해는 그대로 (안 짐)
-  haru_come(){ PEOPLE.haru.place(BENCH.x + 2.5, BENCH.z + 1.5); },
+  haru_come(){ PEOPLE.haru.place(BENCH.x + BENCH_F.x * 3 + 1.2, BENCH.z + BENCH_F.z * 3); },   // 앉은 자리 앞쪽에서 다가옴
   room(){ mode = 'room'; $('roomBg').src = 'img/ch2-room.png'; $('room').style.display = 'block'; SFX.door(); },
   yuri_in(){ $('roomYuri').style.display = 'block'; }, hand_back(){ $('handBtn').style.display = 'none'; },
   haru_in(){ $('roomHaru').style.display = 'block'; }, end2(){},
@@ -412,11 +414,12 @@ async function act(){
   if(t === 'resort'){ await knot('resort_in'); await experience(story.variablesState['door'] || 'beach'); await knot('resort_out');
     PEOPLE.yuri.place(DOOR_C.x + 3, DOOR_C.z + 7); PEOPLE.yuri.stage = 1; S.step = 'after_resort'; hint(''); return; }
   if(t === 'stage'){
-    if(!S.done.has('stage_in')){ await knot('stage_in'); await experience('stage'); await knot('stage_out'); PEOPLE.yuri.place(STAGE.x - 5, STAGE.z + 2); hint('주민들과 이야기해 보자'); return; }
+    if(!S.done.has('stage_in')){ await knot('stage_in'); await experience('stage-' + (story.variablesState['role'] || 'knight')); await knot('stage_out'); PEOPLE.yuri.place(STAGE.x - 5, STAGE.z + 2); hint('주민들과 이야기해 보자'); return; }
     S.stageVisits = (S.stageVisits || 1) + 1; if(!S.done.has('stage_again')) await knot('stage_again');
-    await experience('stage', Math.max(40, 100 - (S.stageVisits - 1) * 20)); return; }
+    await experience('stage-' + (story.variablesState['role'] || 'knight'), Math.max(40, 100 - (S.stageVisits - 1) * 20)); return; }
   if(t === 'room'){ hint(''); await knot('room_in'); $('handBtn').style.display = 'block'; return; }
-  await knot(t);
+  if(t === 'bench'){ me.x = BENCH.x + BENCH_F.x * .15; me.z = BENCH.z + BENCH_F.z * .15; me.yaw = Math.atan2(-BENCH_F.x, -BENCH_F.z); me.pitch = -.02; S.sit = true; }
+  await knot(t); S.sit = false;
   if(t === 'yuri_again') hint('');
   if(t === 'yuri_stage') hint('벤치에서 좀 쉬자');
   if(t === 'bench') hint('하늘색 지붕 집으로');
@@ -441,7 +444,8 @@ function loop(now){
   const dt = Math.min(.05, (now - last) / 1000), t = now / 1000; last = now;
   move(dt);
   if(S.done.has('yuri_again') && !S.done.has('lobby_end') && !talking && mode === 'field' && (S.done.has('yuri_shot') || Math.hypot(PEOPLE.yuri.mesh.position.x - me.x, PEOPLE.yuri.mesh.position.z - me.z) > 14)){ knot('lobby_end').then(() => hint('언덕 너머 무대로 가 보자')); }
-  cam.position.set(me.x, hgt(me.x, me.z) + 1.6 + me.jy, me.z); cam.rotation.set(me.pitch, me.yaw, 0, 'YXZ');
+  if(talking && S.face){ const p = S.face.mesh.position, ty = Math.atan2(-(p.x - me.x), -(p.z - me.z)); let d = ty - me.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); me.yaw += d * Math.min(1, dt * 5); me.pitch += (-.05 - me.pitch) * Math.min(1, dt * 5); }
+  cam.position.set(me.x, hgt(me.x, me.z) + (S.sit ? 1.05 : 1.6) + me.jy, me.z); cam.rotation.set(me.pitch, me.yaw, 0, 'YXZ');
   const tf = camOn ? 42 : 70; if(Math.abs(cam.fov - tf) > .1){ cam.fov += (tf - cam.fov) * .2; cam.updateProjectionMatrix(); }
   for(const p of Object.values(PEOPLE)){ p.mesh.rotation.y = Math.atan2(cam.position.x - p.mesh.position.x, cam.position.z - p.mesh.position.z); }
   flies.forEach((f, i) => { const u = f.userData, a = t * .4 + u.ph, fl = Math.sin(t * 16 + i) * 1.1; f.position.set(u.c.x + Math.cos(a) * 4, hgt(u.c.x, u.c.z) + 1.2 + Math.sin(t * 2 + u.ph) * .4, u.c.z + Math.sin(a * 1.3) * 4); f.rotation.set(-1.2, a, 0); u.r.rotation.y = fl; u.l.rotation.y = -fl; });
