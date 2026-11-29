@@ -159,6 +159,19 @@
   .luck .b i { display: block; height: 10px; border-radius: 5px; background: var(--tc); }
   .luck .b span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
   .src { font-size: .78rem; color: var(--muted); }
+  /* 심화 해설 타임: 질문 카드 → 대사 + 근거 패널 */
+  .qgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .qcard { text-align: left; background: var(--cream); color: var(--ink); border: 3px solid var(--ink); border-radius: 12px; padding: 10px 12px; font: inherit; font-weight: 700; font-size: .95rem; cursor: pointer; box-shadow: 4px 4px 0 var(--broth); min-width: 0; }
+  .qcard[aria-pressed="true"] { background: var(--broth); }
+  .qcard.seen::after { content: ' ✔'; color: #2d8a46; }
+  .dpanel { background: var(--night); border: 2px solid var(--broth); border-radius: 12px; padding: 12px 14px; font-size: .9rem; overflow-x: auto; }
+  .dpanel h3 { color: var(--broth); font-size: 1.1rem; margin-bottom: 6px; }
+  .dpanel p { margin: 6px 0 0; }
+  .dtab { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  .dtab th, .dtab td { border: 1px solid var(--line); padding: 4px 8px; text-align: center; }
+  .dtab th:first-child, .dtab td:first-child { text-align: left; white-space: nowrap; }
+  .dtab .hl { background: color-mix(in srgb, var(--tc) 30%, transparent); font-weight: 700; }
+  .dtab .win { outline: 2px solid var(--broth); outline-offset: -2px; font-weight: 700; }
 
   /* ===== 중계석 (모든 화면 공통) ===== */
   /* 중계석은 화면 아래에 붙어 따라온다: 긴 결과 화면에서도 해설이 보이게 */
@@ -341,11 +354,22 @@
       </div>
       <div class="luck" id="luck"></div>
       <div class="row">
-        <button class="btn hot" id="btnAgain">새 지형에서 한 판 더</button>
+        <button class="btn hot" id="btnDeep">🎙 심화 해설 타임 ▶</button>
+        <button class="btn" id="btnAgain">새 지형에서 한 판 더</button>
         <button class="btn" id="btnRebet">예상부터 다시</button>
         <button class="btn ghost" id="btnHome">처음 화면으로</button>
       </div>
       <p class="src">모형: Lazer & Friedman (2007) "The Network Structure of Exploration and Exploitation"의 NK 지형 실험(N=20, K=5)에 섞기 규칙을 더해 다시 만든 것. 점수는 규칙을 가정한 결과이며, 한 판의 순위는 지형에 따라 달라질 수 있다.</p>
+    </section>
+
+    <!-- 7. 심화 해설 타임 (결과 화면의 버튼으로만 들어온다) -->
+    <section class="screen" id="s-deep" hidden>
+      <div class="eyebrow">DEEP DIVE · 심화 해설 타임</div>
+      <h2 style="font-size:1.5rem">궁금한 질문을 골라 보세요</h2>
+      <div class="qgrid" id="qgrid"></div>
+      <div class="dpanel" id="dpanel" hidden></div>
+      <div class="row"><button class="btn ghost" id="btnDeepBack">◀ 결과로 돌아가기</button></div>
+      <p class="src">표의 숫자: 이 게임과 같은 규칙으로 서로 다른 지형 60개에서 돌린 결과 (<code>nk-check.js</code>). 한 판의 결과와는 다를 수 있다.</p>
     </section>
   </div>
 
@@ -467,6 +491,34 @@ const sfx = {
   click() { tone(880, .06, 'square', .05); },
   lead() { [660, 880].forEach((f, i) => tone(f, .18, 'square', .06, i * .1)); },
   fanfare() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i === 5 ? .7 : .16, 'square', .07, i * .14)); },
+};
+
+/** 하이햇: 짧은 잡음 한 번 */
+let NOISE = null;
+function hat(when) {
+  const c = ac(); if (!c || muted) return;
+  if (!NOISE) { NOISE = c.createBuffer(1, c.sampleRate * .05, c.sampleRate); const d = NOISE.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const s = c.createBufferSource(), g = c.createGain(), hp = c.createBiquadFilter(), t0 = c.currentTime + when;
+  hp.type = 'highpass'; hp.frequency.value = 7000; s.buffer = NOISE;
+  g.gain.setValueAtTime(.05, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + .04);
+  s.connect(hp).connect(g).connect(c.destination); s.start(t0);
+}
+/** 경기 배경음악: 4마디(C–Am–F–G) 칩튠을 반복. 선두가 바뀔 때마다 조금씩 빨라진다 */
+const bgm = {
+  timer: null, step: 0, next: 0, bpm: 140,
+  start() { const c = ac(); if (!c) return; this.stop(); this.bpm = 140; this.step = 0; this.next = c.currentTime + .05; this.timer = setInterval(() => this.tick(), 25); },
+  stop() { clearInterval(this.timer); this.timer = null; },
+  faster() { this.bpm = Math.min(this.bpm + 8, 188); },
+  tick() { // 0.1초 앞까지 미리 예약해 박자가 흔들리지 않게
+    while (this.next < AC.currentTime + .1) { if (!paused) this.play(this.step, Math.max(0, this.next - AC.currentTime)); this.next += 60 / this.bpm / 4; this.step = (this.step + 1) % 64; }
+  },
+  play(s, when) {
+    const bar = s >> 4, i = s % 16, chord = [[0, 4, 7], [-3, 0, 4], [-7, -3, 0], [-5, -1, 2]][bar], f = st => 523.25 * 2 ** (st / 12);
+    if (i % 4 === 0) tone(f(chord[0] - 24), .2, 'triangle', .1, when);       // 베이스: 박마다
+    if (i % 4 === 2) tone(f(chord[0] - 12), .1, 'triangle', .06, when);
+    if (i % 2 === 1) hat(when);                                                // 하이햇: 엇박
+    if (i % 2 === 0) tone(f(chord[[0, 1, 2, 1, 0, 2, 1, 2][i / 2]]), .11, 'square', .025, when); // 아르페지오
+  },
 };
 
 // ================= 중계석: 타자기 대사 + 입 움직임 =================
@@ -791,16 +843,17 @@ async function startRace() {
   $('myBet').innerHTML = `내 예상: <b style="color:${byId[bet].color}">${byId[bet].name}</b>`;
   renderRace(0);
   await script([['C', '다섯 팀 모두 같은 출발 레시피를 받았습니다! 특급 라면 대전, 경기 시작!!']], { auto: true, hold: 900 });
+  bgm.start();
   for (let t = 1; t <= ROUNDS; t++) {
     for (const T of GAME.teams) stepTeam(T, t - 1);
     renderRace(t);
     if (GAME.teams.some(T => T.last > 0)) sfx.spark();
-    for (const ev of detectEvents(t)) { if (ev.k === 'lead') sfx.lead(); for (const [w, x] of linesFor(ev, t)) await say(w, x, { auto: true, hold: fast ? 700 : 1600 }); }
-    await sleep(fast ? 90 : 380);
+    for (const ev of detectEvents(t)) { if (ev.k === 'lead') { sfx.lead(); bgm.faster(); } for (const [w, x] of linesFor(ev, t)) await say(w, x, { auto: fast, hold: 700 }); } // 빨리 감기가 아니면 대사창을 눌러야 넘어간다
+    await sleep(fast ? 90 : 650);
     while (paused) await sleep(120);
   }
   const ranked = GAME.teams.slice().sort((a, b) => b.hist.at(-1).mean - a.hist.at(-1).mean);
-  sfx.fanfare();
+  bgm.stop(); sfx.fanfare();
   await say('C', `경기 종료!!! 80라운드의 접전, 우승은… ${ranked[0].def.name}!!!`, { auto: true, hold: 1400 });
   showResult(ranked);
 }
@@ -845,9 +898,100 @@ async function showResult(ranked) {
              ['P', `불꽃은 골목 릴레이 ${GAME.teams[2].sparks}번, 동아리 연합 ${GAME.teams[3].sparks}번, 단톡방 ${B.sparks}번. 서로 다른 레시피가 살아 있는 팀에서만 튀었지요.`],
              ['C', '그러니까 많이 연결될수록 좋은 게 아니라…'],
              ['P', '좋은 걸 퍼뜨리는 속도와, 다양함을 지키는 시간 사이의 균형입니다. 세렌디피티는 서로 다른 생각이 아직 살아 있고, 그 둘이 마주칠 때 생겨요.'],
-             ['C', '아래 해설 카드에서 팀별로 자세히 보실 수 있습니다! 다른 지형에서 한 판 더 해 보시죠!']);
+             ['C', '아래 해설 카드에서 팀별로 자세히 보실 수 있습니다! 더 궁금한 게 있다면 심화 해설 타임 버튼을 눌러 주세요!']);
   await script(lines);
 }
+// ================= 7. 심화 해설 타임 =================
+// 숫자 출처: nk-check.js의 run()을 이 게임 설정(섞기 켬, 수련회 5라운드 리듬)으로 지형 60개에 돌린 결과 (README "경기 길이별 우승")
+const CUTS = [3, 5, 10, 20, 40, 80];
+const DEEP_WINS = { A: [0, 0, 0, 0, 0, 0], B: [54, 42, 31, 17, 13, 10], C: [0, 0, 2, 13, 23, 35], D: [6, 2, 15, 23, 19, 11], E: [0, 16, 12, 7, 5, 4] };
+const DEEP_KINDS = { A: [60, 60, 60, 60, 59, 58], B: [2, 1, 1, 1, 1, 1], C: [30, 25, 16, 7, 3, 1], D: [13, 10, 6, 1, 1, 1], E: [60, 1, 1, 1, 1, 1] };
+/** 표 하나: rows = 팀별 숫자, hl = 강조할 팀, winCol = 열마다 가장 큰 값 표시 */
+function deepTable(title, data, unit, { hl = null, winCol = false } = {}) {
+  const head = CUTS.map(c => `<th>${c}라운드</th>`).join('');
+  const body = TEAMS.map(t => `<tr${t.id === hl ? ` class="hl" style="--tc:${t.color}"` : ''}><td style="color:${t.color}">${t.id} ${t.name}</td>${data[t.id].map((v, i) => {
+    const top = winCol && v === Math.max(...TEAMS.map(u => data[u.id][i]));
+    return `<td${top ? ' class="win"' : ''}>${v}${unit}</td>`; }).join('')}</tr>`).join('');
+  return `<h3>${title}</h3><table class="dtab"><tr><th>팀</th>${head}</tr>${body}</table>`;
+}
+const kindsTable = hl => deepTable('그 라운드에 팀 안에 남아 있는 서로 다른 레시피 수 (60명)', DEEP_KINDS, '종', { hl });
+const DEEP = [
+  { q: '양옆하고만 말하는 골목 릴레이가 왜 1등이지?', panel: () => kindsTable('C'), lines: [
+    ['C', '양옆 두 가게하고만 이야기했는데 1등이라니, 이게 말이 됩니까?'],
+    ['P', '노란 줄을 보세요. 10라운드에도 골목에는 레시피가 16종이나 남아 있어요. 단톡방은 처음부터 1~2종이고요.'],
+    ['P', '좋은 레시피가 한 집씩 건너가니까 골목 끝까지 닿는 데 수십 라운드가 걸려요. 그동안 소식을 못 들은 가게들은 각자 자기 봉우리를 계속 오릅니다.'],
+    ['C', '퍼지는 게 느려서 오히려 시간을 번 거군요!'],
+    ['P', '그 사이 이웃끼리 적당히 다를 때 섞여서 불꽃이 튀고, 결국 여러 봉우리 가운데 제일 높은 레시피가 골목 전체로 퍼집니다.']] },
+  { q: '혼자 시간이 제일 많은 수련회는 왜 졌지?', panel: () => kindsTable('E'), lines: [
+    ['C', '수련회는 혼자 수련하는 시간이 제일 길었어요. 그런데 왜 우승을 못 하죠?'],
+    ['P', '보라색 줄의 5라운드 칸을 보세요. 처음 단톡방을 연 그 라운드에 60종이 1종이 됩니다.'],
+    ['P', '모이는 날 모두가 그날 1등 레시피를 통째로 따라 했거든요. 그 뒤 4라운드씩 혼자 수련해도, 모두 같은 자리에서 출발합니다.'],
+    ['C', '혼자 있는 시간이 길어도 소용없었네요.'],
+    ['P', '시간의 길이보다 모였을 때 다름이 얼마나 남느냐가 승부를 갈랐어요. 수련회는 첫 모임에서 다름을 한 번에 지웠습니다.'],
+    ['C', '수련회를 살릴 방법은 없습니까?'],
+    ['P', '모여도 통째로 베끼지 않기, 작은 조로 나눠 모이기, 첫 모임 늦추기 같은 게 떠오르죠. 정말 나아지는지는 직접 돌려 봐야 압니다.']] },
+  { q: '끼리끼리 모인 동아리 연합은?', panel: () => kindsTable('D'), lines: [
+    ['C', '동아리 연합은 동아리끼리 뭉치고 대표끼리 교류했는데요?'],
+    ['P', '동아리 안 6명은 서로 다 연결이라 금방 하나로 모여요. 3라운드에 벌써 13종, 동아리 수와 비슷하죠.'],
+    ['P', '그다음엔 동아리 10곳이 서로 다른 레시피를 하나씩 들고 버팁니다. 대표들이 이웃 동아리와 교류하면서 20라운드쯤 하나로 합쳐져요.'],
+    ['C', '골목보다 빨리, 단톡방보다 늦게 모였군요.'],
+    ['P', '그래서 20라운드에 끝나는 경기라면 동아리 연합이 가장 많이 이깁니다. 다음 질문에서 보시죠.']] },
+  { q: '경기가 더 짧았다면 누가 이겼을까?', panel: () => deepTable('경기가 그 라운드에 끝났다면, 지형 60개 중 몇 번 우승했나', DEEP_WINS, '번', { winCol: true }), lines: [
+    ['C', '경기가 80라운드가 아니라 5라운드에 끝났다면요?'],
+    ['P', '단톡방 군단이 60판 중 42판을 이깁니다. 3라운드면 54판이고요. 짧은 승부에선 빠른 공유가 최강이에요.'],
+    ['P', '20라운드면 동아리 연합, 40라운드가 넘어가면 골목 릴레이가 가장 많이 이깁니다. 테두리 친 칸을 따라가 보세요.'],
+    ['C', '그러니까 정답인 협력 방식이 하나 있는 게 아니라…'],
+    ['P', '무엇을 원하느냐에 따라 달라요. 마감이 코앞이라 지금 쓸 만한 답이 필요하면 빨리 모이는 쪽, 아무도 못 찾은 큰 답을 원하면 천천히 퍼지는 쪽입니다.'],
+    ['P', '하나 더. 봉우리가 하나뿐인 쉬운 문제라면 다름을 지킬 이유가 없으니 단톡방이 이깁니다. 문제가 어려울수록 느슨한 연결이 빛나요.']] },
+  { q: '진짜 연구에서도 이렇게 나와?', panel: () => `<h3>이 경기와 맞닿은 연구</h3><table class="dtab">
+      <tr><th>연구</th><th>누가 무엇을</th><th>결과</th></tr>
+      <tr><td>Lazer & Friedman (2007)</td><td>컴퓨터 속 선수들, 이 경기와 같은 스위치 20개 문제·같은 따라 하기 규칙</td><td>잘 연결된 집단이 처음엔 앞서고, 길게 보면 덜 연결된 집단에 진다</td></tr>
+      <tr><td>Bernstein, Shore, Lazer (2018)</td><td>실제 사람 3명씩, 도시를 가장 짧게 도는 길 찾기</td><td>가끔만 서로 본 집단이 평균은 늘 연결된 집단만큼, 최고 답은 혼자 푼 집단만큼 자주 찾았다</td></tr>
+      <tr><td>Mason & Watts (2012)</td><td>실제 사람 16명씩, 지도에서 기름이 가장 많이 나는 곳 찾기 게임</td><td>반대로, 빨리 퍼지게 연결된 집단이 더 잘 찾았다</td></tr></table>`, lines: [
+    ['C', '이거 진짜 연구에서도 이렇게 나옵니까?'],
+    ['P', '이 경기의 뼈대가 Lazer와 Friedman의 2007년 컴퓨터 실험이에요. 같은 문제, 같은 규칙으로 처음엔 단톡방형이 앞서고 길게 보면 골목형이 이긴다는 걸 보였죠.'],
+    ['P', '실제 사람으로 한 실험도 있어요. 2018년 Bernstein 연구팀에선 가끔만 서로 보는 집단이 두 마리 토끼를 다 잡았습니다.'],
+    ['C', '우리 수련회와는 다르네요?'],
+    ['P', '사람은 남의 답을 봐도 통째로 베끼지 않으니까요. 반대 결과도 있어요. Mason과 Watts의 실험에선 빨리 퍼지는 쪽이 더 잘 찾았습니다.'],
+    ['P', '문제의 생김새와 사람들이 남을 따라 하는 방식에 따라 답이 바뀐다는 뜻이에요. 이 경기는 그중 한 경우를 보여 준 겁니다.']] },
+  { q: '우리가 더한 섞기(불꽃)는 무엇을 바꿨지?', panel: () => `<h3>섞기를 끄고 켰을 때 끝 평균 점수 (지형 100개, 300라운드)</h3><table class="dtab">
+      <tr><th>팀</th><th>섞기 끔</th><th>섞기 켬</th></tr>
+      <tr><td style="color:${byId.C.color}">C 골목 릴레이</td><td>0.74</td><td>0.76</td></tr>
+      <tr><td style="color:${byId.D.color}">D 동아리 연합</td><td>0.65</td><td>0.67</td></tr>
+      <tr><td style="color:${byId.E.color}">E 수련회</td><td>0.58</td><td>0.59</td></tr>
+      <tr><td style="color:${byId.B.color}">B 단톡방 군단</td><td>0.51</td><td>0.57</td></tr></table>
+      <p>한 판에 튄 불꽃 수(예): 골목 24 · 동아리 10 · 단톡방 1 · 수련회 0</p>`, lines: [
+    ['C', '원래 연구에는 없던 섞기를 이 경기에 넣었다고요?'],
+    ['P', '네. 원래 실험의 선수들은 더 맛있는 이웃을 따라 하거나, 혼자 스위치 하나를 바꿔 보는 것밖에 못 해요. 여기에 적당히 다른 두 레시피를 반씩 섞는 불꽃을 더했습니다.'],
+    ['P', '모든 팀이 조금씩 올랐지만 순위는 그대로였어요.'],
+    ['P', '불꽃은 골목과 동아리처럼 다른 레시피가 살아 있는 팀에서 주로 튀었고, 단톡방과 수련회에선 거의 없었어요. 섞으려면 먼저 달라야 하니까요.'],
+    ['C', '세렌디피티도 다름이 남아 있어야 생긴다!']] },
+  { q: '그럼 답은 개인의 고유성과 협력의 균형?', panel: () => `<h3>균형을 잡는 손잡이 두 개</h3><table class="dtab">
+      <tr><th></th><th>얼마나 자주 만나나</th><th>만나면 얼마나 퍼지나</th><th>결과</th></tr>
+      <tr><td style="color:${byId.E.color}">E 수련회</td><td>가끔 (5라운드에 한 번)</td><td>한 번에 전원에게</td><td>첫 모임에서 1종</td></tr>
+      <tr><td style="color:${byId.C.color}">C 골목 릴레이</td><td>매 라운드</td><td>한 집씩만</td><td>오래 여러 종이 남음</td></tr></table>`, lines: [
+    ['C', '결국 혼자 시간과 협력 사이의 균형이 답인 겁니까?'],
+    ['P', '방향은 맞아요. 다만 오늘 경기로 보면 혼자 있는 시간의 양보다, 좋은 답이 모두에게 퍼지는 속도가 더 컸습니다.'],
+    ['P', '수련회는 혼자 시간이 많았지만 퍼질 땐 한 번에 퍼졌고, 골목은 쉬는 시간이 없었지만 천천히 퍼졌죠. 이긴 건 골목이에요.'],
+    ['P', '그러니 손잡이는 두 개입니다. 얼마나 자주 만나느냐, 그리고 만났을 때 얼마나 통째로 따라 하느냐.']] },
+];
+/** 심화 해설 화면을 연다 */
+function goDeep() {
+  show('s-deep'); $('dpanel').hidden = true;
+  $('qgrid').innerHTML = DEEP.map((d, i) => `<button type="button" class="qcard" data-i="${i}" aria-pressed="false">${d.q}</button>`).join('');
+  $('qgrid').querySelectorAll('.qcard').forEach(b => b.onclick = () => openDeep(+b.dataset.i, b));
+  script([['C', '자, 심화 해설 타임입니다! 궁금한 질문을 눌러 주세요!']]);
+}
+/** 질문 하나: 근거 표를 보여 주고 해설 대사를 읽는다 */
+async function openDeep(i, btn) {
+  sfx.click(); await hush(); screenSkip = false;
+  $('qgrid').querySelectorAll('.qcard').forEach(b => b.setAttribute('aria-pressed', b === btn));
+  btn.classList.add('seen');
+  $('dpanel').innerHTML = DEEP[i].panel(); $('dpanel').hidden = false;
+  await script(DEEP[i].lines);
+}
+$('btnDeep').onclick = async () => { sfx.click(); await hush(); goDeep(); };
+$('btnDeepBack').onclick = async () => { sfx.click(); await hush(); show('s-result'); };
 $('btnAgain').onclick = async () => { sfx.chime(); await hush(); prepareLandscape(); startRace(); };
 $('btnRebet').onclick = async () => { sfx.click(); await hush(); prepareLandscape(); goBet(); };
 $('btnHome').onclick = async () => { sfx.click(); await hush(); $('booth').hidden = true; show('s-title'); };
