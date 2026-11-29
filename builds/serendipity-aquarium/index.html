@@ -207,6 +207,9 @@
     .dlg { min-height: 0; padding: 16px 14px 10px; }
     .dlg .tx { font-size: .95rem; min-height: 3.2em; }
     .hud { padding-right: 0; padding-top: 30px; }
+    .dtab { min-width: 560px; font-size: .85rem; } /* 표는 줄이지 않고 옆으로 밀어서 본다 (.dpanel이 가로 스크롤) */
+    .screen { padding: 12px; }
+    .mainq h2 { font-size: 1.15rem; }
     #s-title { min-height: 460px; }
     #s-title .crowd { height: 90px; }
     .logo-wrap { margin-top: 34px; }
@@ -692,6 +695,7 @@ function labFlip(i) {
   const after = LAB.f(LAB.s);
   $('labMsg').className = 'labmsg'; $('labMsg').textContent = after > before ? `${SW_NAMES[i]} 바꿈: ${before.toFixed(2)} → ${after.toFixed(2)} 올랐다!` : `${SW_NAMES[i]} 바꿈: ${before.toFixed(2)} → ${after.toFixed(2)} 떨어졌다… 되돌리려면 한 번 더 누르기`;
   sfx.click(); renderLab();
+  if (LAB.tries >= 6) $('btnLabMix').hidden = false; // 갇히지 않아도 섞기를 체험할 수 있게
   if (LAB.tries >= 12) $('btnToBet').hidden = false;
 }
 /** 혼자 오를 수 있는 데까지 오른 다른 선수의 레시피 하나 */
@@ -807,10 +811,13 @@ function renderRace(t) {
 }
 /** 평균 점수 그래프: 팀별 선, 끝에 이름표 */
 function drawChart(t, teams = GAME.teams, cv = $('chart')) {
-  const g = cv.getContext('2d'), W = cv.width, H = cv.height, pad = { l: 40, r: 120, t: 14, b: 26 };
+  // 폰(좁은 화면)에서는 캔버스를 세로로 길게, 글자를 크게: 1000×230을 줄이면 너무 납작해진다
+  const small = innerWidth < 720, fs = small ? 20 : 13;
+  if (small && cv.width !== 520) { cv.width = 520; cv.height = 380; } else if (!small && cv.width !== 1000) { cv.width = 1000; cv.height = 230; }
+  const g = cv.getContext('2d'), W = cv.width, H = cv.height, pad = small ? { l: 52, r: 150, t: 16, b: 34 } : { l: 40, r: 120, t: 14, b: 26 };
   const X = r => pad.l + (W - pad.l - pad.r) * r / ROUNDS, Y = v => H - pad.b - (H - pad.t - pad.b) * v;
   g.fillStyle = '#0d1636'; g.fillRect(0, 0, W, H);
-  g.font = '13px "IBM Plex Sans KR", sans-serif'; g.lineWidth = 1;
+  g.font = `${fs}px "IBM Plex Sans KR", sans-serif`; g.lineWidth = 1;
   for (let i = 0; i <= 4; i++) { const v = i / 4, y = Y(v); g.strokeStyle = '#26356f'; g.beginPath(); g.moveTo(pad.l, y); g.lineTo(W - pad.r, y); g.stroke(); g.fillStyle = '#aab4dc'; g.fillText(v.toFixed(2), 4, y + 4); }
   for (const r of [0, 20, 40, 60, 80]) g.fillText(r === 80 ? '80라운드' : r, X(r) - 8, H - 7);
   const ends = [];
@@ -820,9 +827,9 @@ function drawChart(t, teams = GAME.teams, cv = $('chart')) {
     if (T.hist.length) ends.push({ T, y: Y(T.hist.at(-1).mean), x: X(T.hist.length) });
   }
   ends.sort((a, b) => a.y - b.y);
-  for (let k = 1; k < ends.length; k++) ends[k].y = Math.max(ends[k].y, ends[k - 1].y + 16); // 이름표 겹침 피하기
+  for (let k = 1; k < ends.length; k++) ends[k].y = Math.max(ends[k].y, ends[k - 1].y + fs + 3); // 이름표 겹침 피하기
   const over = ends.length ? ends.at(-1).y - (H - pad.b) : 0; if (over > 0) ends.forEach(e => e.y -= over); // 아래로 넘치면 통째로 올림
-  g.font = 'bold 13px "IBM Plex Sans KR", sans-serif';
+  g.font = `bold ${fs}px "IBM Plex Sans KR", sans-serif`;
   for (const e of ends) { g.fillStyle = e.T.def.color; g.fillText(e.T.def.name, W - pad.r + 8, e.y + 4); }
 }
 /** 이번 라운드에 일어난 일 중 중계할 것을 고른다 (중요한 것부터 최대 2개) */
