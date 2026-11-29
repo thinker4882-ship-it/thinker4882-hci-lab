@@ -14,7 +14,8 @@
   #rot{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;container-type:size}
   @media (orientation:portrait) and (max-width:600px){ #rot{width:100vh;width:100dvh;height:100vw;transform:translateX(100vw) rotate(90deg);transform-origin:top left} }
   /* 모니터 틀(베젤) */
-  #crt{position:absolute;inset:0;margin:auto;width:min(96cqw,calc(92cqh*1.33));height:min(92cqh,calc(96cqw/1.33));background:#2a2a27;border-radius:28px;padding:3.2% 3.6%;box-shadow:inset 0 0 0 3px #3a3a36,inset 0 -10px 30px rgba(0,0,0,.6),0 20px 60px rgba(0,0,0,.8)}
+  /* 모니터는 늘 1000×750으로 그리고 통째로 축소 (11/29 정웅: 폰에서도 패드 화면 그대로) → scaleCRT */
+  #crt{position:absolute;left:50%;top:50%;width:1000px;height:750px;transform:translate(-50%,-50%);background:#2a2a27;border-radius:28px;padding:3.2% 3.6%;box-shadow:inset 0 0 0 3px #3a3a36,inset 0 -10px 30px rgba(0,0,0,.6),0 20px 60px rgba(0,0,0,.8)}
   #screen{position:relative;width:100%;height:100%;background:var(--bg);border-radius:22px/30px;overflow:hidden;display:flex;flex-direction:column;box-shadow:inset 0 0 60px rgba(57,255,122,.12)}
   #screen.off{filter:brightness(0)}
   #screen.on{animation:poweron .9s ease-out}
@@ -28,8 +29,8 @@
   /* 위 = 가상현실 칸, 아래 = system 대화창 (정웅 스케치) */
   #arenaWrap{flex:0 0 38%;position:relative;border-bottom:1px solid var(--g3);transition:flex-basis .8s ease}
   #screen.battle #arenaWrap{flex-basis:78%}
-  #arena{width:100%;height:100%;display:block;image-rendering:pixelated}
-  #term{flex:1;position:relative;padding:14px 22px 10px;display:flex;flex-direction:column;overflow:hidden;font-size:clamp(14px,2.1cqw,21px);line-height:1.55;text-shadow:0 0 6px rgba(57,255,122,.6)}
+  #arena{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
+  #term{flex:1;position:relative;padding:14px 22px 10px;display:flex;flex-direction:column;overflow:hidden;font-size:20px;line-height:1.55;text-shadow:0 0 6px rgba(57,255,122,.6)}
   #log{flex:1;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
   #log div{white-space:pre-wrap;word-break:keep-all}
   .who{opacity:.75}
@@ -47,7 +48,7 @@
   #choices button.sel{background:var(--g);color:var(--bg);text-shadow:none}
   #next{position:absolute;right:18px;bottom:8px;animation:blink 1s steps(1) infinite;display:none}
   /* 오류창 */
-  #err{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:8;display:none;min-width:58%;background:#c0c0c0;color:#000;border:2px solid;border-color:#fff #404040 #404040 #fff;font-size:clamp(14px,2cqw,20px);text-shadow:none}
+  #err{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:8;display:none;min-width:58%;background:#c0c0c0;color:#000;border:2px solid;border-color:#fff #404040 #404040 #fff;font-size:19px;text-shadow:none}
   #err .bar{background:#000080;color:#fff;padding:3px 8px;font-weight:700}
   #err .body{padding:16px 18px;display:flex;gap:14px;align-items:center}
   #err .icon{width:34px;height:34px;border-radius:50%;background:#d00;color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
@@ -56,28 +57,25 @@
   #pad{position:absolute;inset:auto 0 2% 0;display:none;justify-content:space-between;padding:0 4%;z-index:7;pointer-events:none}
   #screen.battle #pad{display:flex}
   #pad div{display:flex;gap:10px}
-  #pad button{pointer-events:auto;width:58px;height:58px;border-radius:12px;border:2px solid var(--g2);background:rgba(57,255,122,.08);color:var(--g);font-size:22px}
+  #pad button{pointer-events:auto;width:var(--pad,58px);height:var(--pad,58px);border-radius:12px;border:2px solid var(--g2);background:rgba(57,255,122,.08);color:var(--g);font-size:22px}
   #start,#end{position:absolute;inset:0;display:grid;place-items:center;z-index:10;background:#0d0d0d;text-align:center}
   #start button{font:inherit;font-size:22px;color:var(--g);background:none;border:2px solid var(--g2);padding:14px 30px;cursor:pointer}
   #start p{opacity:.6;font-size:14px;margin-top:18px}
-  #end{display:none;background:var(--bg);font-size:clamp(18px,3cqw,30px);opacity:0;transition:opacity 2s}
-  /* 폰 가로(높이가 낮음): 베젤 얇게, 왼쪽 = 가상현실 칸 / 오른쪽 = 대화창 */
-  @container (max-height:520px){
-    #crt{width:100cqw;height:100cqh;border-radius:0;padding:6px 8px}
-    #screen{flex-direction:row;border-radius:12px}
-    #arenaWrap{flex-basis:52%;border-bottom:0;border-right:1px solid var(--g3)}
-    #screen.battle #arenaWrap{flex-basis:70%}
-    #term{font-size:13px;line-height:1.45;padding:8px 12px 6px}
-    #pad button{width:50px;height:50px}
-    #start button{font-size:17px;padding:10px 20px}
-  }
+  #end{display:none;background:var(--bg);font-size:28px;opacity:0;transition:opacity 2s}
+  /* 네온 간판 (환영 인사): 옛 컴퓨터·매트릭스 느낌, 켜질 때 깜빡 */
+  #neon{position:absolute;inset:0;display:none;place-items:center;align-content:center;z-index:3;pointer-events:none;text-align:center;color:#eafff0;font-weight:700}
+  #neon b{display:block;font-size:64px;letter-spacing:.25em;text-shadow:0 0 4px #fff,0 0 12px var(--g),0 0 28px var(--g),0 0 60px var(--g2)}
+  #neon i{display:block;font-style:normal;font-size:22px;letter-spacing:.6em;margin-top:6px;color:var(--g);text-shadow:0 0 8px var(--g)}
+  #neon.on{display:grid;animation:neonOn 1.4s steps(1) both}
+  #neon.out{display:grid;opacity:0;transition:opacity 1.2s}
+  @keyframes neonOn{0%{opacity:0}8%{opacity:1}12%{opacity:.1}20%{opacity:1}24%{opacity:.2}30%,100%{opacity:1}}
   #loaderr{position:absolute;left:10px;bottom:10px;color:#f66;white-space:pre-wrap;z-index:11}
 </style>
 </head>
 <body>
 <div id="rot">
 <div id="crt"><div id="screen" class="off">
-  <div id="arenaWrap"><canvas id="arena"></canvas></div>
+  <div id="arenaWrap"><canvas id="arena"></canvas><div id="neon"><b>PARADISE</b><i>낙원 서비스</i></div></div>
   <div id="term"><div id="log"></div><div id="prompt"></div><div id="choices"></div><div id="next">▼</div></div>
   <div id="err"><div class="bar">PARADISE</div><div class="body"><div class="icon">!</div><div id="errText"></div></div><button id="errOk">확인</button></div>
   <div id="pad"><div><button data-k="left">◀</button><button data-k="right">▶</button></div><div><button data-k="jump">▲</button></div></div>
@@ -129,6 +127,10 @@ const SFX = {
 const cv = $('arena'), cx = cv.getContext('2d');
 const off = document.createElement('canvas'), ox = off.getContext('2d');
 const W = 320; let H = 120;
+/** 모니터를 화면에 맞게 통째로 축소. 축소돼도 터치 버튼은 손가락 크기(약 50px) 유지 */
+function scaleCRT(){ const r = $('rot'), k = Math.min(r.clientWidth * .96 / 1000, r.clientHeight * .92 / 750), c = $('crt');
+  c.style.transform = `translate(-50%,-50%) scale(${k})`; c.style.setProperty('--pad', Math.max(58, 50 / k) + 'px'); }
+new ResizeObserver(scaleCRT).observe($('rot'));
 /** 칸 크기에 맞춰 내부 해상도 갱신 (가로 320 고정) */
 function fit(){ const r = cv.getBoundingClientRect(); if(!r.width) return; const h = Math.max(60, Math.round(W * r.height / r.width)); if(h !== H || cv.width !== W){ H = h; cv.width = off.width = W; cv.height = off.height = H; } }
 new ResizeObserver(fit).observe($('arenaWrap'));
@@ -297,7 +299,7 @@ const CLS = {'나': 'me', '서아': 'seoa', '누리': 'nuri', '시스템': 'sys'
 // 깨진 글자는 블록 문자만: & ? 같은 기호는 오타로 읽힘 (11/29 정웅 후기)
 const JUNK = '▓▒░█';
 /** 글리치 단계만큼 글자를 깨뜨림 (1단계는 글자 그대로). 앞 절반은 안 깨뜨림: "좋겠다"가 "▓겠다"가 되면 뜻을 못 읽음 (11/29 정웅) */
-function corrupt(s, g){ if(g < 2) return s; const a = [...s], from = Math.ceil(a.length / 2); return a.map((c, i) => i < from || c === ' ' ? c : Math.random() < (g - 1) * .08 ? JUNK[Math.random() * JUNK.length | 0] : (g >= 3 && Math.random() < g * .02 ? c + c : c)).join(''); }
+function corrupt(s, g){ if(g < 2) return s; const a = [...s], from = Math.ceil(a.length / 2); return a.map((c, i) => i < from || ' ?!.'.includes(c) ? c : Math.random() < (g - 1) * .08 ? JUNK[Math.random() * JUNK.length | 0] : (g >= 3 && Math.random() < g * .02 ? c + c : c)).join(''); }
 let skip = false, advance = null;
 function waitAdvance(){ $('next').style.display = 'block'; return new Promise(r => advance = () => { advance = null; $('next').style.display = 'none'; r(); }); }
 $('screen').addEventListener('pointerup', () => { if(advance) advance(); else skip = true; });
@@ -340,7 +342,9 @@ const EV = {
   async boot(){ $('screen').classList.remove('off'); $('screen').classList.add('on'); SFX.boot(); await sleep(900); },
   people(){ S.people = true; S.px = 150; S.sx = 138; },
   hold(){ S.hold = true; },
-  async nuri(){ for(let a = 0; a <= 1; a += .05){ S.nuri = a; await sleep(40); } },
+  /** 네온 간판이 깜빡이며 켜졌다가 사라짐 */
+  async welcome(){ const n = $('neon'); n.className = 'on'; beep(110, .5, 'sawtooth', .025); await sleep(2600); n.className = 'out'; await sleep(1200); n.className = ''; },
+  async nuri(){ await EV.welcome(); for(let a = 0; a <= 1; a += .05){ S.nuri = a; await sleep(40); } },
   async loading(){ const p = $('prompt'); for(let i = 0; i < 14; i++){ p.textContent = '  ' + '|/-\\'[i % 4]; await sleep(110); } p.textContent = ''; },
   shake(){ const s = $('screen'); s.classList.remove('shake'); void s.offsetWidth; s.classList.add('shake'); },
   flicker(){ const s = $('screen'); s.classList.remove('flick'); void s.offsetWidth; s.classList.add('flick'); noise(.5, .06); },
