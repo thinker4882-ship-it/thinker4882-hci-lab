@@ -275,6 +275,7 @@ let last = performance.now();
 function loop(now){
   const dt = Math.min(.05, (now - last) / 1000), t = now / 1000; last = now;
   if(S.battle) stepBattle(dt);
+  else if(S.py < 0){ S.vy += 430 * dt; S.py = Math.min(0, S.py + S.vy * dt); }   // 점프하다 탄막이 끝나도 바닥으로 떨어짐 (11/29 정웅)
   else if(S.walk){ S.px += 40 * dt; if(S.px > S.doorX) S.walk = 'done'; }
   ox.fillStyle = '#020a04'; ox.fillRect(0, 0, W, H);
   drawRain(dt); drawFloor(t); drawNuri(t);
