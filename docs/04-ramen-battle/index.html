@@ -1,0 +1,1133 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>특급 라면 대전</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+  /* 배치: 한 무대(게임 화면)를 화면 단위로 바꿔 끼우고, 아래에 늘 같은 중계석(대사창 + 해설위원 둘)이 붙는다.
+     의도적으로 어두운 한 가지 톤(밤 경기장)만 쓴다: 그림들이 남색 배경이라 거기에 맞춘다. */
+  :root {
+    color-scheme: dark;
+    --night: #0d1636;      /* 경기장 밤하늘 = 바탕 */
+    --night2: #16224d;     /* 패널 */
+    --line: #34458c;       /* 패널 테두리 */
+    --cream: #fff4d8;      /* 대사창 종이·밝은 글자 */
+    --ink: #0a0e1f;        /* 만화 먹선 */
+    --broth: #ffb02e;      /* 국물 주황 = 강조 */
+    --chili: #ff4d3d;      /* 고추 빨강 = 경고·이름표 */
+    --muted: #aab4dc;      /* 보조 글자 */
+    --display: "Black Han Sans", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    --body: "IBM Plex Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { background: var(--night); color: var(--cream); font-family: var(--body); font-size: 15px; line-height: 1.6; }
+  #app { max-width: 1120px; margin: 0 auto; padding-block: 14px 28px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 12px; }
+  h1, h2, h3, .disp { font-family: var(--display); font-weight: 400; letter-spacing: .01em; text-wrap: balance; margin: 0; }
+  button { font: inherit; cursor: pointer; }
+  button:focus-visible { outline: 3px solid var(--broth); outline-offset: 3px; }
+  .stage { position: relative; background: var(--night2); border: 3px solid var(--ink); border-radius: 14px; box-shadow: 0 0 0 2px var(--line), 0 10px 30px rgba(0,0,0,.45); overflow: hidden; }
+  .screen { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+  .eyebrow { font-family: var(--display); color: var(--broth); font-size: .95rem; letter-spacing: .08em; }
+  .btn { font-family: var(--display); font-size: 1.05rem; border: 3px solid var(--ink); border-radius: 10px; padding: 8px 16px; background: var(--cream); color: var(--ink); box-shadow: 0 4px 0 var(--ink); transition: transform .08s, box-shadow .08s; }
+  .btn:hover { filter: brightness(1.06); }
+  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+  .btn.hot { background: var(--broth); }
+  .btn.ghost { background: transparent; color: var(--cream); border-color: var(--line); box-shadow: none; font-family: var(--body); font-weight: 600; font-size: .9rem; }
+  .btn[aria-pressed="true"] { background: var(--broth); }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+  /* ===== 1. 타이틀 ===== */
+  /* 제목이 주인공: 배경은 은은한 빛살·별만, 라면·응원단은 가장자리에 */
+  #s-title { position: relative; min-height: 540px; padding: 0; overflow: hidden; }
+  #s-title .bg { position: absolute; inset: 0; background:
+      repeating-conic-gradient(from 0deg at 50% 38%, rgba(255,255,255,.045) 0deg 7deg, transparent 7deg 15deg),
+      radial-gradient(ellipse 70% 60% at 50% 38%, #24418f 0%, #142356 55%, #0b1330 100%); }
+  #s-title .bg::after { content: ""; position: absolute; inset: 0; background-image: radial-gradient(circle, rgba(255,255,255,.55) 1px, transparent 1.6px), radial-gradient(circle, rgba(255,214,90,.5) 1px, transparent 1.6px); background-size: 97px 83px, 151px 127px; background-position: 13px 21px, 60px 9px; opacity: .6; }
+  #s-title .crowd { position: absolute; left: 0; right: 0; bottom: -6px; width: 100%; max-width: 100%; height: 140px; object-fit: cover; object-position: 50% 80%; opacity: .7; pointer-events: none; }
+  #s-title .inner { position: relative; padding: 18px 20px 26px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+  .logo-wrap { position: relative; width: min(100%, 860px); animation: logoIn .9s cubic-bezier(.2, 1.6, .4, 1) both; }
+  .logo { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--display); }
+  .logo .ln.main { animation: bob 2.6s ease-in-out infinite; transform-origin: 50% 60%; }
+  .logo .ln.top { animation: bob 2.6s ease-in-out .3s infinite; transform-origin: 50% 30%; }
+  @keyframes logoIn { 0% { transform: scale(.4) rotate(-6deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  .deco { position: absolute; pointer-events: none; filter: drop-shadow(0 6px 0 rgba(10,14,31,.6)); }
+  .deco-bowl { width: 23%; right: -3%; bottom: 10%; transform: rotate(9deg); animation: bob 2.2s ease-in-out .5s infinite; }
+  .deco-sticks { width: 17%; left: -1%; top: 2%; transform: rotate(-12deg); animation: bob 2.4s ease-in-out infinite; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .tagline { color: var(--cream); max-width: 34em; font-size: .98rem; }
+  .tagline b { color: var(--broth); }
+  #btnStart { font-size: 1.6rem; padding: 12px 40px; background: var(--chili); color: var(--cream); animation: pulse 1.1s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.09); } }
+  .press { color: var(--muted); font-size: .8rem; letter-spacing: .2em; }
+  #flash { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(circle, #fff 0%, #ffe9a8 35%, rgba(255,176,46,0) 70%); opacity: 0; z-index: 50; }
+  #flash.go { animation: flash .7s ease-out; }
+  @keyframes flash { 0% { opacity: 0; transform: scale(.4); } 25% { opacity: 1; transform: scale(1.2); } 100% { opacity: 0; transform: scale(2); } }
+
+  /* ===== 2. 선수 소개·예상 ===== */
+  .teams { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  .tcard { position: relative; background: var(--night); border: 3px solid var(--ink); border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 2px var(--line); transition: transform .25s, box-shadow .25s, opacity .25s; text-align: left; color: var(--cream); padding: 0; }
+  .tcard img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+  .tcard .meta { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 2px; }
+  .tcard .tid { position: absolute; top: 6px; left: 6px; font-family: var(--display); background: var(--tc); color: var(--ink); border: 2px solid var(--ink); border-radius: 6px; padding: 0 8px; }
+  .tcard .tname { font-family: var(--display); font-size: 1.15rem; color: var(--tc); }
+  .tcard .tshort { font-size: .82rem; color: var(--muted); }
+  .teams.focus .tcard { opacity: .45; }
+  .teams.focus .tcard.on { opacity: 1; transform: translateY(-6px) scale(1.03); box-shadow: 0 0 0 3px var(--tc), 0 12px 24px rgba(0,0,0,.5); }
+  .teams.pick .tcard { cursor: pointer; }
+  .teams.pick .tcard:hover { transform: translateY(-4px); }
+  .tcard[aria-pressed="true"] { box-shadow: 0 0 0 4px var(--tc), 0 0 24px var(--tc); transform: translateY(-6px); }
+  .tcard[aria-pressed="true"]::after { content: "내 선택!"; position: absolute; top: 6px; right: 6px; font-family: var(--display); background: var(--chili); border: 2px solid var(--ink); border-radius: 6px; padding: 0 8px; color: var(--cream); }
+
+  /* ===== 3. 경기 방식 + 직접 해 보기 ===== */
+  .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+  .scroll { background: var(--cream); color: var(--ink); border: 3px solid var(--ink); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+  .scroll h3 { font-size: 1.3rem; }
+  .scroll ol { margin: 6px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+  .scroll .spark { color: #c2410c; font-weight: 700; }
+  .lab { background: var(--night); border: 2px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .switches { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; }
+  .sw { border: 2px solid var(--ink); border-radius: 8px; padding: 6px 4px; background: #24316a; color: var(--muted); font-size: .8rem; font-weight: 600; transition: background .12s, transform .08s; }
+  .sw[aria-pressed="true"] { background: var(--broth); color: var(--ink); }
+  .sw:active { transform: scale(.95); }
+  .sw.better { box-shadow: 0 0 0 2px #4cc56b inset; }
+  .meter { height: 22px; border: 2px solid var(--ink); border-radius: 11px; background: #24316a; overflow: hidden; position: relative; }
+  .meter i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, var(--chili), var(--broth)); transition: width .3s; }
+  .meter span { position: absolute; right: 8px; top: 0; font-size: .78rem; font-weight: 700; color: var(--cream); line-height: 18px; }
+  .score-big { font-family: var(--display); font-size: 2rem; color: var(--broth); font-variant-numeric: tabular-nums; }
+  .labmsg { min-height: 1.6em; font-weight: 600; }
+  .labmsg.stuck { color: var(--chili); }
+  .labmsg.yay { color: var(--broth); }
+
+  /* ===== 4. 경기 ===== */
+  .hud { padding-right: 104px; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; }
+  .round { font-family: var(--display); font-size: 1.6rem; color: var(--broth); font-variant-numeric: tabular-nums; }
+  .round small { font-size: 1rem; color: var(--muted); }
+  .mybet { font-size: .85rem; color: var(--muted); }
+  .mybet b { color: var(--cream); }
+  .lanes { display: flex; flex-direction: column; gap: 8px; }
+  .lane { display: grid; grid-template-columns: 150px minmax(0, 1fr) 132px; gap: 10px; align-items: center; }
+  .lane .who { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .lane .who img { width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--tc); object-fit: cover; }
+  .lane .who b { font-family: var(--display); font-weight: 400; color: var(--tc); font-size: 1rem; line-height: 1.1; }
+  .lane .who small { display: block; color: var(--muted); font-size: .72rem; }
+  .track { position: relative; height: 46px; border: 2px solid var(--ink); border-radius: 23px; background: repeating-linear-gradient(90deg, #1d2a5e 0 10%, #1a2656 10% 20%); overflow: visible; }
+  .track .fill { position: absolute; inset: 4px auto 4px 4px; border-radius: 19px; background: var(--tc); opacity: .35; transition: width .35s; }
+  .track .runner { position: absolute; top: 50%; width: 42px; height: 42px; border-radius: 50%; border: 3px solid var(--ink); background: var(--tc) center / cover no-repeat; transform: translate(-50%, -50%); transition: left .35s; box-shadow: 0 0 0 2px var(--tc); }
+  .track .val { position: absolute; top: -2px; font-size: .72rem; font-weight: 700; color: var(--cream); transform: translateX(10px); transition: left .35s; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .track .finish { position: absolute; right: 2px; top: -4px; bottom: -4px; width: 6px; background: repeating-linear-gradient(0deg, var(--cream) 0 6px, var(--ink) 6px 12px); border-radius: 2px; }
+  .burst { position: absolute; top: 50%; width: 70px; height: 70px; transform: translate(-50%, -50%); pointer-events: none; }
+  .burst::before { content: "✦ 불꽃!"; position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); color: var(--broth); -webkit-text-stroke: 1px var(--ink); font-size: 1.05rem; animation: burst .9s ease-out forwards; }
+  @keyframes burst { 0% { transform: scale(.3); opacity: 1; } 60% { transform: scale(1.3) translateY(-14px); opacity: 1; } 100% { transform: scale(1.4) translateY(-26px); opacity: 0; } }
+  .lane .side { display: flex; flex-direction: column; gap: 2px; font-size: .72rem; color: var(--muted); }
+  .lane .side canvas { width: 120px; height: 40px; border: 2px solid var(--ink); border-radius: 4px; image-rendering: pixelated; background: var(--night); }
+  .lane .side b { color: var(--cream); font-variant-numeric: tabular-nums; }
+  .legend-note { font-size: .78rem; color: var(--muted); }
+  .chartwrap { background: var(--night); border: 2px solid var(--line); border-radius: 12px; padding: 8px 10px; }
+  .chartwrap canvas { display: block; width: 100%; height: auto; }
+  .ticker { display: flex; gap: 8px; overflow-x: auto; font-size: .78rem; color: var(--muted); }
+  .ticker span { white-space: nowrap; }
+
+  /* ===== 5. 결과·해설 ===== */
+  .podium { display: flex; flex-direction: column; gap: 6px; }
+  .prow { display: grid; grid-template-columns: 54px 44px minmax(0, 1fr) 70px; gap: 10px; align-items: center; background: var(--night); border: 2px solid var(--line); border-radius: 10px; padding: 6px 10px; }
+  .prow.first { border-color: var(--broth); box-shadow: 0 0 18px rgba(255,176,46,.35); }
+  .prow .rk { font-family: var(--display); font-size: 1.4rem; color: var(--broth); }
+  .prow img { width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--tc); object-fit: cover; }
+  .prow .nm { font-family: var(--display); color: var(--tc); font-size: 1.05rem; }
+  .prow .bar { height: 10px; border-radius: 5px; background: #24316a; overflow: hidden; margin-top: 2px; }
+  .prow .bar i { display: block; height: 100%; background: var(--tc); }
+  .prow .sc { font-family: var(--display); font-size: 1.3rem; text-align: right; font-variant-numeric: tabular-nums; }
+  .prow small { color: var(--muted); font-size: .75rem; }
+  .verdict { font-family: var(--display); font-size: 1.4rem; text-align: center; padding: 8px; border: 3px dashed var(--broth); border-radius: 12px; }
+  .explain { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+  .ecard { background: var(--cream); color: var(--ink); border: 3px solid var(--ink); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; box-shadow: 4px 4px 0 var(--tc); }
+  .ecard h3 { font-size: 1.2rem; display: flex; gap: 8px; align-items: center; }
+  .ecard h3 img { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--ink); object-fit: cover; }
+  .ecard dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font-size: .88rem; }
+  .ecard dt { font-weight: 700; color: #5b4a2a; white-space: nowrap; }
+  .ecard dd { margin: 0; }
+  .insights { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .ins { background: var(--night); border: 2px solid var(--broth); border-radius: 12px; padding: 12px 14px; min-width: 0; }
+  .ins h3 { color: var(--broth); font-size: 1.15rem; margin-bottom: 4px; }
+  .ins p { margin: 0; font-size: .9rem; }
+  .luck { background: var(--night); border: 2px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: .9rem; }
+  .luck .bars { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+  .luck .b { display: grid; grid-template-columns: 110px minmax(0, 1fr) 54px; gap: 8px; align-items: center; font-size: .82rem; }
+  .luck .b i { display: block; height: 10px; border-radius: 5px; background: var(--tc); }
+  .luck .b span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  .src { font-size: .78rem; color: var(--muted); }
+  /* 심화 해설 타임: 질문 카드 → 대사 + 근거 패널 */
+  .qgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .qcard { text-align: left; background: var(--cream); color: var(--ink); border: 3px solid var(--ink); border-radius: 12px; padding: 10px 12px; font: inherit; font-weight: 700; font-size: .95rem; cursor: pointer; box-shadow: 4px 4px 0 var(--broth); min-width: 0; }
+  .qcard[aria-pressed="true"] { background: var(--broth); }
+  .qcard.seen::after { content: ' ✔'; color: #2d8a46; }
+  .dpanel { background: var(--night); border: 2px solid var(--broth); border-radius: 12px; padding: 12px 14px; font-size: .9rem; overflow-x: auto; }
+  .dpanel h3 { color: var(--broth); font-size: 1.1rem; margin-bottom: 6px; }
+  .dpanel p { margin: 6px 0 0; }
+  .dtab { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  .dtab th, .dtab td { border: 1px solid var(--line); padding: 4px 8px; text-align: center; }
+  .dtab th:first-child, .dtab td:first-child { text-align: left; white-space: nowrap; }
+  .dtab .hl { background: color-mix(in srgb, var(--tc) 30%, transparent); font-weight: 700; }
+  .dtab .win { outline: 2px solid var(--broth); outline-offset: -2px; font-weight: 700; }
+  /* 번외 게임: 메인 질문 상자 + 고를 수 있는 카드 */
+  .mainq { background: var(--cream); color: var(--ink); border: 4px solid var(--ink); border-radius: 14px; padding: 12px 16px; box-shadow: 6px 6px 0 var(--chili); }
+  .mainq .tag { display: inline-block; background: var(--chili); color: var(--cream); border-radius: 6px; padding: 0 8px; font-size: .8rem; font-weight: 700; }
+  .mainq h2 { font-size: 1.35rem; margin: 4px 0 0; color: var(--ink); }
+  .mainq p { margin: 8px 0 0; padding-top: 8px; border-top: 2px dashed var(--ink); font-weight: 600; }
+  .qcard small { display: block; font-weight: 400; font-size: .85rem; margin-top: 4px; }
+  .qcard:disabled { opacity: .55; cursor: not-allowed; }
+
+  /* ===== 중계석 (모든 화면 공통) ===== */
+  /* 중계석은 화면 아래에 붙어 따라온다: 긴 결과 화면에서도 해설이 보이게 */
+  .booth { position: sticky; bottom: calc(env(safe-area-inset-bottom, 0px) + 6px); z-index: 20; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: end; }
+  .dlg { position: relative; background: var(--cream); color: var(--ink); border: 4px solid var(--ink); border-radius: 14px; padding: 18px 18px 14px; min-height: 120px; box-shadow: 6px 6px 0 var(--ink); cursor: pointer; user-select: none; }
+  .dlg .nm { position: absolute; top: -16px; left: 14px; font-family: var(--display); background: var(--chili); color: var(--cream); border: 3px solid var(--ink); border-radius: 8px; padding: 0 12px; font-size: 1rem; }
+  .dlg .nm.prof { background: #3a5bd9; }
+  .dlg .tx { font-size: 1.05rem; font-weight: 600; line-height: 1.65; min-height: 3.3em; }
+  .dlg .next { position: absolute; right: 14px; bottom: 8px; color: var(--chili); font-size: 1rem; animation: blink .8s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .dlg .skip { position: absolute; right: 10px; top: -15px; font-size: .75rem; padding: 2px 10px; border-radius: 8px; border: 2px solid var(--ink); background: var(--cream); color: var(--ink); font-weight: 700; }
+  .casters { display: flex; gap: 8px; }
+  .cast { width: 112px; text-align: center; transition: transform .2s, filter .2s; filter: brightness(.55) saturate(.6); }
+  .cast img { display: block; width: 112px; height: 112px; border-radius: 12px; border: 3px solid var(--ink); object-fit: cover; }
+  .cast span { display: block; font-family: var(--display); font-size: .85rem; margin-top: 2px; }
+  .cast.talk { filter: none; transform: translateY(-4px); }
+  #mute { position: absolute; top: 10px; right: 10px; z-index: 5; }
+
+  @media (max-width: 720px) {
+    .lane { grid-template-columns: minmax(0, 1fr) 124px; }
+    .lane .who { grid-column: 1 / -1; }
+    .booth { grid-template-columns: 1fr; gap: 0; }
+    .casters { justify-content: flex-end; order: -1; margin-bottom: -10px; position: relative; z-index: 1; padding-right: 110px; }
+    .cast, .cast img { width: 46px; } .cast img { height: 46px; border-width: 2px; border-radius: 8px; }
+    .cast span { display: none; }
+    .dlg { min-height: 0; padding: 16px 14px 10px; }
+    .dlg .tx { font-size: .95rem; min-height: 3.2em; }
+    .hud { padding-right: 0; padding-top: 30px; }
+    .dtab { min-width: 560px; font-size: .85rem; } /* 표는 줄이지 않고 옆으로 밀어서 본다 (.dpanel이 가로 스크롤) */
+    .screen { padding: 12px; }
+    .mainq h2 { font-size: 1.15rem; }
+    #s-title { min-height: 460px; }
+    #s-title .crowd { height: 90px; }
+    .logo-wrap { margin-top: 34px; }
+    .deco-bowl { width: 26%; right: -4%; bottom: auto; top: -6%; }
+    .deco-sticks { width: 20%; left: -4%; top: -6%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+
+<div id="app">
+  <div class="stage" id="stage">
+    <button class="btn ghost" id="mute" aria-pressed="false" title="소리 끄기·켜기">소리 켜짐</button>
+
+    <!-- 1. 타이틀 -->
+    <section class="screen" id="s-title">
+      <div class="bg" aria-hidden="true"></div>
+      <img class="crowd" src="assets/crowd.png" alt="" aria-hidden="true">
+      <div class="inner">
+        <div class="logo-wrap">
+          <img class="deco deco-sticks" src="assets/sticks.png" alt="" aria-hidden="true">
+          <img class="deco deco-bowl" src="assets/bowl.png" alt="" aria-hidden="true">
+          <h1 class="sr">특급 라면 대전! 전국 최고의 레시피를 찾아라!!</h1>
+          <!-- 로고: 같은 글자를 겹겹이(입체 그림자 → 먹선 → 흰 테 → 그러데이션 → 망점) 쌓는다 -->
+          <svg class="logo" viewBox="0 0 1000 470" aria-hidden="true">
+            <defs>
+              <linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff7a1"/><stop offset=".45" stop-color="#ffd23a"/><stop offset="1" stop-color="#ff8a1c"/></linearGradient>
+              <linearGradient id="gRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9c8a"/><stop offset=".5" stop-color="#ff4d3d"/><stop offset="1" stop-color="#c81e2c"/></linearGradient>
+              <linearGradient id="gBlue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6f3ff"/><stop offset=".5" stop-color="#5fc0ff"/><stop offset="1" stop-color="#2a63d8"/></linearGradient>
+              <linearGradient id="gBurst" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4aa8ff"/><stop offset="1" stop-color="#1d4fb8"/></linearGradient>
+              <pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="4.5" cy="4.5" r="1.9" fill="#fff"/></pattern>
+              <text id="tTop" x="500" y="112" text-anchor="middle" font-size="92" rotate="-8 6 10" dx="0 14 14">특급!</text>
+              <text id="tMain" x="470" y="282" text-anchor="middle" font-size="176" rotate="-6 5 0 -5 6" dy="0 -10 0 8 -6">라면 대전</text>
+              <text id="tBang" x="845" y="270" text-anchor="middle" font-size="190" rotate="10">!</text>
+            </defs>
+            <path id="burst" fill="url(#gBurst)" stroke="#fff" stroke-width="10" stroke-linejoin="round"/>
+            <path id="burstEdge" fill="none" stroke="#0a0e1f" stroke-width="5" stroke-linejoin="round"/>
+            <g class="stars" fill="#fff" stroke="#0a0e1f" stroke-width="3" stroke-linejoin="round"></g>
+            <!-- 각 글줄: 입체(아래로 밀린 먹색) → 먹선 → 흰 테 → 색 → 망점 -->
+            <g class="ln top">
+              <use href="#tTop" transform="translate(0 9)" fill="#0a0e1f" stroke="#0a0e1f" stroke-width="26" stroke-linejoin="round"/>
+              <use href="#tTop" fill="#0a0e1f" stroke="#0a0e1f" stroke-width="24" stroke-linejoin="round"/>
+              <use href="#tTop" fill="#fff" stroke="#fff" stroke-width="14" stroke-linejoin="round"/>
+              <use href="#tTop" fill="url(#gBlue)" stroke="#0a0e1f" stroke-width="3"/>
+              <use href="#tTop" fill="url(#dots)" opacity=".28"/>
+            </g>
+            <g class="ln main">
+              <use href="#tMain" transform="translate(0 16)" fill="#7a2a10" stroke="#0a0e1f" stroke-width="34" stroke-linejoin="round"/>
+              <use href="#tMain" fill="#0a0e1f" stroke="#0a0e1f" stroke-width="32" stroke-linejoin="round"/>
+              <use href="#tMain" fill="#fff" stroke="#fff" stroke-width="18" stroke-linejoin="round"/>
+              <use href="#tMain" fill="url(#gGold)" stroke="#0a0e1f" stroke-width="4"/>
+              <use href="#tMain" fill="url(#dots)" opacity=".3"/>
+              <use href="#tBang" transform="translate(0 16)" fill="#5a0b12" stroke="#0a0e1f" stroke-width="34" stroke-linejoin="round"/>
+              <use href="#tBang" fill="#0a0e1f" stroke="#0a0e1f" stroke-width="32" stroke-linejoin="round"/>
+              <use href="#tBang" fill="#fff" stroke="#fff" stroke-width="18" stroke-linejoin="round"/>
+              <use href="#tBang" fill="url(#gRed)" stroke="#0a0e1f" stroke-width="4"/>
+              <use href="#tBang" fill="url(#dots)" opacity=".3"/>
+            </g>
+            <!-- 아래 띠: 기울어진 빨간 리본 -->
+            <g class="ln ribbon" transform="rotate(-3 500 380)">
+              <path d="M150 340 L850 340 L830 372 L850 404 L150 404 L170 372 Z" fill="#0a0e1f" transform="translate(0 7)"/>
+              <path d="M150 340 L850 340 L830 372 L850 404 L150 404 L170 372 Z" fill="url(#gRed)" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>
+              <text x="500" y="386" text-anchor="middle" font-size="40" fill="#fff" stroke="#0a0e1f" stroke-width="7" stroke-linejoin="round" paint-order="stroke">전국 최고의 레시피를 찾아라!!</text>
+            </g>
+          </svg>
+        </div>
+        <div class="eyebrow">제1회 전국 협력 요리 선수권</div>
+        <p class="tagline">다섯 팀, 팀마다 60명. 실력도 재료도 똑같다. 다른 건 단 하나,<br><b>서로 소통하는 방식.</b><br>어떤 협력 방식이 가장 맛있는 발견을 만들어 낼까?</p>
+        <button class="btn" id="btnStart">START</button>
+        <div class="press">PRESS START</div>
+      </div>
+    </section>
+
+    <!-- 2. 선수 소개 -->
+    <section class="screen" id="s-teams" hidden>
+      <div class="eyebrow">ENTRY · 참가 선수 소개</div>
+      <h2 style="font-size:1.8rem">오늘의 다섯 팀</h2>
+      <div class="teams" id="teamCards"></div>
+      <div class="row" id="teamsNext" hidden><button class="btn hot" id="btnToRules">경기 방식 보기 ▶</button></div>
+    </section>
+
+    <!-- 3. 경기 방식 + 직접 해 보기 -->
+    <section class="screen" id="s-rules" hidden>
+      <div class="eyebrow">RULES · 경기 방식</div>
+      <div class="rules">
+        <div class="scroll">
+          <h3>📜 경기의 목표</h3>
+          <p style="margin:6px 0 0">라면 레시피는 <b>스위치 20개</b>로 정해진다. 넣을까 말까, 길게 끓일까 짧게 끓일까. 조합은 <b>1,048,576가지</b>.</p>
+          <p style="margin:6px 0 0">선수는 지도도 정답도 모른다. 아는 건 <b>자기가 끓인 라면의 심사 점수(0~1)</b> 하나. 재료끼리 궁합이 있어서, 하나만 바꾸면 오히려 맛이 떨어지기도 한다.</p>
+          <h3 style="margin-top:10px">매 라운드, 선수 한 명이 하는 일</h3>
+          <ol>
+            <li><b>따라 하기</b>: 볼 수 있는 동료 중 나보다 맛있는 사람이 있으면 그 레시피를 그대로 따라 한다.</li>
+            <li><span class="spark">섞기 = 불꽃</span>: 레시피가 적당히 다른(스위치 4~12개가 다른) 동료와 만나면 반반 섞어 본다. 둘 다보다 맛있으면 채택.</li>
+            <li><b>혼자 궁리</b>: 둘 다 아니면 스위치 하나를 바꿔 끓여 보고, 더 맛있으면 채택.</li>
+          </ol>
+          <p style="margin:8px 0 0"><b>80라운드</b> 뒤, 팀 60명의 <b>평균 점수</b>가 가장 높은 팀이 우승.</p>
+        </div>
+        <div class="lab">
+          <div class="row" style="justify-content:space-between">
+            <div><div class="eyebrow">직접 해 보기</div><div style="font-size:.85rem;color:var(--muted)">스위치를 하나씩 눌러 점수를 올려 보세요. 누를 때마다 심사 점수가 나옵니다.</div></div>
+            <div class="score-big" id="labScore">0.00</div>
+          </div>
+          <div class="meter"><i id="labBar" style="width:0%"></i><span>전설의 맛 = 1.00</span></div>
+          <div class="switches" id="switches"></div>
+          <div class="labmsg" id="labMsg" aria-live="polite"></div>
+          <div class="row">
+            <button class="btn ghost" id="btnLabReset">다른 레시피로 다시</button>
+            <button class="btn ghost" id="btnLabHint">스위치 하나씩 다 맛보기</button>
+            <button class="btn hot" id="btnLabMix" hidden>다른 선수 레시피와 섞어 보기</button>
+          </div>
+          <div class="row"><button class="btn" id="btnToBet" hidden>예상하러 가기 ▶</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 예상 -->
+    <section class="screen" id="s-bet" hidden>
+      <div class="eyebrow">PREDICTION · 우승 예상</div>
+      <h2 style="font-size:1.8rem">어느 팀이 이길까?</h2>
+      <div class="teams pick" id="betCards"></div>
+      <div class="row"><button class="btn hot" id="btnBet" disabled>이 팀에 건다! 경기 시작 ▶</button><span class="legend-note" id="betNote">카드를 눌러 한 팀을 고르세요.</span></div>
+    </section>
+
+    <!-- 5. 경기 -->
+    <section class="screen" id="s-race" hidden>
+      <div class="hud">
+        <div class="round" id="roundLbl">ROUND 0 <small>/ 80</small></div>
+        <div class="mybet" id="myBet"></div>
+        <div class="row">
+          <button class="btn ghost" id="btnPause">일시정지</button>
+          <button class="btn ghost" id="btnFast" aria-pressed="false">빨리 감기</button>
+        </div>
+      </div>
+      <div class="lanes" id="lanes"></div>
+      <div class="legend-note">달리는 거리 = 팀 60명의 평균 점수 (결승선 = 전설의 맛 1.00). 오른쪽 바코드 = 60명의 레시피(세로줄 하나가 한 사람, 칸 하나가 스위치 하나). 무늬가 하나로 같아지면 모두 같은 레시피.</div>
+      <div class="chartwrap"><canvas id="chart" width="1000" height="230" aria-label="팀별 평균 점수 변화 그래프"></canvas></div>
+    </section>
+
+    <!-- 6. 결과·해설 -->
+    <section class="screen" id="s-result" hidden>
+      <div class="eyebrow">RESULT · 최종 결과</div>
+      <div class="verdict" id="verdict"></div>
+      <div class="podium" id="podium"></div>
+      <h2 style="font-size:1.5rem;margin-top:6px">해설: 각 팀에게 무슨 일이 있었나</h2>
+      <div class="explain" id="explain"></div>
+      <h2 style="font-size:1.5rem;margin-top:6px">오늘의 통찰</h2>
+      <div class="insights">
+        <div class="ins"><h3>빨리 모이면, 찾아 나설 사람이 사라진다</h3><p>좋은 걸 바로 따라 하면 출발은 빠르다. 하지만 모두가 같은 레시피가 되는 순간, 다른 봉우리를 찾아볼 사람이 한 명도 남지 않는다. 처음 고른 봉우리가 작으면 다 같이 갇힌다.</p></div>
+        <div class="ins"><h3>불꽃은 다름과 만남이 둘 다 있어야 튄다</h3><p>세렌디피티(우연한 좋은 발견)는 서로 다른 레시피가 살아 있고, 그 둘이 마주칠 때만 생긴다. 모두 같으면 섞을 게 없고, 아무도 안 만나면 섞을 기회가 없다.</p></div>
+        <div class="ins"><h3>그래서 '느슨한 연결'이 멀리 간다</h3><p>좋은 발견은 결국 퍼지되, 천천히 퍼지는 동안 여러 갈래가 따로 다듬어진다. 퍼뜨리는 속도와 다양함을 지키는 시간 사이의 균형이 핵심이다. 단, 문제가 쉬우면 빨리 모이는 쪽이 낫다.</p></div>
+      </div>
+      <div class="luck" id="luck"></div>
+      <div class="row">
+        <button class="btn hot" id="btnDeep">🎙 심화 해설 타임 ▶</button>
+        <button class="btn" id="btnAgain">새 지형에서 한 판 더</button>
+        <button class="btn" id="btnRebet">예상부터 다시</button>
+        <button class="btn ghost" id="btnHome">처음 화면으로</button>
+      </div>
+      <p class="src">모형: Lazer & Friedman (2007) "The Network Structure of Exploration and Exploitation"의 NK 지형 실험(N=20, K=5)에 섞기 규칙을 더해 다시 만든 것. 점수는 규칙을 가정한 결과이며, 한 판의 순위는 지형에 따라 달라질 수 있다.</p>
+    </section>
+
+    <!-- 7. 심화 해설 타임 (결과 화면의 버튼으로만 들어온다) -->
+    <section class="screen" id="s-deep" hidden>
+      <div class="eyebrow">DEEP DIVE · 심화 해설 타임</div>
+      <h2 style="font-size:1.5rem">궁금한 질문을 골라 보세요</h2>
+      <div class="qgrid" id="qgrid"></div>
+      <div class="dpanel" id="dpanel" hidden></div>
+      <div class="row"><button class="btn hot" id="btnBonus">🧪 번외 게임: 직접 바꿔 보기 ▶</button><button class="btn ghost" id="btnDeepBack">◀ 결과로 돌아가기</button></div>
+      <p class="src">표의 숫자: 이 게임과 같은 규칙으로 서로 다른 지형 60~200개에서 돌린 결과 (<code>nk-check.js</code>). 한 판은 지형 운이 섞여 결과가 다를 수 있으므로, 해설은 많이 돌렸을 때의 경향을 이야기한다.</p>
+    </section>
+
+    <!-- 8. 번외 게임 (심화 해설 화면의 버튼으로만 들어온다): 메인 질문 → A·B 고르기 → 설명 -->
+    <section class="screen" id="s-bonus" hidden>
+      <div class="eyebrow">BONUS · 번외 게임</div>
+      <div class="mainq">
+        <span class="tag">메인 질문</span>
+        <h2>1등 답을 통째로 베끼는 단톡방·수련회, 살릴 수 있을까?</h2>
+        <p id="mainAns" hidden></p>
+      </div>
+      <div class="qgrid" id="bgrid"></div>
+      <div class="dpanel" id="bpanel" hidden>
+        <h3 id="btitle"></h3>
+        <div class="chartwrap"><canvas id="bchart" width="1000" height="230" aria-label="번외 게임 팀별 평균 점수 그래프"></canvas></div>
+        <div id="bstat"></div>
+      </div>
+      <div class="row"><button class="btn ghost" id="btnBonusBack">◀ 심화 해설로 돌아가기</button></div>
+      <p class="src">방금 본 경기와 같은 지형·같은 출발 레시피에서 규칙 하나만 바꿔 다시 돌린다. 표의 숫자는 같은 규칙으로 지형 200개에서 돌린 결과 (<code>deep-check.js</code>).</p>
+    </section>
+  </div>
+
+  <!-- 중계석 -->
+  <div class="booth" id="booth" hidden>
+    <div class="dlg" id="dlg" role="button" tabindex="0" aria-live="polite" aria-label="대사창: 누르면 다음 대사">
+      <span class="nm" id="dlgName">캐스터 탱탱</span>
+      <button class="skip" id="dlgSkip" type="button">건너뛰기 ▶▶</button>
+      <div class="tx" id="dlgText"></div>
+      <span class="next" id="dlgNext" hidden>▼</span>
+    </div>
+    <div class="casters">
+      <div class="cast" id="castC"><img id="imgC" src="assets/caster.jpg" alt="캐스터 탱탱"><span>캐스터 탱탱</span></div>
+      <div class="cast" id="castP"><img id="imgP" src="assets/prof.jpg" alt="해설위원 면박사"><span>해설 면박사</span></div>
+    </div>
+  </div>
+</div>
+<div id="flash"></div>
+
+<script>
+// ================= 시뮬레이션 (nk-check.js와 같은 규칙) =================
+/** 시드가 같으면 같은 난수 (mulberry32, 공개 도메인) */
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+/** 두 레시피가 다른 스위치 수 */
+const popcount = x => { let c = 0; while (x) { x &= x - 1; c++; } return c; };
+const N = 20, K = 5, PEOPLE = 60, ROUNDS = 80, ALL = (1 << N) - 1;
+
+/** NK 지형을 만든다. 최고점을 찾느라 100만 개를 다 계산하므로 조금씩 나눠서(화면이 멈추지 않게) */
+function makeNK(seed) {
+  return new Promise(done => {
+    const rng = mulberry32(seed), table = [];
+    for (let i = 0; i < N; i++) { const t = new Float64Array(1 << (K + 1)); for (let j = 0; j < t.length; j++) t[j] = rng(); table.push(t); }
+    const raw = s => { let sum = 0; for (let i = 0; i < N; i++) { let idx = 0; for (let k = 0; k <= K; k++) idx = (idx << 1) | ((s >>> ((i + k) % N)) & 1); sum += table[i][idx]; } return sum / N; };
+    let max = 0, s = 0;
+    (function chunk() {
+      const end = Math.min(ALL + 1, s + 32768);
+      for (; s < end; s++) { const v = raw(s); if (v > max) max = v; }
+      if (s <= ALL) return setTimeout(chunk, 0);
+      const cache = new Map();
+      // 논문처럼 최고점을 1로 맞추고 8제곱해 차이를 벌린다
+      done(x => { let v = cache.get(x); if (v === undefined) { v = Math.pow(raw(x) / max, 8); cache.set(x, v); } return v; });
+    })();
+  });
+}
+
+// 다섯 팀 = 다섯 가지 협력 방식 (실제 규칙은 makeNet·stepTeam)
+const TEAMS = [
+  { id: 'A', name: '고독한 장인들', kind: 'none', rh: 0, color: '#86a3d8', img: 'assets/team-a.jpg', short: '각자 연구 · 연결 없음',
+    how: '60명 모두 자기 부엌에서 혼자 연구한다. 서로의 레시피는 절대 보지 않는다.' },
+  { id: 'B', name: '단톡방 군단', kind: 'full', rh: 0, color: '#ff5a48', img: 'assets/team-b.jpg', short: '모두 연결 · 즉시 공유',
+    how: '60명 전원이 한 단톡방. 매 라운드 모두의 점수가 보이고, 더 맛있는 레시피는 바로 따라 한다.' },
+  { id: 'C', name: '골목 릴레이', kind: 'line', rh: 0, color: '#ffb02e', img: 'assets/team-c.jpg', short: '양옆 가게하고만',
+    how: '가게 60개가 골목에 한 줄로. 바로 양옆 두 가게하고만 레시피를 주고받는다.' },
+  { id: 'D', name: '동아리 연합', kind: 'rooms', rh: 0, color: '#4fd06f', img: 'assets/team-d.jpg', short: '끼리끼리 + 대표 교류',
+    how: '6명씩 동아리 10개. 동아리 안에서는 모두 공유하고, 동아리끼리는 대표 한 명만 이웃 동아리와 교류한다.' },
+  { id: 'E', name: '수련회', kind: 'full', rh: 5, color: '#b98bff', img: 'assets/team-e.jpg', short: '가끔 다 같이 모임',
+    how: '단톡방은 있지만 5라운드에 한 번만 연다. 나머지 4라운드는 혼자 수련한다.' },
+];
+const byId = Object.fromEntries(TEAMS.map(t => [t.id, t]));
+
+/** 연결망: 누가 누구의 레시피와 점수를 볼 수 있나 */
+function makeNet(kind, rng) {
+  const nb = Array.from({ length: PEOPLE }, () => []);
+  const link = (a, b) => { if (a !== b && !nb[a].includes(b)) { nb[a].push(b); nb[b].push(a); } };
+  if (kind === 'full') for (let a = 0; a < PEOPLE; a++) for (let b = a + 1; b < PEOPLE; b++) link(a, b);
+  if (kind === 'line') for (let a = 0; a + 1 < PEOPLE; a++) link(a, a + 1);
+  if (kind === 'rooms') {
+    for (let a = 0; a < PEOPLE; a++) for (let b = a + 1; b < PEOPLE; b++) if (Math.floor(a / 6) === Math.floor(b / 6)) link(a, b);
+    for (let r = 0; r < 10; r++) link(r * 6, ((r + 1) % 10) * 6 + 1 + Math.floor(rng() * 5));
+  }
+  return nb;
+}
+/** 팀 하나를 경기 시작 상태로 (모든 팀이 같은 출발 레시피) */
+function makeTeam(def, f, start, seed) {
+  const rng = mulberry32(seed * 7 + def.id.charCodeAt(0));
+  return { def, f, rng, nb: makeNet(def.kind, rng), sol: start.slice(), sparks: 0, last: 0, hist: [], convergedAt: null };
+}
+/** 60명을 무작위 6명 조 10개로 나눈 이웃 목록 (번외 게임용) */
+function randomGroups(rng) {
+  const o = [...Array(PEOPLE).keys()];
+  for (let i = o.length - 1; i > 0; i--) { const k = Math.floor(rng() * (i + 1)); [o[i], o[k]] = [o[k], o[i]]; }
+  const g = [];
+  for (let i = 0; i < PEOPLE; i += 6) { const grp = o.slice(i, i + 6); for (const a of grp) g[a] = grp.filter(b => b !== a); }
+  return g;
+}
+/** 한 라운드: 섞기(불꽃) → 따라 하기 → 혼자 궁리 순서로 시도 */
+function stepTeam(T, t) {
+  const { f, rng, def } = T, sol = T.sol, sc = sol.map(f), next = sol.slice();
+  const connected = !def.rh || t % def.rh === def.rh - 1;
+  const nb = connected && def.meet === 'groups' ? randomGroups(rng) : T.nb; // 번외: 모일 때마다 무작위 6명 조
+  let sp = 0;
+  for (let a = 0; a < PEOPLE; a++) {
+    let best = -1;
+    if (connected) for (const b of nb[a]) if (best < 0 || sc[b] > sc[best]) best = b;
+    if (connected && nb[a].length) {
+      const b = nb[a][Math.floor(rng() * nb[a].length)], diff = popcount(sol[a] ^ sol[b]);
+      if (diff >= 4 && diff <= 12) {
+        let mask = 0; for (let i = 0; i < N; i++) if (rng() < 0.5) mask |= 1 << i;
+        const child = (sol[a] & mask) | (sol[b] & ~mask & ALL), fc = f(child);
+        if (fc > sc[a] && fc > sc[b] && (best < 0 || fc > sc[best])) { next[a] = child; sp++; continue; }
+      }
+    }
+    if (best >= 0 && sc[best] > sc[a]) {
+      if (def.copy !== 'half') { next[a] = sol[best]; continue; }
+      // 번외: 1등과 다른 스위치 중 절반만 가져와 보고, 나아지면 채택 (아니면 혼자 궁리)
+      let mask = 0; for (let i = 0; i < N; i++) if (rng() < 0.5) mask |= 1 << i;
+      const child = sol[a] ^ ((sol[a] ^ sol[best]) & mask);
+      if (f(child) > sc[a]) { next[a] = child; continue; }
+    }
+    const c = sol[a] ^ (1 << Math.floor(rng() * N)); if (f(c) > sc[a]) next[a] = c;
+  }
+  T.sol = next; T.sparks += sp; T.last = sp;
+  const s = next.map(f), distinct = new Set(next).size;
+  T.hist.push({ mean: s.reduce((x, y) => x + y) / PEOPLE, best: Math.max(...s), distinct });
+  if (distinct === 1 && T.convergedAt === null) T.convergedAt = t + 1;
+}
+
+// ================= 소리 (Web Audio로 직접 합성: 파일 없음) =================
+let AC = null, muted = false;
+/** 오디오 준비 (첫 클릭 뒤에만 소리가 난다) */
+function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } } return AC; }
+/** 음 하나: 주파수, 길이, 파형, 크기, 시작 지연 */
+function tone(freq, dur, type = 'sine', vol = .15, when = 0, slide = 0) {
+  const c = ac(); if (!c || muted) return;
+  const t0 = c.currentTime + when, o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t0); if (slide) o.frequency.exponentialRampToValueAtTime(freq * slide, t0 + dur);
+  g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+  o.connect(g).connect(c.destination); o.start(t0); o.stop(t0 + dur + .02);
+}
+const sfx = {
+  chime() { [1318, 1760, 2637, 3520].forEach((f, i) => tone(f, .9, 'sine', .16, i * .07)); },
+  blip() { tone(520 + Math.random() * 120, .035, 'square', .025); },
+  spark() { tone(700, .25, 'triangle', .12, 0, 2.2); tone(1400, .3, 'sine', .08, .05, 1.6); },
+  click() { tone(880, .06, 'square', .05); },
+  lead() { [660, 880].forEach((f, i) => tone(f, .18, 'square', .06, i * .1)); },
+  fanfare() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i === 5 ? .7 : .16, 'square', .07, i * .14)); },
+};
+
+/** 하이햇: 짧은 잡음 한 번 */
+let NOISE = null;
+function hat(when) {
+  const c = ac(); if (!c || muted) return;
+  if (!NOISE) { NOISE = c.createBuffer(1, c.sampleRate * .05, c.sampleRate); const d = NOISE.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const s = c.createBufferSource(), g = c.createGain(), hp = c.createBiquadFilter(), t0 = c.currentTime + when;
+  hp.type = 'highpass'; hp.frequency.value = 7000; s.buffer = NOISE;
+  g.gain.setValueAtTime(.05, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + .04);
+  s.connect(hp).connect(g).connect(c.destination); s.start(t0);
+}
+/** 경기 배경음악: 4마디(C–Am–F–G) 칩튠을 반복. 선두가 바뀔 때마다 조금씩 빨라진다 */
+const bgm = {
+  timer: null, step: 0, next: 0, bpm: 140,
+  start() { const c = ac(); if (!c) return; this.stop(); this.bpm = 140; this.step = 0; this.next = c.currentTime + .05; this.timer = setInterval(() => this.tick(), 25); },
+  stop() { clearInterval(this.timer); this.timer = null; },
+  faster() { this.bpm = Math.min(this.bpm + 8, 188); },
+  tick() { // 0.1초 앞까지 미리 예약해 박자가 흔들리지 않게
+    while (this.next < AC.currentTime + .1) { if (!paused) this.play(this.step, Math.max(0, this.next - AC.currentTime)); this.next += 60 / this.bpm / 4; this.step = (this.step + 1) % 64; }
+  },
+  play(s, when) {
+    const bar = s >> 4, i = s % 16, chord = [[0, 4, 7], [-3, 0, 4], [-7, -3, 0], [-5, -1, 2]][bar], f = st => 523.25 * 2 ** (st / 12);
+    if (i % 4 === 0) tone(f(chord[0] - 24), .2, 'triangle', .1, when);       // 베이스: 박마다
+    if (i % 4 === 2) tone(f(chord[0] - 12), .1, 'triangle', .06, when);
+    if (i % 2 === 1) hat(when);                                                // 하이햇: 엇박
+    if (i % 2 === 0) tone(f(chord[[0, 1, 2, 1, 0, 2, 1, 2][i / 2]]), .11, 'square', .025, when); // 아르페지오
+  },
+};
+
+// ================= 중계석: 타자기 대사 + 입 움직임 =================
+const $ = id => document.getElementById(id);
+const SPK = { C: { name: '캐스터 탱탱', img: $('imgC'), box: $('castC'), closed: 'assets/caster.jpg', open: 'assets/caster-open.jpg' },
+              P: { name: '해설 면박사', img: $('imgP'), box: $('castP'), closed: 'assets/prof.jpg', open: 'assets/prof-open.jpg' } };
+for (const s of Object.values(SPK)) { const i = new Image(); i.src = s.open; } // 입 벌린 그림 미리 불러 두기
+// skipping = 화면을 넘길 때 잠깐 대사를 끊는 신호, screenSkip = 건너뛰기를 누르면 이 화면의 남은 대사를 모두 넘김 (다음 화면에서 풀림)
+let dlgState = null, skipping = false, screenSkip = false;
+const muteTalk = () => skipping || screenSkip;
+/** 대사 한 줄: 다 찍히면 클릭(또는 auto면 잠시 뒤)에 끝난다 */
+function say(who, text, { auto = false, hold = 1700 } = {}) {
+  $('booth').hidden = false;
+  const s = SPK[who];
+  $('dlgName').textContent = s.name; $('dlgName').className = 'nm' + (who === 'P' ? ' prof' : '');
+  for (const k in SPK) SPK[k].box.classList.toggle('talk', k === who);
+  $('dlgNext').hidden = true;
+  return new Promise(resolve => {
+    if (muteTalk()) { $('dlgText').textContent = text; return resolve(); }
+    let i = 0, flap = false, typing = true;
+    const el = $('dlgText'); el.textContent = '';
+    const finishTyping = () => { typing = false; clearInterval(tm); s.img.src = s.closed; el.textContent = text; $('dlgNext').hidden = false; if (auto) holdT = setTimeout(end, hold); };
+    const end = () => { clearInterval(tm); clearTimeout(holdT); s.img.src = s.closed; dlgState = null; resolve(); };
+    let holdT = null;
+    const tm = setInterval(() => {
+      i++; el.textContent = text.slice(0, i);
+      if (i % 2 === 0) { flap = !flap; s.img.src = flap ? s.open : s.closed; sfx.blip(); }
+      if (i >= text.length) finishTyping();
+    }, 30);
+    dlgState = { advance: () => { if (typing) finishTyping(); else end(); }, end };
+  });
+}
+/** 대사 여러 줄을 차례로 (건너뛰기를 누르면 이 묶음은 바로 끝) */
+async function script(lines, opts) { for (const [who, text] of lines) { if (muteTalk()) break; await say(who, text, opts); } }
+const advance = () => { if (dlgState) { sfx.click(); dlgState.advance(); } };
+$('dlg').addEventListener('click', e => { if (e.target.id !== 'dlgSkip') advance(); });
+$('dlg').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); advance(); } });
+/** 지금 나오던 대사 묶음을 끊는다 (화면을 넘길 때 대사가 겹치지 않게) */
+async function hush() { skipping = true; if (dlgState) dlgState.end(); await sleep(0); skipping = false; }
+$("dlgSkip").onclick = () => { screenSkip = true; if (dlgState) dlgState.end(); };
+$('mute').onclick = () => { muted = !muted; $('mute').setAttribute('aria-pressed', muted); $('mute').textContent = muted ? '소리 꺼짐' : '소리 켜짐'; };
+
+// ================= 화면 전환 =================
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+/** 받침에 맞는 조사를 붙인다: j("수련회", "이가") → "수련회가" */
+const j = (w, pair) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return w + (c >= 0 && c < 11172 && c % 28 ? pair[0] : pair[1]); };
+/** 한 화면만 보이게 */
+function show(id) { screenSkip = false; for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id; $('stage').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+/** 팀 카드 묶음을 그린다 */
+function renderCards(el, onPick) {
+  el.innerHTML = TEAMS.map(t => `<button type="button" class="tcard" data-id="${t.id}" style="--tc:${t.color}" ${onPick ? 'aria-pressed="false"' : 'tabindex="-1"'}>
+    <span class="tid">${t.id}</span><img src="${t.img}" alt="${t.name} 팀 그림"><span class="meta"><span class="tname">${t.name}</span><span class="tshort">${t.short}</span></span></button>`).join('');
+  if (onPick) el.querySelectorAll('.tcard').forEach(b => b.onclick = () => onPick(b.dataset.id, b));
+}
+
+// ================= 경기 준비 (지형·출발 레시피) =================
+let GAME = null, nkPromise = null, bet = null;
+/** 새 지형을 고른다: 계산은 배경에서 미리 시작 */
+function prepareLandscape() {
+  const seed = Math.floor(Math.random() * 1e9);
+  nkPromise = makeNK(seed).then(f => ({ seed, f }));
+}
+
+// ================= 1. 타이틀 =================
+/** 로고 뒤 별 모양 폭발(가시 18개, 가로로 넓은 타원)과 작은 별들을 그린다 */
+(function drawBurst() {
+  const pts = [], n = 18, cx = 500, cy = 215;
+  for (let i = 0; i < n * 2; i++) {
+    const a = Math.PI * i / n - Math.PI / 2, r = i % 2 ? 150 : 205 + (i % 4 ? 0 : 18);
+    pts.push(`${(cx + Math.cos(a) * r * 2.05).toFixed(1)},${(cy + Math.sin(a) * r).toFixed(1)}`);
+  }
+  const d = 'M' + pts.join('L') + 'Z';
+  document.getElementById('burst').setAttribute('d', d); document.getElementById('burstEdge').setAttribute('d', d);
+  const star = (x, y, s) => { let p = ''; for (let i = 0; i < 10; i++) { const a = Math.PI * i / 5 - Math.PI / 2, r = i % 2 ? s * .45 : s; p += `${i ? 'L' : 'M'}${(x + Math.cos(a) * r).toFixed(1)},${(y + Math.sin(a) * r).toFixed(1)}`; } return `<path d="${p}Z"/>`; };
+  document.querySelector('.logo .stars').innerHTML = [[110, 90, 22], [905, 70, 18], [70, 300, 16], [940, 330, 24], [250, 40, 12], [770, 420, 14], [200, 430, 18]].map(s => star(...s)).join('');
+})();
+$('btnStart').onclick = async () => {
+  ac(); sfx.chime();
+  $('btnStart').style.animation = 'none'; $('btnStart').style.transform = 'scale(.92)';
+  const fl = $('flash'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go');
+  prepareLandscape();
+  await sleep(450);
+  $('btnStart').style.animation = ''; $('btnStart').style.transform = '';
+  introTeams();
+};
+
+// ================= 2. 선수 소개 =================
+async function introTeams() {
+  show('s-teams'); renderCards($('teamCards')); $('teamsNext').hidden = true;
+  const cards = $('teamCards'), on = id => { cards.classList.add('focus'); cards.querySelectorAll('.tcard').forEach(c => c.classList.toggle('on', c.dataset.id === id)); };
+  await script([
+    ['C', '전국의 라면 덕후 여러분, 안녕하십니까! 특급 라면 대전, 중계에 캐스터 탱탱입니다!'],
+    ['P', '해설은 면 연구 40년, 면박사입니다. 오늘은 맛보다 일하는 방식을 보러 왔지요.'],
+    ['C', '다섯 팀, 팀마다 60명! 실력도 재료도 똑같습니다. 다른 건 딱 하나, 서로 어떻게 소통하느냐!'],
+  ]);
+  const intro = {
+    A: [['C', '첫 번째 팀, 고독한 장인들! 60명이 각자 자기 부엌에서 연구합니다. 남의 레시피는 절대 안 봅니다!'],
+        ['P', '남의 맛에 휘둘리지 않는 대신, 누가 대박 레시피를 찾아도 옆 사람은 끝까지 모르지요.']],
+    B: [['C', '두 번째, 단톡방 군단! 60명 전원이 한 단톡방! 누가 더 맛있는 걸 찾으면 그 즉시 모두가 따라 합니다!'],
+        ['P', '정보가 가장 빨리 도는 팀이에요. 우승 후보 1순위라는 평이 많습니다.']],
+    C: [['C', '세 번째, 골목 릴레이! 골목에 가게 60개가 한 줄로 늘어섰고, 바로 양옆 가게하고만 레시피를 주고받습니다!'],
+        ['P', '소식이 한 집씩 건너가니 느리지요. 골목 이쪽 끝 소식이 저쪽 끝까지 가려면 한참 걸립니다.']],
+    D: [['C', '네 번째, 동아리 연합! 6명씩 동아리 10개! 동아리 안에서는 다 같이 공유하고, 동아리끼리는 대표 한 명만 옆 동아리와 만납니다!'],
+        ['P', '끼리끼리 뭉치되 문은 조금 열어 둔 구조죠.']],
+    E: [['C', '마지막, 수련회! 단톡방은 있는데 5라운드에 한 번만 열어 봅니다! 나머지 4라운드는 혼자 수련!'],
+        ['P', '연결은 단톡방 군단과 똑같고, 만나는 횟수만 줄였습니다. 혼자 있는 시간이 약이 될지 독이 될지.']],
+  };
+  for (const t of TEAMS) { if (muteTalk()) break; on(t.id); await script(intro[t.id]); }
+  cards.classList.remove('focus');
+  $('teamsNext').hidden = false;
+  await say('C', '자, 그럼 경기 방식부터 알아볼까요? 아래 버튼을 눌러 주세요!');
+}
+
+// ================= 3. 경기 방식 + 직접 해 보기 =================
+const SW_NAMES = ['마늘', '고춧가루', '대파', '계란', '김치', '치즈', '버터', '설탕 한 꼬집', '식초 한 방울', '후추', '콩나물', '만두', '떡', '참기름', '굴소스', '꼬들면', '물 적게', '센 불', '뚜껑 닫기', '스프 반만'];
+const LAB = { f: null, s: 0, tries: 0, stuck: false };
+/** 실험실 화면을 지금 레시피로 다시 그린다 */
+function renderLab() {
+  const f = LAB.f, cur = f(LAB.s);
+  $('switches').innerHTML = SW_NAMES.map((n, i) => `<button type="button" class="sw" data-i="${i}" aria-pressed="${!!(LAB.s >> i & 1)}">${n}</button>`).join('');
+  $('switches').querySelectorAll('.sw').forEach(b => b.onclick = () => labFlip(+b.dataset.i));
+  $('labScore').textContent = cur.toFixed(2); $('labBar').style.width = (cur * 100).toFixed(1) + '%';
+  const better = [...Array(N).keys()].filter(i => f(LAB.s ^ (1 << i)) > cur);
+  LAB.stuck = better.length === 0;
+  if (LAB.showBetter) better.forEach(i => $('switches').children[i].classList.add('better'));
+  if (LAB.stuck) { $('labMsg').className = 'labmsg stuck'; $('labMsg').textContent = `갇혔다! 어느 스위치 하나를 바꿔도 ${cur.toFixed(2)}점보다 떨어진다. 그런데 전설의 맛은 1.00점이다.`; $('btnLabMix').hidden = false; $('btnToBet').hidden = false; }
+}
+/** 스위치 하나를 바꿔 끓여 본다 */
+function labFlip(i) {
+  const before = LAB.f(LAB.s); LAB.s ^= 1 << i; LAB.tries++;
+  const after = LAB.f(LAB.s);
+  $('labMsg').className = 'labmsg'; $('labMsg').textContent = after > before ? `${SW_NAMES[i]} 바꿈: ${before.toFixed(2)} → ${after.toFixed(2)} 올랐다!` : `${SW_NAMES[i]} 바꿈: ${before.toFixed(2)} → ${after.toFixed(2)} 떨어졌다… 되돌리려면 한 번 더 누르기`;
+  sfx.click(); renderLab();
+  if (LAB.tries >= 6) $('btnLabMix').hidden = false; // 갇히지 않아도 섞기를 체험할 수 있게
+  if (LAB.tries >= 12) $('btnToBet').hidden = false;
+}
+/** 혼자 오를 수 있는 데까지 오른 다른 선수의 레시피 하나 */
+function climbedRecipe(rng) {
+  let s = Math.floor(rng() * (ALL + 1));
+  for (let k = 0; k < 400; k++) { const c = s ^ (1 << Math.floor(rng() * N)); if (LAB.f(c) > LAB.f(s)) s = c; }
+  return s;
+}
+$('btnLabReset').onclick = () => { LAB.s = Math.floor(Math.random() * (ALL + 1)); LAB.tries = 0; LAB.showBetter = false; $('labMsg').textContent = ''; $('btnLabMix').hidden = true; renderLab(); };
+$('btnLabHint').onclick = () => { LAB.showBetter = true; renderLab(); if (!LAB.stuck) { $('labMsg').className = 'labmsg'; $('labMsg').textContent = '초록 테두리 = 지금 바꾸면 오르는 스위치. 하나씩 따라가 보세요.'; } };
+$('btnLabMix').onclick = () => {
+  // 경기 규칙과 같이 '적당히 다른'(스위치 4~12개 다른) 선수를 찾고, 반반 섞는 방법 몇 가지를 맛본다
+  const rng = mulberry32(Math.floor(Math.random() * 1e9)), mine = LAB.s, f = LAB.f;
+  let other = climbedRecipe(rng);
+  for (let k = 0; k < 40 && !(popcount(mine ^ other) >= 4 && popcount(mine ^ other) <= 12); k++) other = climbedRecipe(rng);
+  // 한 번 만날 때 한 가지씩 섞는 경기 규칙을, 여기선 64번 만난 셈으로 64가지 섞는 법을 맛본다 (갇힌 선수끼리는 한 번에 잘 안 터지므로)
+  let child = mine;
+  for (let k = 0; k < 64; k++) { let mask = 0; for (let i = 0; i < N; i++) if (rng() < 0.5) mask |= 1 << i; const c = (mine & mask) | (other & ~mask & ALL); if (child === mine || f(c) > f(child)) child = c; }
+  const diff = popcount(mine ^ other), fm = f(mine), fo = f(other), fc = f(child);
+  $('labMsg').className = 'labmsg';
+  if (fc > fm && fc > fo) {
+    LAB.s = child; sfx.spark(); renderLab();
+    $('labMsg').className = 'labmsg yay'; $('labMsg').textContent = `불꽃!! 내 레시피(${fm.toFixed(2)})와 스위치 ${diff}개가 다른 선수(${fo.toFixed(2)})를 이리저리 섞어 봤더니 ${fc.toFixed(2)}! 둘 다 혼자서는 못 가던 곳이다.`;
+  } else if (fo > fm) {
+    LAB.s = other; sfx.click(); renderLab();
+    $('labMsg').textContent = `섞어서는 ${fc.toFixed(2)}가 최선. 그런데 만난 선수(${fo.toFixed(2)})가 나(${fm.toFixed(2)})보다 맛있다! 그 레시피를 따라 했다. (규칙 1) 다시 눌러 다른 선수 만나기`;
+  } else {
+    $('labMsg').textContent = `섞어서는 ${fc.toFixed(2)}가 최선. 나(${fm.toFixed(2)})보다 못하다. 섞기가 늘 터지지는 않는다. 다시 눌러 다른 선수 만나기`;
+  }
+};
+async function introRules() {
+  show('s-rules');
+  const { f } = await nkPromise;
+  LAB.f = f; LAB.s = Math.floor(Math.random() * (ALL + 1)); LAB.tries = 0; LAB.showBetter = false;
+  $('labMsg').textContent = ''; $('btnLabMix').hidden = true; $('btnToBet').hidden = true; renderLab();
+  await script([
+    ['C', '경기 방식 나갑니다! 라면 레시피는 스위치 20개로 정해집니다!'],
+    ['P', '마늘을 넣을까 말까, 센 불로 할까 말까. 이런 선택이 20개니 조합은 100만 가지가 넘어요.'],
+    ['C', '그리고 선수들은 지도도 정답도 모릅니다! 아는 건 자기가 끓인 라면의 심사 점수 하나뿐!'],
+    ['P', '까다로운 건 재료 궁합입니다. 마늘이 좋다가도 버터를 넣으면 갑자기 별로가 되죠. 하나씩 바꿔 봐서는 안 보이는 맛이 숨어 있어요.'],
+    ['C', '여러분도 직접 해 보시죠! 오른쪽 스위치를 눌러 점수를 최대한 올려 보세요!'],
+  ]);
+  // 관람자가 갇히거나 충분히 눌러 볼 때까지 기다린다
+  while (!(LAB.stuck || LAB.tries >= 12)) await sleep(250);
+  await script([
+    ['P', LAB.stuck ? '느끼셨나요? 어느 스위치를 눌러도 점수가 내려가는 곳. 이걸 작은 봉우리라고 해요. 더 맛있는 레시피가 분명 있는데, 한 걸음씩으로는 못 갑니다.'
+                    : '한 걸음씩 오르다 보면 언젠가 어느 스위치를 눌러도 점수가 내려가는 곳에 닿아요. 이걸 작은 봉우리라고 합니다.'],
+    ['C', '그럼 선수들은 어떻게 빠져나오느냐! 왼쪽 두루마리에 적힌 세 가지가 매 라운드 선수 한 명 한 명이 하는 일입니다!'],
+    ['P', '첫째, 볼 수 있는 동료 중 나보다 맛있는 사람이 있으면 그대로 따라 한다. 셋째, 아무도 없으면 혼자 스위치 하나를 바꿔 본다.'],
+    ['P', '그리고 둘째가 오늘의 꽃, 섞기입니다. 레시피가 적당히 다른 동료와 반반 섞어 봐서, 둘 다보다 맛있으면 채택. 이게 불꽃이에요.'],
+    ['C', '서로 다른 생각이 우연히 부딪혀서 튀는 불꽃! 세렌디피티 포인트죠! 오른쪽 섞어 보기 버튼으로 직접 튀겨 보셔도 됩니다!'],
+    ['P', '단, 너무 똑같으면 섞어도 그대로고 너무 다르면 말이 안 통해요. 적당히 다른 상대가 곁에 있어야 합니다. 이걸 기억하고 경기를 보세요.'],
+    ['C', '준비되셨으면 예상하러 가기!'],
+  ]);
+  $('btnToBet').hidden = false;
+}
+$('btnToBet').onclick = async () => { sfx.click(); await hush(); goBet(); };
+
+// ================= 4. 예상 =================
+async function goBet() {
+  show('s-bet'); bet = null; $('btnBet').disabled = true; $('betNote').textContent = '카드를 눌러 한 팀을 고르세요.';
+  renderCards($('betCards'), (id, b) => {
+    bet = id; sfx.click();
+    $('betCards').querySelectorAll('.tcard').forEach(c => c.setAttribute('aria-pressed', c === b));
+    $('btnBet').disabled = false; $('betNote').textContent = `${byId[id].name}: ${byId[id].how}`;
+  });
+  await say('C', '자, 여러분의 예상은? 우승할 것 같은 팀 카드를 눌러 주세요!');
+}
+$('btnBet').onclick = async () => {
+  if (!bet || $('btnBet').disabled) return;
+  $('btnBet').disabled = true; await hush();
+  sfx.chime();
+  await say('P', `${j(byId[bet].name, "을를")} 고르셨군요. 이유가 있으시겠지요. 경기장으로 가 봅시다.`, { auto: true, hold: 900 });
+  startRace();
+};
+
+// ================= 5. 경기 =================
+let paused = false, fast = false;
+$('btnPause').onclick = () => { paused = !paused; $('btnPause').textContent = paused ? '계속' : '일시정지'; };
+$('btnFast').onclick = () => { fast = !fast; $('btnFast').setAttribute('aria-pressed', fast); };
+/** 경주로 다섯 줄을 만든다 */
+function renderLanes() {
+  $('lanes').innerHTML = TEAMS.map(t => `<div class="lane" style="--tc:${t.color}" id="lane-${t.id}">
+    <div class="who"><img src="${t.img}" alt=""><div><b>${t.name}</b><small>${t.short}</small></div></div>
+    <div class="track"><div class="fill"></div><div class="finish" title="전설의 맛 1.00"></div><div class="runner" style="background-image:url('${t.img}')"></div><div class="val"></div></div>
+    <div class="side"><canvas width="60" height="20"></canvas><span>레시피 <b class="nd">60</b>종 · 불꽃 <b class="ns">0</b></span></div></div>`).join('');
+}
+/** 바코드: 세로줄 = 사람(같은 레시피끼리 모아 정렬), 칸 = 스위치 */
+function drawBarcode(cv, sol, color) {
+  const g = cv.getContext('2d'), img = g.createImageData(60, 20), c = color.match(/\w\w/g).map(h => parseInt(h, 16));
+  const order = sol.slice().sort((a, b) => a - b);
+  for (let p = 0; p < PEOPLE; p++) for (let i = 0; i < N; i++) {
+    const k = (i * 60 + p) * 4, on = order[p] >> i & 1;
+    img.data[k] = on ? c[0] : 22; img.data[k + 1] = on ? c[1] : 32; img.data[k + 2] = on ? c[2] : 74; img.data[k + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+}
+/** 경주 화면을 지금 상태로 */
+function renderRace(t) {
+  $('roundLbl').innerHTML = `ROUND ${t} <small>/ ${ROUNDS}</small>`;
+  for (const T of GAME.teams) {
+    const lane = $('lane-' + T.def.id), h = T.hist.at(-1), m = h ? h.mean : T.sol.map(T.f).reduce((x, y) => x + y) / PEOPLE;
+    const x = 3 + m * 92;
+    lane.querySelector('.runner').style.left = x + '%';
+    lane.querySelector('.fill').style.width = `calc(${x}% - 4px)`;
+    const v = lane.querySelector('.val'); v.style.left = x + '%'; v.textContent = m.toFixed(2);
+    lane.querySelector('.nd').textContent = h ? h.distinct : new Set(T.sol).size;
+    lane.querySelector('.ns').textContent = T.sparks;
+    drawBarcode(lane.querySelector('canvas'), T.sol, T.def.color);
+    if (T.last > 0) { const b = document.createElement('div'); b.className = 'burst'; b.style.left = x + '%'; lane.querySelector('.track').appendChild(b); setTimeout(() => b.remove(), 900); }
+  }
+  drawChart(t);
+}
+/** 평균 점수 그래프: 팀별 선, 끝에 이름표 */
+function drawChart(t, teams = GAME.teams, cv = $('chart')) {
+  // 폰(좁은 화면)에서는 캔버스를 세로로 길게, 글자를 크게: 1000×230을 줄이면 너무 납작해진다
+  const small = innerWidth < 720, fs = small ? 20 : 13;
+  if (small && cv.width !== 520) { cv.width = 520; cv.height = 380; } else if (!small && cv.width !== 1000) { cv.width = 1000; cv.height = 230; }
+  const g = cv.getContext('2d'), W = cv.width, H = cv.height, pad = small ? { l: 52, r: 150, t: 16, b: 34 } : { l: 40, r: 120, t: 14, b: 26 };
+  const X = r => pad.l + (W - pad.l - pad.r) * r / ROUNDS, Y = v => H - pad.b - (H - pad.t - pad.b) * v;
+  g.fillStyle = '#0d1636'; g.fillRect(0, 0, W, H);
+  g.font = `${fs}px "IBM Plex Sans KR", sans-serif`; g.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) { const v = i / 4, y = Y(v); g.strokeStyle = '#26356f'; g.beginPath(); g.moveTo(pad.l, y); g.lineTo(W - pad.r, y); g.stroke(); g.fillStyle = '#aab4dc'; g.fillText(v.toFixed(2), 4, y + 4); }
+  for (const r of [0, 20, 40, 60, 80]) g.fillText(r === 80 ? '80라운드' : r, X(r) - 8, H - 7);
+  const ends = [];
+  for (const T of teams) {
+    g.strokeStyle = T.def.color; g.lineWidth = T.def.id === bet ? 4 : 2.5; g.beginPath();
+    T.hist.forEach((h, i) => i ? g.lineTo(X(i + 1), Y(h.mean)) : g.moveTo(X(1), Y(h.mean))); g.stroke();
+    if (T.hist.length) ends.push({ T, y: Y(T.hist.at(-1).mean), x: X(T.hist.length) });
+  }
+  ends.sort((a, b) => a.y - b.y);
+  for (let k = 1; k < ends.length; k++) ends[k].y = Math.max(ends[k].y, ends[k - 1].y + fs + 3); // 이름표 겹침 피하기
+  const over = ends.length ? ends.at(-1).y - (H - pad.b) : 0; if (over > 0) ends.forEach(e => e.y -= over); // 아래로 넘치면 통째로 올림
+  g.font = `bold ${fs}px "IBM Plex Sans KR", sans-serif`;
+  for (const e of ends) { g.fillStyle = e.T.def.color; g.fillText(e.T.def.name, W - pad.r + 8, e.y + 4); }
+}
+/** 이번 라운드에 일어난 일 중 중계할 것을 고른다 (중요한 것부터 최대 2개) */
+function detectEvents(t) {
+  const evs = [], seen = GAME.seen, teams = GAME.teams, m = T => T.hist.at(-1).mean;
+  const ranked = teams.slice().sort((a, b) => m(b) - m(a)), leader = ranked[0];
+  for (const T of teams) {
+    const id = T.def.id;
+    if (T.last > 0 && !seen['spark' + id]) { seen['spark' + id] = 1; evs.push({ p: 3, k: 'spark', T }); }
+    if (T.convergedAt === t && !seen['conv' + id]) { seen['conv' + id] = 1; evs.push({ p: id === 'B' ? 4 : 2, k: 'conv', T }); }
+  }
+  if (t >= 3 && GAME.leader && leader !== GAME.leader && m(leader) - m(GAME.leader) > 0.004) { evs.push({ p: 5, k: 'lead', T: leader, prev: GAME.leader }); }
+  if (t >= 3 && (!GAME.leader || m(leader) - m(GAME.leader) > 0.004)) GAME.leader = leader;
+  if (t === 2) GAME.leader = leader;
+  const B = teams[1];
+  for (const T of [teams[2], teams[3], teams[4]]) if (!seen['pass' + T.def.id] && t > 3 && m(T) > m(B) + 0.004 && leader !== T) { seen['pass' + T.def.id] = 1; evs.push({ p: 3, k: 'passB', T }); }
+  if (B.convergedAt && !seen.stuckB && t - B.convergedAt >= 10 && Math.abs(m(B) - B.hist[t - 9].mean) < 1e-9) { seen.stuckB = 1; evs.push({ p: 3, k: 'stuckB', T: B, n: t - B.convergedAt }); }
+  if (t === 22) evs.push({ p: 2, k: 'solo', T: teams[0] });
+  if (t === 45) evs.push({ p: 2, k: 'mid', ranked });
+  return evs.sort((a, b) => b.p - a.p).slice(0, 2);
+}
+/** 사건 하나를 대사로 */
+function linesFor(ev, t) {
+  const n = ev.T ? ev.T.def.name : '', id = ev.T ? ev.T.def.id : '';
+  switch (ev.k) {
+    case 'conv':
+      if (id === 'B') return [['C', `앗! 단톡방 군단, ${t}라운드 만에 60명 전원이 같은 레시피! 그 순간 가장 맛있던 한 명의 레시피로 통일됐습니다!`], ['P', '빠르죠. 그런데 이제 저 팀에는 다른 레시피가 하나도 없어요. 바코드 무늬를 기억해 두세요.']];
+      if (id === 'E') return [['C', `수련회도 ${t}라운드, 첫 모임에서 레시피가 하나로 모였습니다!`], ['P', '혼자 수련한 4라운드 동안 각자 다듬은 레시피 중 최고를 다 같이 따라간 겁니다.']];
+      if (id === 'D') return [['P', `동아리 연합도 ${t}라운드에 레시피가 하나로 합쳐졌습니다. 동아리마다 따로 찾던 것들 중 최고가 대표들을 타고 퍼진 거죠.`]];
+      if (id === 'C') return [['C', `골목 릴레이, ${t}라운드에 드디어 골목 전체가 같은 레시피!`], ['P', '한 집씩 건너오느라 오래 걸렸어요. 그동안 골목 곳곳에서 서로 다른 레시피가 따로 다듬어졌습니다.']];
+      return [];
+    case 'spark':
+      if (id === 'B') return [['C', '단톡방 군단에서 불꽃! 모두가 같아지기 직전, 아직 남아 있던 다른 레시피끼리 섞였습니다!']];
+      if (id === 'E') return [['C', '수련회에서 불꽃! 혼자 다듬은 서로 다른 레시피가 모이는 날 부딪혔어요!']];
+      return [['C', `불꽃!! ${n}에서 첫 불꽃이 튀었습니다! 서로 다른 레시피를 섞었더니 둘 다보다 맛있는 게 나왔어요!`], ['P', id === 'C' ? '골목 곳곳에 서로 다른 레시피가 살아 있으니 이웃끼리 섞을 거리가 있는 겁니다.' : id === 'D' ? '동아리마다 다른 레시피를 쥐고 있으니, 대표가 만나는 자리에서 섞일 수 있지요.' : '서로 달라야 섞을 게 생깁니다.']];
+    case 'lead':
+      return [['C', `선두 교체!! ${j(n, "이가")} ${j(ev.prev.def.name, "을를")} 제치고 1위로 올라섭니다!`],
+              ...(ev.prev.def.id === 'B' ? [['P', '단톡방 군단이 한 레시피에 멈춰 선 사이, 여러 갈래로 찾던 팀이 더 높은 봉우리를 찾아냈습니다.']] : [])];
+    case 'passB':
+      return [['C', `${j(n, "이가")} 단톡방 군단을 추월합니다!`]];
+    case 'stuckB':
+      return [['C', `단톡방 군단, ${ev.n}라운드째 점수가 그대로입니다!`], ['P', '60명이 같은 레시피니까 모두 같은 자리에서 스위치 하나씩만 만지작거리는 셈이에요. 거기가 작은 봉우리면 다 같이 갇힙니다.']];
+    case 'solo': {
+      const h = ev.T.hist.at(-1);
+      return [['C', '고독한 장인들은 어떻게 되고 있나요?'], ['P', `레시피가 아직 ${h.distinct}종, 다양함은 최고예요. 그런데 누가 좋은 걸 찾아도 공유가 안 되니 평균은 ${h.mean.toFixed(2)}에 머물러요. 60명이 각자 작은 봉우리에 따로 갇히는 중이죠.`]];
+    }
+    case 'mid':
+      return [['C', `${t}라운드 현재 순위! 1위 ${ev.ranked[0].def.name}, 2위 ${ev.ranked[1].def.name}, 3위 ${ev.ranked[2].def.name}!`]];
+  }
+  return [];
+}
+async function startRace() {
+  show('s-race'); paused = false; $('btnPause').textContent = '일시정지';
+  const { seed, f } = await nkPromise;
+  const rng = mulberry32(seed + 99), start = Array.from({ length: PEOPLE }, () => Math.floor(rng() * (ALL + 1)));
+  GAME = { seed, f, teams: TEAMS.map(d => makeTeam(d, f, start, seed)), seen: {}, leader: null };
+  renderLanes();
+  $('myBet').innerHTML = `내 예상: <b style="color:${byId[bet].color}">${byId[bet].name}</b>`;
+  renderRace(0);
+  await script([['C', '다섯 팀 모두 같은 출발 레시피를 받았습니다! 특급 라면 대전, 경기 시작!!']], { auto: true, hold: 900 });
+  bgm.start();
+  for (let t = 1; t <= ROUNDS; t++) {
+    for (const T of GAME.teams) stepTeam(T, t - 1);
+    renderRace(t);
+    if (GAME.teams.some(T => T.last > 0)) sfx.spark();
+    for (const ev of detectEvents(t)) { if (ev.k === 'lead') { sfx.lead(); bgm.faster(); } for (const [w, x] of linesFor(ev, t)) await say(w, x, { auto: fast, hold: 700 }); } // 빨리 감기가 아니면 대사창을 눌러야 넘어간다
+    await sleep(fast ? 90 : 650);
+    while (paused) await sleep(120);
+  }
+  const ranked = GAME.teams.slice().sort((a, b) => b.hist.at(-1).mean - a.hist.at(-1).mean);
+  bgm.stop(); sfx.fanfare();
+  await say('C', `경기 종료!!! 80라운드의 접전, 우승은… ${ranked[0].def.name}!!!`, { auto: true, hold: 1400 });
+  showResult(ranked);
+}
+
+// ================= 6. 결과·해설 =================
+// 같은 규칙으로 지형 200개에서 미리 돌린 결과 (node로 계산, README 기록)
+const LUCK = { games: 200, wins: { A: 0, B: 25, C: 129, D: 34, E: 12 }, beatB: { C: 169, D: 146, E: 123, A: 58 } };
+/** 이번 경기 숫자로 팀별 해설 카드를 만든다 */
+function teamStory(T, rank) {
+  const h = T.hist, end = h.at(-1), r5 = h[4].mean, cv = T.convergedAt;
+  const what = `${rank}위, 끝 점수 ${end.mean.toFixed(2)}. 5라운드 ${r5.toFixed(2)}. ${cv ? `${cv}라운드에 전원 같은 레시피.` : `끝까지 레시피 ${end.distinct}종.`} 불꽃 ${T.sparks}번.`;
+  const why = {
+    A: '모두 혼자 스위치 하나씩만 바꿔 보니, 각자 가장 가까운 작은 봉우리에서 멈춘다. 누가 높은 봉우리를 찾아도 아무도 모르니 평균이 오르지 않는다. 다양함은 최고지만 그걸 쓸 길(연결)이 없었다. 만나지 않으니 불꽃도 없다.',
+    B: '첫 라운드에 그 순간 가장 맛있던 한 명의 레시피로 전원이 몰린다. 그 뒤로는 60명이 같은 자리에서 같은 스위치를 만지작거린 셈. 레시피가 하나뿐이라 섞을 상대도 없다. 빨리 모이는 건 장점이지만, 처음 고른 봉우리가 작으면 다 같이 갇힌다.',
+    C: '좋은 레시피가 한 집씩 건너가며 천천히 퍼진다. 그동안 골목 곳곳에서 서로 다른 레시피가 따로 다듬어지고, 이웃끼리 적당히 다를 때 섞여 불꽃이 튄다. 결국 여러 갈래 가운데 가장 높은 봉우리가 골목 전체로 퍼진다.',
+    D: '동아리 안에서는 금방 하나로 모이지만, 동아리마다 다른 레시피를 쥐고 있어 팀 전체로는 여러 갈래가 한동안 살아 있다. 대표끼리의 교류로 좋은 것이 퍼지고, 그 자리에서 섞이기도 한다. 단톡방보다 느리게, 골목보다 빠르게 모인다.',
+    E: '혼자 있는 4라운드 동안 각자 다른 방향으로 다듬다가, 모이는 날 그중 최고를 다 같이 따라간다. 첫 모임에서 하나로 모이니 그 뒤는 단톡방과 비슷하다. 혼자 시간 덕에 조금 더 좋은 봉우리에서 출발했을 뿐, 다양함이 오래 가지는 않았다.',
+  }[T.def.id];
+  return `<div class="ecard" style="--tc:${T.def.color}"><h3><img src="${T.def.img}" alt="">${T.def.name}</h3><dl><dt>협력 방식</dt><dd>${T.def.how}</dd><dt>이번 경기</dt><dd>${what}</dd><dt>왜</dt><dd>${why}</dd></dl></div>`;
+}
+async function showResult(ranked) {
+  show('s-result');
+  const rankOf = id => ranked.findIndex(T => T.def.id === id) + 1, winner = ranked[0], B = GAME.teams[1];
+  const hit = winner.def.id === bet;
+  $('verdict').innerHTML = hit ? `🎉 예상 적중! <span style="color:${winner.def.color}">${winner.def.name}</span> 우승!` : `예상은 <span style="color:${byId[bet].color}">${byId[bet].name}</span>(${rankOf(bet)}위), 우승은 <span style="color:${winner.def.color}">${winner.def.name}</span>!`;
+  $('podium').innerHTML = ranked.map((T, i) => { const e = T.hist.at(-1); return `<div class="prow${i ? '' : ' first'}" style="--tc:${T.def.color}"><span class="rk">${i + 1}위</span><img src="${T.def.img}" alt=""><div><div class="nm">${T.def.name}</div><div class="bar"><i style="width:${(e.mean * 100).toFixed(1)}%"></i></div><small>불꽃 ${T.sparks}번 · ${T.convergedAt ? T.convergedAt + '라운드에 하나로' : '끝까지 ' + e.distinct + '종'}</small></div><span class="sc">${e.mean.toFixed(2)}</span></div>`; }).join('');
+  $('explain').innerHTML = GAME.teams.map(T => teamStory(T, rankOf(T.def.id))).join('');
+  const w = LUCK.wins;
+  $('luck').innerHTML = `<b>이 결과, 운이 아닐까?</b> 같은 규칙으로 서로 다른 지형 ${LUCK.games}개에서 경기를 열었을 때의 우승 횟수:
+    <div class="bars">${TEAMS.map(t => `<div class="b" style="--tc:${t.color}"><span>${t.name}</span><span><i style="width:${w[t.id] / LUCK.games * 100}%"></i></span><span>${w[t.id]}번</span></div>`).join('')}</div>
+    <p style="margin:6px 0 0">골목 릴레이가 단톡방 군단보다 높은 점수로 끝난 경기는 ${LUCK.beatB.C}번(${Math.round(LUCK.beatB.C / LUCK.games * 100)}%). 한 판은 지형 운이 섞이지만, 많이 돌리면 방향이 분명하다.</p>`;
+
+  const firstAt5 = GAME.teams.slice().sort((a, b) => b.hist[4].mean - a.hist[4].mean)[0];
+  const lines = [['P', `정리해 보죠. 5라운드에 앞서던 팀은 ${firstAt5.def.name}, 마지막에 웃은 팀은 ${winner.def.name}입니다.`]];
+  if (winner.def.id === 'B') {
+    lines.push(['P', '이번엔 단톡방 군단이 끝까지 지켰네요. 처음부터 누군가 큰 봉우리 근처에 있었다면 빨리 모이는 게 이득입니다. 이런 지형도 있어요.'],
+               ['P', `그래도 지형 ${LUCK.games}개로 돌려 보면 단톡방 우승은 ${w.B}번뿐입니다. 아래 그래프를 보세요.`]);
+  } else {
+    lines.push(['P', `단톡방 군단은 ${B.convergedAt || '?'}라운드에 전원이 한 레시피가 됐어요. 출발은 빨랐지만, 다른 길을 찾아볼 사람이 그때 사라졌습니다. 결과는 ${rankOf('B')}위.`]);
+  }
+  lines.push(['P', `고독한 장인들은 정반대예요. 끝까지 레시피 ${GAME.teams[0].hist.at(-1).distinct}종으로 다양했지만, 좋은 발견이 퍼지지 않아 ${rankOf('A')}위.`],
+             ['P', `불꽃은 골목 릴레이 ${GAME.teams[2].sparks}번, 동아리 연합 ${GAME.teams[3].sparks}번, 단톡방 ${B.sparks}번. 서로 다른 레시피가 살아 있는 팀에서만 튀었지요.`],
+             ['C', '그러니까 많이 연결될수록 좋은 게 아니라…'],
+             ['P', '좋은 걸 퍼뜨리는 속도와, 다양함을 지키는 시간 사이의 균형입니다. 세렌디피티는 서로 다른 생각이 아직 살아 있고, 그 둘이 마주칠 때 생겨요.'],
+             ['C', '아래 해설 카드에서 팀별로 자세히 보실 수 있습니다! 더 궁금한 게 있다면 심화 해설 타임 버튼을 눌러 주세요!']);
+  await script(lines);
+}
+// ================= 7. 심화 해설 타임 =================
+// 숫자 출처: nk-check.js의 run()을 이 게임 설정(섞기 켬, 수련회 5라운드 리듬)으로 지형 60개에 돌린 결과 (README "경기 길이별 우승")
+const CUTS = [3, 5, 10, 20, 40, 80];
+const DEEP_WINS = { A: [0, 0, 0, 0, 0, 0], B: [54, 42, 31, 17, 13, 10], C: [0, 0, 2, 13, 23, 35], D: [6, 2, 15, 23, 19, 11], E: [0, 16, 12, 7, 5, 4] };
+const DEEP_KINDS = { A: [60, 60, 60, 60, 59, 58], B: [2, 1, 1, 1, 1, 1], C: [30, 25, 16, 7, 3, 1], D: [13, 10, 6, 1, 1, 1], E: [60, 1, 1, 1, 1, 1] };
+/** 표 하나: rows = 팀별 숫자, hl = 강조할 팀, winCol = 열마다 가장 큰 값 표시 */
+function deepTable(title, data, unit, { hl = null, winCol = false } = {}) {
+  const head = CUTS.map(c => `<th>${c}라운드</th>`).join('');
+  const body = TEAMS.map(t => `<tr${t.id === hl ? ` class="hl" style="--tc:${t.color}"` : ''}><td style="color:${t.color}">${t.id} ${t.name}</td>${data[t.id].map((v, i) => {
+    const top = winCol && v === Math.max(...TEAMS.map(u => data[u.id][i]));
+    return `<td${top ? ' class="win"' : ''}>${v}${unit}</td>`; }).join('')}</tr>`).join('');
+  return `<h3>${title}</h3><table class="dtab"><tr><th>팀</th>${head}</tr>${body}</table>`;
+}
+const kindsTable = hl => deepTable('그 라운드에 팀 안에 남아 있는 서로 다른 레시피 수 (60명)', DEEP_KINDS, '종', { hl });
+/** 지형 200개 우승 횟수 한 줄 (한 판이 아니라 많이 돌린 결과로 이야기하려고) */
+const luckLine = () => `<h3>지형 200개에서 경기를 열었을 때 우승 횟수</h3><p style="margin:0 0 10px">${TEAMS.map(t => `<b style="color:${t.color}">${t.name} ${LUCK.wins[t.id]}번</b>`).join(' · ')}</p>`;
+const DEEP = [
+  { q: '골목 릴레이는 왜 가장 자주 우승할까?', panel: () => luckLine() + kindsTable('C'), lines: [
+    ['C', '골목 릴레이, 지형 200개 중 129번 우승! 양옆 두 가게하고만 이야기하는데 이게 말이 됩니까?'],
+    ['P', '물론 늘 이기진 않아요. 이번 판처럼 다른 팀이 이기는 지형도 있죠. 그래도 많이 돌리면 골목이 가장 자주 이깁니다. 이유는 노란 줄에 있어요.'],
+    ['P', '10라운드에도 골목에는 레시피가 평균 16종이나 남아 있어요. 단톡방은 처음부터 1~2종이고요.'],
+    ['P', '좋은 레시피가 한 집씩 건너가니까 골목 끝까지 닿는 데 수십 라운드가 걸려요. 그동안 소식을 못 들은 가게들은 각자 자기 봉우리를 계속 오릅니다.'],
+    ['C', '퍼지는 게 느려서 오히려 시간을 번 거군요!'],
+    ['P', '그 사이 이웃끼리 적당히 다를 때 섞여서 불꽃이 튀고, 결국 여러 봉우리 가운데 제일 높은 레시피가 골목 전체로 퍼집니다. 봉우리를 여러 개 확인해 보는 팀이라 큰 봉우리를 놓칠 일이 적은 거예요.']] },
+  { q: '혼자 시간이 제일 많은 수련회는 왜 우승이 드물까?', panel: () => luckLine() + kindsTable('E'), lines: [
+    ['C', '수련회는 혼자 수련하는 시간이 제일 길어요. 그런데 200판 중 우승은 12번뿐이네요?'],
+    ['P', '보라색 줄의 5라운드 칸을 보세요. 처음 단톡방을 연 그 라운드에 평균 60종이 1종이 됩니다.'],
+    ['P', '모이는 날 모두가 그날 1등 레시피를 통째로 따라 했거든요. 그 뒤 4라운드씩 혼자 수련해도, 모두 같은 자리에서 출발합니다.'],
+    ['C', '혼자 있는 시간이 길어도 소용없었네요.'],
+    ['P', '아주 없진 않았어요. 단톡방보다 높게 끝난 판이 200판 중 123번이에요. 혼자 다듬은 덕에 조금 더 좋은 봉우리에서 모이거든요. 다만 그 뒤로는 다름이 남지 않습니다.'],
+    ['P', '시간의 길이보다 모였을 때 다름이 얼마나 남느냐가 승부를 갈랐어요.'],
+    ['C', '수련회를 살릴 방법은 없습니까?'],
+    ['P', '모여도 통째로 베끼지 않기, 작은 조로 나눠 모이기, 첫 모임 늦추기 같은 게 떠오르죠. 정말 나아지는지는 직접 돌려 봐야 압니다.']] },
+  { q: '우승 횟수 2위는 왜 동아리 연합일까?', panel: () => luckLine() + kindsTable('D'), lines: [
+    ['C', '동아리 연합은 200판 중 34번 우승, 골목 다음이에요. 동아리끼리 뭉치고 대표끼리만 교류했는데요?'],
+    ['P', '동아리 안 6명은 서로 다 연결이라 금방 하나로 모여요. 3라운드에 벌써 평균 13종, 동아리 수와 비슷하죠.'],
+    ['P', '그다음엔 동아리 10곳이 서로 다른 레시피를 하나씩 들고 버팁니다. 대표들이 이웃 동아리와 교류하면서 20라운드쯤 하나로 합쳐져요.'],
+    ['C', '골목보다 빨리, 단톡방보다 늦게 모였군요.'],
+    ['P', '그래서 봉우리를 열 개쯤은 확인해 봅니다. 골목만큼 많이는 아니고요. 20라운드에 끝나는 경기라면 동아리 연합이 가장 많이 이겨요. 다음 질문에서 보시죠.']] },
+  { q: '경기가 더 짧았다면 누가 이겼을까?', panel: () => deepTable('경기가 그 라운드에 끝났다면, 지형 60개 중 몇 번 우승했나', DEEP_WINS, '번', { winCol: true }), lines: [
+    ['C', '경기가 80라운드가 아니라 5라운드에 끝났다면요?'],
+    ['P', '단톡방 군단이 60판 중 42판을 이깁니다. 3라운드면 54판이고요. 짧은 승부에선 빠른 공유가 최강이에요.'],
+    ['P', '20라운드면 동아리 연합, 40라운드가 넘어가면 골목 릴레이가 가장 많이 이깁니다. 테두리 친 칸을 따라가 보세요.'],
+    ['C', '그러니까 정답인 협력 방식이 하나 있는 게 아니라…'],
+    ['P', '무엇을 원하느냐에 따라 달라요. 마감이 코앞이라 지금 쓸 만한 답이 필요하면 빨리 모이는 쪽, 아무도 못 찾은 큰 답을 원하면 천천히 퍼지는 쪽입니다.'],
+    ['P', '하나 더. 봉우리가 하나뿐인 쉬운 문제라면 다름을 지킬 이유가 없으니 단톡방이 이깁니다. 문제가 어려울수록 느슨한 연결이 빛나요.']] },
+  { q: '진짜 연구에서도 이렇게 나와?', panel: () => `<h3>이 경기와 맞닿은 연구</h3><table class="dtab">
+      <tr><th>연구</th><th>선수</th><th>남을 따라 하는 방식</th><th>결과</th></tr>
+      <tr><td>Lazer & Friedman (2007)</td><td>컴퓨터 속 선수, 이 경기와 같은 스위치 20개 문제</td><td>이웃 중 1등 답을 <b>통째로, 바로</b></td><td>잘 연결된 집단이 처음엔 앞서고, 길게 보면 덜 연결된 집단에 진다</td></tr>
+      <tr><td>이 경기</td><td>위와 같음</td><td>위와 같음 + 섞기</td><td>위와 같은 방향</td></tr>
+      <tr><td>Bernstein, Shore, Lazer (2018)</td><td>실제 사람 3명씩, 도시를 가장 짧게 도는 길 찾기</td><td>남의 답을 보고 <b>가져올지, 얼마나 가져올지 스스로</b> 정함</td><td>가끔만 서로 본 집단이 평균은 늘 연결된 집단만큼, 최고 답은 혼자 푼 집단만큼 자주 찾았다</td></tr>
+      <tr><td>Mason & Watts (2012)</td><td>실제 사람 16명씩, 지도에서 기름이 가장 많이 나는 곳 찾기 게임</td><td>이웃이 판 자리와 점수를 보고 <b>스스로</b> 정함</td><td>반대로, 빨리 퍼지게 연결된 집단이 더 잘 찾았다</td></tr></table>
+      <p>결과가 갈린 이유 후보: ① 따라 하는 방식(통째로 베끼나, 골라서 일부만 가져오나) ② 문제의 생김새(봉우리가 얼마나 많고 얼마나 숨어 있나). 어느 쪽이 얼마나 영향을 주는지는 아직 정리된 답이 없다.</p>`, lines: [
+    ['C', '이거 진짜 연구에서도 이렇게 나옵니까?'],
+    ['P', '이 경기의 뼈대가 Lazer와 Friedman의 2007년 컴퓨터 실험이에요. 같은 문제, 같은 규칙으로 처음엔 단톡방형이 앞서고 길게 보면 골목형이 이긴다는 걸 보였죠.'],
+    ['P', '그런데 실제 사람으로 해 보면 결과가 엇갈려요. 2018년 Bernstein 연구팀에선 가끔만 서로 보는 집단이 두 마리 토끼를 다 잡았고, Mason과 Watts의 실험에선 오히려 빨리 퍼지는 쪽이 더 잘 찾았습니다.'],
+    ['C', '왜 이렇게 다른 거죠?'],
+    ['P', '표의 셋째 칸을 보세요. 컴퓨터 선수는 1등 답을 보자마자 통째로 베끼지만, 사람은 남의 답을 보고도 내 답을 조금 남기거나 골라서 가져와요. 그러면 다름이 쉽게 사라지지 않죠.'],
+    ['P', '문제의 생김새도 달라요. 봉우리가 많고 숨어 있을수록 다름을 지키는 쪽이, 좋은 자리가 한눈에 보일수록 빨리 퍼지는 쪽이 유리해집니다.'],
+    ['C', '그러니까 이 경기는…'],
+    ['P', '좋은 답을 통째로 베끼는 사람들이 어려운 문제를 풀 때의 이야기입니다. 베끼는 방식을 바꾸면 결과가 어떻게 달라지는지는 직접 돌려 볼 수 있어요.']] },
+  { q: '우리가 더한 섞기(불꽃)는 무엇을 바꿨지?', panel: () => `<h3>섞기를 끄고 켰을 때 끝 평균 점수 (지형 100개, 300라운드)</h3><table class="dtab">
+      <tr><th>팀</th><th>섞기 끔</th><th>섞기 켬</th></tr>
+      <tr><td style="color:${byId.C.color}">C 골목 릴레이</td><td>0.74</td><td>0.76</td></tr>
+      <tr><td style="color:${byId.D.color}">D 동아리 연합</td><td>0.65</td><td>0.67</td></tr>
+      <tr><td style="color:${byId.E.color}">E 수련회</td><td>0.58</td><td>0.59</td></tr>
+      <tr><td style="color:${byId.B.color}">B 단톡방 군단</td><td>0.51</td><td>0.57</td></tr></table>
+      <p>한 판에 튄 불꽃 수(예): 골목 24 · 동아리 10 · 단톡방 1 · 수련회 0</p>`, lines: [
+    ['C', '원래 연구에는 없던 섞기를 이 경기에 넣었다고요?'],
+    ['P', '네. 원래 실험의 선수들은 더 맛있는 이웃을 따라 하거나, 혼자 스위치 하나를 바꿔 보는 것밖에 못 해요. 여기에 적당히 다른 두 레시피를 반씩 섞는 불꽃을 더했습니다.'],
+    ['P', '모든 팀이 조금씩 올랐지만 순위는 그대로였어요.'],
+    ['P', '불꽃은 골목과 동아리처럼 다른 레시피가 살아 있는 팀에서 주로 튀었고, 단톡방과 수련회에선 거의 없었어요. 섞으려면 먼저 달라야 하니까요.'],
+    ['C', '세렌디피티도 다름이 남아 있어야 생긴다!']] },
+  { q: '그럼 답은 개인의 고유성과 협력의 균형?', panel: () => `<h3>균형을 잡는 손잡이 두 개</h3><table class="dtab">
+      <tr><th></th><th>얼마나 자주 만나나</th><th>만나면 얼마나 퍼지나</th><th>결과</th></tr>
+      <tr><td style="color:${byId.E.color}">E 수련회</td><td>가끔 (5라운드에 한 번)</td><td>한 번에 전원에게</td><td>첫 모임에서 1종</td></tr>
+      <tr><td style="color:${byId.C.color}">C 골목 릴레이</td><td>매 라운드</td><td>한 집씩만</td><td>오래 여러 종이 남음</td></tr></table>`, lines: [
+    ['C', '결국 혼자 시간과 협력 사이의 균형이 답인 겁니까?'],
+    ['P', '방향은 맞아요. 다만 오늘 경기로 보면 혼자 있는 시간의 양보다, 좋은 답이 모두에게 퍼지는 속도가 더 컸습니다.'],
+    ['P', '수련회는 혼자 시간이 많았지만 퍼질 땐 한 번에 퍼졌고, 골목은 쉬는 시간이 없었지만 천천히 퍼졌죠. 이긴 건 골목이에요.'],
+    ['P', '그러니 손잡이는 두 개입니다. 얼마나 자주 만나느냐, 그리고 만났을 때 얼마나 통째로 따라 하느냐.']] },
+];
+/** 심화 해설 화면을 연다 */
+function goDeep() {
+  show('s-deep'); $('dpanel').hidden = true;
+  $('qgrid').innerHTML = DEEP.map((d, i) => `<button type="button" class="qcard" data-i="${i}" aria-pressed="false">${d.q}</button>`).join('');
+  $('qgrid').querySelectorAll('.qcard').forEach(b => b.onclick = () => openDeep(+b.dataset.i, b));
+  script([['C', '자, 심화 해설 타임입니다! 궁금한 질문을 눌러 주세요!']]);
+}
+/** 질문 하나: 근거 표를 보여 주고 해설 대사를 읽는다 */
+async function openDeep(i, btn) {
+  sfx.click(); await hush(); screenSkip = false;
+  $('qgrid').querySelectorAll('.qcard').forEach(b => b.setAttribute('aria-pressed', b === btn));
+  btn.classList.add('seen');
+  $('dpanel').innerHTML = DEEP[i].panel(); $('dpanel').hidden = false;
+  await script(DEEP[i].lines);
+}
+// ================= 8. 번외 게임 =================
+// 숫자 출처: deep-check.js, 게임과 같은 규칙(섞기 켬, 80라운드)으로 지형 200개 (README "더 깊이 ①②")
+// 표 한 줄 = [팀 이름, 색, 20라운드 평균, 80라운드 평균, 80라운드에 남은 레시피 수, 원래 팀보다 높았던 지형 수]
+const B_HALF = { id: 'B2', name: '단톡방·절반만', kind: 'full', rh: 0, copy: 'half', color: '#ffa99e' };
+const E_GRP = { id: 'E2', name: '수련회·작은 조', kind: 'full', rh: 5, meet: 'groups', color: '#e0ccff' };
+const E_BOTH = { id: 'E3', name: '작은 조+절반만', kind: 'full', rh: 5, meet: 'groups', copy: 'half', color: '#6fe0cf' };
+const BONUS = [
+  { key: 'A', title: '따라 하는 방식 바꾸기', sub: '단톡방 군단이 1등 레시피를 <b>절반만</b> 가져온다', teams: [byId.B, B_HALF, byId.C], orig: 'B', vari: 'B2',
+    rows: [['B 단톡방 (원래)', byId.B.color, .53, .53, 1, '—'], ['단톡방·절반만', B_HALF.color, .69, .78, 4, '173번'], ['C 골목 (기준)', byId.C.color, .58, .76, 1, '—']],
+    lines: r => [
+      ['C', '단톡방 군단이 이번엔 1등 레시피를 통째로가 아니라 절반만 가져옵니다!'],
+      ['P', `이번 지형에서 원래 단톡방 ${r.o}, 절반만 따라 한 단톡방 ${r.v}.${r.v > r.o ? '' : ' 이번 판은 원래 방식이 나았네요. 이런 지형도 있어요.'}`],
+      ['P', `끝에 남은 레시피는 원래 단톡방 ${r.ko}종, 절반만 따라 한 쪽 ${r.kv}종. 절반만 가져오니 내 레시피 일부가 남아서, 모여도 다름이 한 번에 사라지지 않아요.`],
+      ['P', '지형 200개로 돌리면 절반만 따라 한 쪽이 173번 더 높았어요. 평균 점수는 0.53에서 0.78, 골목(0.76)보다도 높습니다.'],
+      ['C', '꼴찌권이던 단톡방이 따라 하는 방식 하나 바꿨다고 1등권이라니!'],
+      ['P', '사람 실험과 결과가 달랐던 이유 후보, 기억나시죠? 사람은 남의 답을 통째로 베끼지 않아요. 그 차이만으로도 결과가 뒤집힐 수 있다는 겁니다.']] },
+  { key: 'B', title: '모이는 방식 바꾸기', sub: '수련회가 모일 때마다 <b>무작위 6명 조</b>로 나뉘어 모인다', teams: [byId.E, E_GRP, byId.C], orig: 'E', vari: 'E2',
+    rows: [['E 수련회 (원래)', byId.E.color, .55, .55, 1, '—'], ['수련회·작은 조', E_GRP.color, .66, .75, 1, '165번'], ['C 골목 (기준)', byId.C.color, .58, .76, 1, '—']],
+    lines: r => [
+      ['C', '수련회가 이번엔 모일 때마다 무작위로 6명씩 조를 짜서 모입니다!'],
+      ['P', `이번 지형에서 원래 수련회 ${r.o}, 작은 조로 모인 수련회 ${r.v}.${r.v > r.o ? '' : ' 이번 판은 원래 방식이 나았네요. 이런 지형도 있어요.'}`],
+      ['P', '조가 작으니 모이는 날에도 1등 답은 조 안에서만 퍼져요. 다음 모임엔 조가 바뀌니까 좋은 답이 여러 조를 천천히 건너갑니다. 골목처럼요.'],
+      ['P', '지형 200개로 돌리면 원래 수련회보다 165번 더 높았어요. 평균 0.55에서 0.75, 골목(0.76)과 거의 나란합니다.'],
+      ['C', '모이는 게 문제가 아니라, 모이는 순간 한꺼번에 다 같아지는 게 문제였군요!']] },
+  { key: 'C', title: '둘 다 하면 최강?', sub: '수련회가 작은 조로 모이고, 1등 레시피도 절반만 가져온다', teams: [E_GRP, E_BOTH, byId.C], orig: 'E2', vari: 'E3', locked: true,
+    rows: [['수련회·작은 조', E_GRP.color, .66, .75, 1, '—'], ['작은 조+절반만', E_BOTH.color, .29, .57, 42, '원래 수련회보다 111번'], ['C 골목 (기준)', byId.C.color, .58, .76, 1, '—']],
+    lines: r => [
+      ['C', '좋은 걸 둘 다 합쳤습니다! 작은 조로 모이고, 절반만 따라 하기! 이건 최강 아닙니까?'],
+      ['P', `이번 지형에서 작은 조만 한 수련회 ${r.o}, 둘 다 한 수련회 ${r.v}.`],
+      ['P', `80라운드가 끝났는데 레시피가 아직 ${r.kv}종이나 남아 있어요. 좋은 답이 너무 천천히 퍼져서 경기 안에 모두에게 닿지 못한 겁니다.`],
+      ['P', '지형 200개로 돌려도 평균 0.57. 작은 조만 했을 때(0.75)보다 한참 낮고, 원래 수련회(0.55)와 비슷해요.'],
+      ['C', '다양함을 너무 지켜도 안 되는군요!'],
+      ['P', '다름을 지키는 건 나중에 그중 좋은 답을 고르기 위해서예요. 고를 시간 없이 경기가 끝나면 다양함은 쓰이지 못한 채 남습니다.']] },
+];
+const bonusSeen = new Set();
+const ANS1 = '답: 살릴 수 있다. 1등 답을 일부만 가져오거나, 작은 조로 나눠 모이면 된다. 둘 다 <b>1등 답이 모두에게 퍼지는 속도를 늦춘 것</b>이다.';
+const ANS2 = ' 단, 너무 늦추면 경기 안에 좋은 답이 모이지 못한다. 속도를 <b>적절히</b> 늦추는 것이 핵심.';
+/** 번외 게임 화면을 연다 */
+function goBonus() {
+  show('s-bonus'); $('bpanel').hidden = true;
+  renderBonusCards();
+  script([['C', '번외 게임입니다! 방금 경기와 같은 지형에서 규칙 하나만 바꿔 다시 달려 봅니다. 카드를 골라 주세요!']]);
+}
+/** A·B 카드 (C는 A·B를 다 본 뒤에 열린다) */
+function renderBonusCards(busy = false) {
+  const open = bonusSeen.has('A') && bonusSeen.has('B');
+  $('bgrid').innerHTML = BONUS.map((b, i) => b.locked && !open
+    ? `<button type="button" class="qcard" disabled>🔒 숨은 카드<small>A와 B를 모두 보면 열린다</small></button>`
+    : `<button type="button" class="qcard${bonusSeen.has(b.key) ? ' seen' : ''}" data-i="${i}" ${busy ? 'disabled' : ''}>${b.key}. ${b.title}<small>${b.sub}</small></button>`).join('');
+  $('bgrid').querySelectorAll('.qcard[data-i]').forEach(c => c.onclick = () => runBonus(+c.dataset.i));
+}
+/** 고른 카드: 같은 지형에서 세 팀을 빠르게 달리게 하고, 결과 표와 설명 대사 */
+async function runBonus(i) {
+  const b = BONUS[i];
+  sfx.click(); await hush(); screenSkip = false;
+  renderBonusCards(true);
+  const rng = mulberry32(GAME.seed + 99), start = Array.from({ length: PEOPLE }, () => Math.floor(rng() * (ALL + 1)));
+  const teams = b.teams.map(d => makeTeam(d, GAME.f, start, GAME.seed));
+  $('btitle').textContent = `${b.key}. ${b.title}: 같은 지형에서 다시 달리는 중…`; $('bstat').innerHTML = ''; $('bpanel').hidden = false;
+  for (let t = 1; t <= ROUNDS; t++) { for (const T of teams) stepTeam(T, t - 1); drawChart(t, teams, $('bchart')); await sleep(30); }
+  const by = id => teams.find(T => T.def.id === id).hist.at(-1);
+  const o = by(b.orig), v = by(b.vari);
+  const r = { o: o.mean.toFixed(2), v: v.mean.toFixed(2), ko: o.distinct, kv: v.distinct };
+  $('btitle').textContent = `${b.key}. ${b.title}: 이번 지형 결과`;
+  $('bstat').innerHTML = `<p style="margin:0 0 8px">${teams.map(T => `<b style="color:${T.def.color}">${T.def.name} ${T.hist.at(-1).mean.toFixed(2)}</b> (레시피 ${T.hist.at(-1).distinct}종)`).join(' · ')}</p>
+    <h3>지형 200개에서 돌리면</h3><table class="dtab"><tr><th>팀</th><th>20라운드 평균</th><th>80라운드 평균</th><th>80라운드에 남은 레시피</th><th>원래 팀보다 높았던 지형</th></tr>
+    ${b.rows.map(([n, c, a, e, k, w]) => `<tr><td style="color:${c}">${n}</td><td>${a.toFixed(2)}</td><td>${e.toFixed(2)}</td><td>${k}종</td><td>${w}</td></tr>`).join('')}</table>`;
+  const before = bonusSeen.has('A') && bonusSeen.has('B');
+  bonusSeen.add(b.key);
+  renderBonusCards();
+  await script(b.lines(r));
+  if (!before && bonusSeen.has('A') && bonusSeen.has('B')) {
+    $('mainAns').innerHTML = ANS1; $('mainAns').hidden = false; sfx.chime();
+    await script([['C', '메인 질문의 답이 나왔습니다! 그런데 좋은 방법 두 개를 다 쓰면 어떻게 될까요? 숨은 카드가 열렸습니다!']]);
+  }
+  if (b.key === 'C') { $('mainAns').innerHTML = ANS1 + ANS2; await script([['P', '그래서 메인 질문의 답에 한 줄을 더합니다. 늦추되, 적당히.']]); }
+}
+$('btnBonus').onclick = async () => { sfx.click(); await hush(); goBonus(); };
+$('btnBonusBack').onclick = async () => { sfx.click(); await hush(); goDeep(); };
+$('btnDeep').onclick = async () => { sfx.click(); await hush(); goDeep(); };
+$('btnDeepBack').onclick = async () => { sfx.click(); await hush(); show('s-result'); };
+$('btnAgain').onclick = async () => { sfx.chime(); await hush(); prepareLandscape(); startRace(); };
+$('btnRebet').onclick = async () => { sfx.click(); await hush(); prepareLandscape(); goBet(); };
+$('btnHome').onclick = async () => { sfx.click(); await hush(); $('booth').hidden = true; show('s-title'); };
+$('btnToRules').onclick = async () => { sfx.click(); await hush(); introRules(); };
+</script>
