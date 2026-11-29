@@ -421,10 +421,10 @@ async function act(){
   if(t === 'resort' && S.done.has('resort_out')){ const d = DOORS.reduce((a, b) => Math.hypot(a.pos.x - me.x, a.pos.z - me.z) < Math.hypot(b.pos.x - me.x, b.pos.z - me.z) ? a : b);
     S.visits = (S.visits || 1) + 1; SFX.door(); await experience(d.id, Math.max(40, 100 - (S.visits - 1) * 20)); return; }
   if(t === 'resort'){ await knot('resort_in'); await experience(story.variablesState['door'] || 'beach'); await knot('resort_out');
-    PEOPLE.yuri.place(DOOR_C.x + 3, DOOR_C.z + 7); PEOPLE.yuri.stage = 1; S.step = 'after_resort'; hint(''); return; }
+    comeToMe(PEOPLE.yuri); PEOPLE.yuri.stage = 1; S.step = 'after_resort'; hint(''); return; }   // 어느 문에서 나와도 유리가 내 앞으로 옴 (11/29 정웅)
   if(t === 'stage'){
     if(!S.done.has('stage_in')){ PEOPLE.haru.place(STAGE.x + STAGE_SIDE.x * 1.8 + STAGE_DIR.x * 1.2, STAGE.z + STAGE_SIDE.z * 1.8 + STAGE_DIR.z * 1.2); await knot('stage_in');   // 하루가 먼저 와 있음 (11/29 정웅: 하루가 안 보임)
-      await experience('stage-' + (story.variablesState['role'] || 'knight')); await knot('stage_out'); PEOPLE.yuri.place(STAGE.x - 5, STAGE.z + 2); hint('주민들과 이야기해 보자'); return; }
+      await experience('stage-' + (story.variablesState['role'] || 'knight')); await knot('stage_out'); comeToMe(PEOPLE.yuri); hint('주민들과 이야기해 보자'); return; }
     S.stageVisits = (S.stageVisits || 1) + 1; if(!S.done.has('stage_again')) await knot('stage_again');
     await experience('stage-' + (story.variablesState['role'] || 'knight'), Math.max(40, 100 - (S.stageVisits - 1) * 20)); return; }
   if(t === 'room'){ hint(''); await knot('room_in'); hint('📷 카메라를 들고(C) 풍경을 찍어 보자 (F)'); return; }   // 서아가 꿈꾸던 풍경을 찍다가 구석의 유리가 찍힘 (11/29 정웅: 2번)
@@ -434,6 +434,8 @@ async function act(){
   if(t === 'yuri_stage') hint('벤치에서 좀 쉬자');
   if(t === 'bench') hint('하늘색 지붕 집으로');
 }
+/** 체험관에서 나와 돌아서면 그 사람이 눈앞 2.8m(말 걸 수 있는 거리)에 와 있음 (찾으러 다니지 않게) */
+function comeToMe(p){ me.yaw += Math.PI; me.pitch = -.05; p.place(me.x - Math.sin(me.yaw) * 2.8, me.z - Math.cos(me.yaw) * 2.8); }
 /** 체험관 안: 문 너머 휴양지에서 쉼 (행복 게이지가 차오름) */
 async function experience(id, cap = 100){   // cap: 다시 할수록 게이지가 덜 참
   mode = 'exp'; const e = $('exp'); $('expImg').src = `img/ch2-${id}.png`; e.style.display = 'block'; padOn();
