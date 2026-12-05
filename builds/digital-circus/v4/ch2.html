@@ -491,7 +491,9 @@ async function leaveRoom(){
 }
 /** 셋째 ✗ 뒤: 유리가 방에서 나와 눈앞으로 옴 */
 async function yuriBack(){
-  const y = PEOPLE.yuri; y.mesh.visible = y.sh.visible = true; y.place(me.x - Math.sin(me.yaw) * 2.8, me.z - Math.cos(me.yaw) * 2.8);
+  const y = PEOPLE.yuri, yx = me.x - Math.sin(me.yaw) * 2.2, yz = me.z - Math.cos(me.yaw) * 2.2; y.mesh.visible = y.sh.visible = true; y.place(yx, yz);
+  RES.forEach(id => { const p = PEOPLE[id].mesh.position, dx = p.x - me.x, dz = p.z - me.z, d = Math.hypot(dx, dz);   // 방금 찍은 주민이 유리를 가리지 않게 뒤로 물림
+    if(d < 6 && Math.hypot(p.x - yx, p.z - yz) < 2.5) PEOPLE[id].place(me.x + dx / d * 6, me.z + dz / d * 6); });
   await knot('yuri_back'); hint('📷 유리를 다시 찍어 주자');
 }
 
