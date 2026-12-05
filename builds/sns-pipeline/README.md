@@ -54,3 +54,5 @@
 - v2: `drafts/02-ramen-v2.md` (라면 대전, 훅 후보 3개 + 캐러셀 10장).
 - v3: `drafts/03-ramen-thread-split.md` (본문은 궁금증까지, 답은 가리기, 풀이는 댓글 3개 / 논문과 사람 실험의 차이 → 절반만 따라 하기로 조정).
 - 릴스 음성 후보 VoiceStudio(debpalash/VoiceStudio): 앱은 AGPL-3.0, 기본 음성 모델(OmniVoice) 가중치는 비상업(CC-BY-NC). 개인 채널 실험엔 괜찮지만 수익화하면 모델 라이선스 다시 확인. 한국어 품질은 직접 시험 전까지 모름.
+- 캐러셀 v0 (12/5): `carousel/ramen.html`(10장, 1080×1350) → `sh carousel/render.sh`로 `carousel/out/ramen-01~10.png`. 게시글 문구는 `carousel/caption.md`. 그림은 라면 대전 에셋 재사용, 수치는 라면 대전 README(지형 200개) 그대로.
+  - 판별 지도: 장마다 `ramen.html`의 `<section>` 하나(주석에 장 번호). 6장 곡선 = `drawChart()`, 7장 그릇 = `drawBowls()`, 장 번호·한 장만 보기 = `setupSlides()`.
