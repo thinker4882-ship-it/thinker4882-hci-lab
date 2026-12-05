@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>라면 대전 캐러셀 — 9장 '통째로 vs 절반만' 간소화판 (시안)</title>
+<!-- 글꼴: Pretendard (OFL). 재료 아이콘은 윈도우 기본 이모지 글꼴(Segoe UI Emoji) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  /* 아이콘판에서 '같은 재료'를 빼고 1등과 다른 4가지만 남김. 비교 칸 32개 → 12개.
+     통째로 = 4개 중 4개 따라 함, 절반만 = 4개 중 2개(치즈 넣기, 고추 빼기)만 */
+  :root { --ink: #111; --sub: #555; --red: #d62f28; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #ddd; font-family: Pretendard, "Malgun Gothic", sans-serif; color: var(--ink); }
+  .slide { width: 1080px; height: 1350px; margin: 0 auto; background: #fff; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 32px; padding: 80px 70px; text-align: center; }
+  p { font-size: 40px; line-height: 1.45; word-break: keep-all; letter-spacing: -0.02em; }
+  b { font-weight: 800; }
+  .red { color: var(--red); font-weight: 800; }
+  .sub { color: var(--sub); font-size: 28px; }
+
+  .cards { display: flex; gap: 18px; justify-content: center; }
+  .card { width: 170px; border: 3px solid var(--ink); border-radius: 16px; padding: 16px 0 12px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .card em { font-style: normal; font-size: 72px; line-height: 1.1; font-family: "Segoe UI Emoji", "Apple Color Emoji", sans-serif; }
+  .card small { font-size: 28px; font-weight: 800; }
+  .card .act { font-size: 24px; font-weight: 800; color: #fff; background: var(--ink); border-radius: 8px; padding: 2px 12px; margin-top: 4px; }
+
+  .vs { display: flex; flex-direction: column; gap: 24px; width: 940px; }
+  .box { border: 4px solid #999; padding: 24px 28px 26px; text-align: left; display: flex; flex-direction: column; gap: 16px; }
+  .box.yes { border-color: var(--red); }
+  .box h3 { font-size: 34px; font-weight: 800; }
+  .box h3 small { font-size: 24px; font-weight: 600; color: var(--sub); margin-left: 10px; }
+  .box p { font-size: 31px; line-height: 1.4; }
+  .box .cards { justify-content: flex-start; gap: 14px; }
+  .box .card { width: 150px; padding: 10px 0 8px; position: relative; }
+  .box .card em { font-size: 52px; }
+  .box .card small { font-size: 24px; }
+  .box .card .act { font-size: 21px; }
+  .card.took { border-color: var(--red); outline: 4px solid var(--red); }
+  .card.took .act { background: var(--red); }
+  .card.kept { border: 3px dashed #bbb; }
+  .card.kept em { filter: grayscale(1); opacity: .3; }
+  .card.kept small { color: #aaa; }
+  .card.kept .act { background: #fff; color: #888; border: 2px solid #bbb; }
+</style>
+</head>
+<body>
+<section class="slide">
+  <p><b>1등 라면을 봤을 때, 어떻게 따라 하나</b></p>
+  <p style="font-size:34px">1등 라면은 내 라면이랑 <b>딱 4가지</b>가 다름<br><span class="sub">나머지 재료는 똑같음</span></p>
+  <div class="cards" id="diff"></div>
+  <div class="vs">
+    <div class="box">
+      <h3>통째로 <small>게임 속 선수 (논문 시뮬레이션도 같음)</small></h3>
+      <div class="cards" data-take="1111"></div>
+      <p><b>4개 중 4개</b> 다 따라 함 → 1등과 똑같은 라면.<br>다 이러면 <b>모두 같은 라면 한 종류만 남음.</b></p>
+    </div>
+    <div class="box yes">
+      <h3>절반만 <small>사람처럼: 참고는 하되 그대로 다 따라 하진 않음</small></h3>
+      <div class="cards" data-take="1001"></div>
+      <p><b>4개 중 2개</b>만 따라 해 봄. 나머지는 내 방식대로.<br>→ <span class="red">내 라면 조각이 남아서, 공유해도 서로 조금씩 다름.</span></p>
+    </div>
+  </div>
+  <p style="font-size:36px">그래서 단톡방 팀을 '절반만' 따라 하게 바꿔 봄. <span class="red">결과는…</span></p>
+</section>
+<script>
+/** 1등과 다른 재료 4가지. data-take(1=따라 함, 0=내 방식 유지)로 상자 속 카드를 그린다. */
+const DIFF = [['🧀', '치즈', '+ 넣기', '따라 넣음'], ['🍄', '버섯', '+ 넣기', '따라 넣음'], ['🥟', '만두', '+ 넣기', '따라 넣음'], ['🌶️', '고추', '− 빼기', '따라 뺌']];
+const card = ([e, n, a], cls = '', act = a) => `<div class="card ${cls}"><em>${e}</em><small>${n}</small><span class="act">${act}</span></div>`;
+document.getElementById('diff').innerHTML = DIFF.map(d => card(d)).join('');
+document.querySelectorAll('[data-take]').forEach(el => {
+  el.innerHTML = DIFF.map((d, i) => el.dataset.take[i] === '1' ? card(d, 'took', d[3]) : card(d, 'kept', '내 방식')).join('');
+});
+</script>
+</body>
+</html>
