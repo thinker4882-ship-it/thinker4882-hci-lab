@@ -78,7 +78,7 @@
 <div id="room"><img class="bg" id="roomBg" alt=""><img class="who" id="roomYuri" src="img/ch2-yuri-0.png" alt="" style="left:63%;bottom:5%;height:42%"><img class="who" id="roomHaru" src="img/ch2-haru-0.png" alt="" style="left:10%;bottom:0;height:72%"></div>
 <div class="ui" id="note">📒 0</div>
 <div id="exp"><img id="expImg" alt=""><div class="bar"><i id="expBar"></i></div><button id="expOut">나가기</button></div>
-<div id="start"><div><h1>꿈의 들판</h1><p>낙원 서비스 · 2장 (13판)</p><p>눌러서 시작 (소리가 나요)</p><p style="font-size:14px">WASD·방향키 이동 · 끌어서 둘러보기 · E 말 걸기 · C 카메라 · F/스페이스 찍기</p></div></div>
+<div id="start"><div><h1>꿈의 들판</h1><p>낙원 서비스 · 2장 (13판)</p><p>눌러서 시작 (소리가 나요)</p><p style="font-size:14px">WASD·방향키 이동 · 끌어서 둘러보기 · E 말 걸기 · C 카메라 · F/스페이스 찍기</p><button id="jump" style="font:inherit;margin-top:14px;padding:6px 16px;border-radius:16px;border:2px solid #9cd8c8;background:#f3fffb;color:#2f5b78">방 사진 다음부터 하기</button></div></div>
 <div id="end"><div>여기까지<br><span style="font-size:.6em;opacity:.7">다음은 다음 판에서</span></div></div>
 <div id="loaderr"></div>
 </div>
@@ -542,9 +542,18 @@ async function load(){
 }
 const ready = load().catch(e => { $('loaderr').textContent = '불러오기 실패: ' + e.message + '\n(builds/digital-circus 폴더를 서버 루트로 열어야 대본을 읽을 수 있어)'; });
 fit(); requestAnimationFrame(loop);
+let JUMP = false; $('jump').addEventListener('pointerup', () => JUMP = true);   // 버튼이 먼저 받고, 시작 화면 처리로 이어짐
+/** 건너뛸 때 쓸 방 사진: roomShot과 같은 배치(방 그림 + 오른쪽 구석 유리)를 캔버스에 그림 */
+async function roomPhoto(){
+  const ld = f => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = f; });
+  const b = await ld('img/ch2-room.png'), m = await ld('img/ch2-yuri-mask.png'), W = 1280, H = 720, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const k = Math.max(W / b.naturalWidth, H / b.naturalHeight); x.drawImage(b, (W - b.naturalWidth * k) / 2, (H - b.naturalHeight * k) / 2, b.naturalWidth * k, b.naturalHeight * k);
+  const mh = H * .42, mw = mh * m.naturalWidth / m.naturalHeight; x.drawImage(m, W * .63, H * .95 - mh, mw, mh);   // #roomYuri: left 63%, bottom 5%, height 42%
+  return c.toDataURL('image/jpeg', .85);
+}
 $('start').addEventListener('pointerup', async () => {
   initAudio(); $('start').style.display = 'none'; await ready; if(!story) return;
-  if(Q.get('skip') === 'evidence'){ gotCam = true; $('btns').style.display = 'grid'; EV.sunset(); ['stay', 'season', 'days'].forEach(addClue); S.done.add('bench'); S.maskUrl = 'img/ch2-yuri-mask.png'; await leaveRoom(); return; }   // 확인용
+  if(Q.get('skip') === 'evidence' || JUMP){ gotCam = true; $('btns').style.display = 'grid'; EV.sunset(); ['stay', 'season', 'days'].forEach(addClue); S.done.add('bench'); S.maskUrl = await roomPhoto(); await leaveRoom(); return; }   // 방 사진 다음부터 (원격 체험용 버튼·주소 둘 다)
   if(Q.get('skip') === 'roam'){ gotCam = true; $('btns').style.display = 'grid'; S.step = 'roam'; return; }   // 확인용
   me.yaw = 0; await knot('arrive'); S.step = 'shoot_haru'; hint('📷 카메라를 들고(C) 하루를 찍어 보자 (F)');
 });
