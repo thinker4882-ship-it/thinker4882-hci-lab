@@ -376,7 +376,7 @@ async function roomShot(){
   const fl = $('flash'); fl.style.transition = 'none'; fl.style.opacity = .9; await sleep(40); fl.style.transition = 'opacity .5s'; fl.style.opacity = 0;
   polaroid(c.toDataURL('image/jpeg', .85), 'x');   // 첫 ✗ (왜 표 2a-5)
   S.maskUrl = $('photoImg').src;
-  hint(''); await sleep(2200); await knot('room_shot'); $('photo').classList.remove('show'); await leaveRoom();
+  hint(''); await sleep(2200); await knot('room_shot'); await leaveRoom();
 }
 
 /* ───────── 대화 (Ink) ───────── */
@@ -427,7 +427,7 @@ const EV = {
   error(){ S.pendingErr = true; glitch(500); },
   restore(){ const fl = $('flash'); fl.style.transition = 'none'; fl.style.opacity = 1; setTimeout(() => { fl.style.transition = 'opacity .8s'; fl.style.opacity = 0; }, 60); SFX.chime(); PEOPLE.yuri.mesh.material.map = PEOPLE.yuri.t0; },
   yuri_wake(){ PEOPLE.yuri.mesh.material.map = MASK; S.zoom = true; glitch(1500); },   // 맨눈으로도 가면이 깨진 얼굴
-  yuri_tear(){ PEOPLE.yuri.mesh.material.map = TEAR; },   // 웃는 얼굴 그대로 눈물 한 방울
+  yuri_tear(){ PEOPLE.yuri.mesh.material.map = TEAR; setTimeout(() => PEOPLE.yuri.mesh.material.map = PEOPLE.yuri.t0, 1300); },   // 웃는 얼굴 그대로 눈물이 잠깐 또르르 → 바로 원래 얼굴 (12/5 정웅)
   show_x(){ const x = S.xs[S.xs.length - 1]; if(x) polaroid(x.url, 'x'); },
   freeze(){ S.freeze = true; }, end3(){ S.win = true; },
 };
@@ -453,12 +453,12 @@ const CLUE = {stay: '📒 유리: "처음엔 잠깐만"', days: '📒 유리: "�
 /** 단서 하나 얻기: Ink 변수에도 넣어서 대면 때 버튼으로 나오게 */
 function addClue(id){
   if(S.clues.has(id)) return; S.clues.add(id); story.variablesState['c_' + id] = true;
-  if(S.step === 'evidence'){ SFX.chime(); drawNote(); }
+  if(S.notebook){ SFX.chime(); drawNote(); }
 }
 /** 수첩: 알아차린 뒤에만 목록을 보여 줌 (그 전엔 '근거'라는 말 자체가 스포일러). ✗ 사진은 지워지기까지 남은 시간 */
-function drawNote(){ const n = $('note'); n.style.display = 'block';
+function drawNote(){ const n = $('note'); if(!S.notebook){ n.style.display = 'none'; return; } n.style.display = 'block';
   const xs = S.xs.map(x => `📷 ✗ 사진 · ${Math.floor(x.left / 60)}:${String(Math.ceil(x.left) % 60).padStart(2, '0')}`);
-  n.innerHTML = '📒 모은 것<br>' + [...[...S.clues].map(c => CLUE[c]), ...xs].join('<br>'); }
+  n.innerHTML = '📒 하루에게 짚을 것<br>' + [...[...S.clues].map(c => CLUE[c]), ...xs].join('<br>'); }
 /** ✗ 사진 시간 흐르기: 다 되면 서비스가 지움 */
 function tickX(dt){
   if(!S.xs.length || talking) return; const before = S.xs.map(x => Math.ceil(x.left)).join();
@@ -502,7 +502,8 @@ async function leaveRoom(){
   FACES.boy = [null, 1, 2, 3].map(lv => lv && sadTex('img/ch2-res-boy.png', [[292, 265], [405, 262]], [350, 338], lv));
   FACES.grandma = [null, 1, 2, 3].map(lv => lv && sadTex('img/ch2-res-grandma.png', [[288, 280], [403, 280]], [346, 355], lv));
   RES.forEach(id => { PEOPLE[id].mesh.visible = PEOPLE[id].sh.visible = true; });   // 주민이 늘어나 있음
-  S.step = 'evidence'; label(); await knot('after_room'); drawNote(); hint('📷 행복한 순간을 마저 모으자');
+  S.step = 'evidence'; label(); if(S.maskUrl) polaroid(S.maskUrl, 'x');   // 사진 얘기를 하는 동안 그 사진이 보이게 (12/5 정웅: 이미지가 안 나와 띠용)
+  await knot('after_room'); $('photo').classList.remove('show'); hint('📷 행복한 순간을 마저 모으자');
 }
 /** 셋째 ✗ 뒤: 유리가 방에서 나와 눈앞으로 옴 */
 async function yuriBack(){
@@ -560,7 +561,7 @@ async function act(){
     S.stageVisits = (S.stageVisits || 1) + 1; if(!S.done.has('stage_again')) await knot('stage_again');
     await experience('stage-' + (story.variablesState['role'] || 'knight'), Math.max(40, 100 - (S.stageVisits - 1) * 20)); return; }
   if(t === 'confront'){ hint(''); await knot('confront'); if(S.win) return finish(); return; }   // '잠깐만요'로 나오면 다시 올 수 있음
-  if(t === 'room2'){ hint(''); await knot('room2'); await leaveRoom(); hint('광장의 하루에게 가자'); return; }
+  if(t === 'room2'){ hint(''); await knot('room2'); await leaveRoom(); S.notebook = true; drawNote(); hint('광장의 하루에게 가자'); return; }   // 짚을 거리가 생긴 뒤에야 수첩이 보임 (12/5 정웅)
   if(t === 'room'){ hint(''); await knot('room_in'); hint('📷 카메라를 들고(C) 풍경을 찍어 보자 (F)'); return; }   // 서아가 꿈꾸던 풍경을 찍다가 구석의 유리가 찍힘 (11/29 정웅: 2번)
   if(t === 'bench'){ me.x = BENCH.x + BENCH_F.x * .15; me.z = BENCH.z + BENCH_F.z * .15; me.yaw = Math.atan2(-BENCH_F.x, -BENCH_F.z); me.pitch = -.02; S.sit = true; }
   await knot(t); S.sit = false;
