@@ -284,10 +284,12 @@ function person(id, file, x, z, h, photoFile){
 person('haru', 'img/ch2-haru-0.png', 0, -4, 2.05);
 person('yuri', 'img/ch2-yuri-0.png', -5, -14, 1.55, 'img/ch2-yuri-1.png');
 // 주민: 같은 얼굴·같은 웃음. 3·4번째는 알아차린 뒤에 나타남(늘어나는 주민, 11/24). 좌우 뒤집어 조금씩 다르게
-const RES = ['boy', 'grandma', 'boy2', 'grandma2', 'boy3', 'grandma3', 'boy4', 'grandma4'];
+const RES = ['boy', 'grandma', 'boy2', 'grandma2', 'baker', 'youth', 'grandpa', 'boy3'];
+const RTYPE = ['boy', 'grandma', 'boy', 'grandma', 'baker', 'youth', 'grandpa', 'boy'];   // 그림 종류 (빵집·청년·할아버지는 12/5 힉스필드)
 [[9, -8], [-9, 3], [38, -54], [30, -66], [12, 5], [-11, -7], [4, -12], [-4, 11]].forEach(([x, z], i) => {
-  const type = i % 2 ? 'grandma' : 'boy', p = person(RES[i], `img/ch2-res-${type}.png`, x, z, 1.4 + (i % 3) * .08); p.type = type;
-  if(i >= 4){ p.mesh.visible = p.sh.visible = false; p.mesh.scale.x = -1; p.mesh.material.side = THREE.DoubleSide; } });   // 뒤집으면 뒷면이 보여서 양면으로
+  const type = RTYPE[i], p = person(RES[i], `img/ch2-res-${type}.png`, x, z, 1.4 + (i % 3) * .08); p.type = type;
+  if(i >= 4) p.mesh.visible = p.sh.visible = false;
+  if(i === 7){ p.mesh.scale.x = -1; p.mesh.material.side = THREE.DoubleSide; } });   // 같은 얼굴 하나는 좌우만 뒤집음(뒷면이 보여서 양면)
 
 /* ───────── 나: 1인칭 이동 ───────── */
 const me = {x: 0, z: 1, yaw: 0, pitch: -.05, jy: 0, vy: 0};   // 하루 바로 앞에서 시작 (11/29 정웅)
@@ -465,24 +467,7 @@ function tickX(dt){
   S.xs.forEach(x => x.left -= dt); S.xs = S.xs.filter(x => x.left > 0); story.variablesState['c_x'] = S.xs.length > 0;
   if(S.xs.map(x => Math.ceil(x.left)).join() !== before) drawNote();
 }
-/** 주민 사진 얼굴: 판 그림 위에 단계별로 덧그림. 1 = 우는 얼굴, 2 = 퀭한 눈 + 눈물, 3 = 텅 빈 눈 + 벌린 입
- *  (shortcut: 캔버스 덧그리기, 통과하면 힉스필드로 주민별 어두운 얼굴 그림을 새로 만들어 교체). 좌표는 688x1024 원본 기준 */
-function sadTex(file, eyes, mouth, lv){
-  const c = document.createElement('canvas'), t = new THREE.CanvasTexture(c), img = new Image(); t.encoding = THREE.sRGBEncoding;
-  img.onload = () => { const k = img.naturalWidth / 688; c.width = img.naturalWidth; c.height = img.naturalHeight; const x = c.getContext('2d'); x.drawImage(img, 0, 0); x.scale(k, k);
-    const sk = x.getImageData(mouth[0] * k, (eyes[0][1] - 45) * k, 1, 1).data; x.fillStyle = `rgb(${sk[0]},${sk[1]},${sk[2]})`;   // 이마 살색으로 웃음 지우기
-    x.beginPath(); x.ellipse(mouth[0], mouth[1], 92, 50, 0, 0, Math.PI * 2); x.fill();
-    if(lv >= 2) eyes.forEach(([ex, ey]) => { x.fillStyle = lv >= 3 ? '#0b0608' : 'rgba(70,40,60,.75)'; x.beginPath(); x.ellipse(ex, ey + 2, lv >= 3 ? 30 : 34, lv >= 3 ? 34 : 26, 0, 0, Math.PI * 2); x.fill(); });   // 퀭한 눈 → 텅 빈 눈
-    x.strokeStyle = '#1a1a1a'; x.lineCap = 'round'; x.lineWidth = 9;
-    if(lv >= 3){ x.fillStyle = '#1a0d10'; x.beginPath(); x.ellipse(mouth[0], mouth[1] + 4, 26, 34, 0, 0, Math.PI * 2); x.fill(); }   // 벌린 입
-    else { x.beginPath(); x.moveTo(mouth[0] - 42, mouth[1] + 18); x.quadraticCurveTo(mouth[0], mouth[1] - 22, mouth[0] + 42, mouth[1] + 18); x.stroke(); }   // 처진 입
-    eyes.forEach(([ex, ey], i) => { const d = i ? -1 : 1;
-      x.lineWidth = 7; x.beginPath(); x.moveTo(ex - 22 * d, ey - 30); x.lineTo(ex + 18 * d, ey - 44); x.stroke();   // 처진 눈썹
-      x.fillStyle = lv >= 3 ? 'rgba(40,10,15,.8)' : 'rgba(120,190,255,.85)'; x.beginPath(); x.moveTo(ex - 6, ey + 14); x.lineTo(ex + 6, ey + 14); x.lineTo(ex + 4, ey + 95 + lv * 25); x.lineTo(ex - 4, ey + 95 + lv * 25); x.fill();   // 눈물 줄기
-      x.beginPath(); x.arc(ex, ey + 100 + lv * 25, 9, 0, Math.PI * 2); x.fill(); });
-    t.needsUpdate = true; };
-  img.src = file; return t;
-}
+/** 주민 사진 얼굴: 1 = 웃는 채로 눈물, 2 = 공포·절망, 3 = 텅 빈 눈 (12/5 힉스필드, 원본과 같은 자세) */
 const FACES = {};
 const MASK = tex('img/ch2-yuri-mask.png');
 /** 유리: 웃는 얼굴 그대로 오른쪽 눈에서 눈물 한 방울 */
@@ -499,8 +484,7 @@ async function leaveRoom(){
   const dir = new THREE.Vector3(-ROOM.x, 0, -ROOM.z).normalize(); me.x = ROOM.x + dir.x * 2; me.z = ROOM.z + dir.z * 2; me.yaw = Math.atan2(-dir.x, -dir.z); me.pitch = -.05;
   if(S.step === 'evidence') return;   // 문서 보고 나올 때는 위치만
   PEOPLE.yuri.mesh.visible = PEOPLE.yuri.sh.visible = false; PEOPLE.haru.place(0, -4);   // 유리는 방에 남고, 하루는 광장으로
-  FACES.boy = [null, 1, 2, 3].map(lv => lv && sadTex('img/ch2-res-boy.png', [[292, 265], [405, 262]], [350, 338], lv));
-  FACES.grandma = [null, 1, 2, 3].map(lv => lv && sadTex('img/ch2-res-grandma.png', [[288, 280], [403, 280]], [346, 355], lv));
+  for(const ty of new Set(RTYPE)) FACES[ty] = [null, 1, 2, 3].map(lv => lv && tex(`img/ch2-res-${ty}-x${lv}.png`));
   RES.forEach(id => { PEOPLE[id].mesh.visible = PEOPLE[id].sh.visible = true; });   // 주민이 늘어나 있음
   S.step = 'evidence'; label(); if(S.maskUrl) polaroid(S.maskUrl, 'x');   // 사진 얘기를 하는 동안 그 사진이 보이게 (12/5 정웅: 이미지가 안 나와 띠용)
   await knot('after_room'); $('photo').classList.remove('show'); hint('📷 행복한 순간을 마저 모으자');
