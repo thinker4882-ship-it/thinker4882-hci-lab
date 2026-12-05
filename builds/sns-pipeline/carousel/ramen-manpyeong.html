@@ -2,14 +2,15 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>라면 대전 캐러셀 — ① 흰 바탕 만평형 v3</title>
+<title>라면 대전 캐러셀 — ① 흰 바탕 만평형 v4</title>
 <!-- 글꼴: Pretendard (OFL). 한국어 본문 가독성이 좋아 만평형 짧은 줄에 맞음 -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
   /* style-guide 4-1 ①: 흰 바탕, 가운데 정렬 짧은 줄, 음슴체, 핵심 밑줄, 펀치라인 빨강, 장 끝 넘김 한 줄.
      강조색은 빨강 하나. ?s=N 이면 N장만(PNG용).
      v3 (12/5 정웅 피드백): 흐름 B(논문에서 막힘 → 직접 만듦 → 결과 → 논문 설명으로 풀이), 말풍선 모양 고침,
-     게임 실제 화면, 힉스필드 지형 그림 + 코드로 점, 7장 '통째로 vs 절반만' 비교 장 */
+     게임 실제 화면, 힉스필드 지형 그림 + 코드로 점, '통째로 vs 절반만' 비교 장.
+     v4: 6장 왜(두 칸 흐름), 7장 중간 정리, 8장 사람 실험 vs 게임 속 수련회 팀, 11장 이긴 셋을 다시 엮기, 12장 고정 댓글 안내 */
   :root { --ink: #111; --sub: #555; --red: #d62f28; --line: #111; }
   * { box-sizing: border-box; margin: 0; }
   body { background: #ddd; font-family: Pretendard, "Malgun Gothic", sans-serif; color: var(--ink); }
@@ -55,6 +56,36 @@
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; width: 940px; text-align: left; }
   .two p { font-size: 31px; line-height: 1.45; }
   .two b { font-size: 36px; display: block; margin-bottom: 4px; }
+  .who { display: flex; gap: 20px; align-items: flex-start; }
+  .who img { width: 150px; height: 150px; object-fit: cover; border: 3px solid var(--line); flex: none; }
+
+  /* 6장 왜: 두 칸 흐름 */
+  .flow { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: 920px; text-align: left; }
+  .flow div { border-top: 5px solid #999; padding-top: 14px; }
+  .flow div.c { border-color: #111; }
+  .flow p { font-size: 29px; line-height: 1.45; }
+  .flow b { font-size: 32px; }
+
+  /* 7장 중간 정리: 화살표 흐름 */
+  .chain { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .chain p { font-size: 44px; font-weight: 700; }
+  .chain i { font-style: normal; font-size: 40px; color: #999; line-height: 1; }
+
+  /* 8장 사람 실험 vs 게임 */
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; width: 940px; text-align: left; }
+  .pair .paper { width: auto; padding: 26px 28px; box-shadow: 8px 8px 0 #111; }
+  .pair .paper .t { font-size: 25px; }
+  .pair .paper p { font-size: 29px; line-height: 1.4; }
+  .pair .game { border: 3px solid var(--line); padding: 26px 28px; display: flex; flex-direction: column; gap: 12px; }
+  .pair .game img { width: 100%; height: 190px; object-fit: cover; border: 3px solid var(--line); }
+  .pair .game p { font-size: 29px; line-height: 1.4; }
+  .pair .head { font-size: 24px; color: var(--sub); letter-spacing: .02em; }
+
+  /* 11장 엮기: 늦추는 방법 3가지 */
+  .ways { width: 920px; border-collapse: collapse; text-align: left; }
+  .ways td { font-size: 31px; padding: 20px 14px; border-bottom: 2px solid #ddd; vertical-align: middle; }
+  .ways td:first-child { font-weight: 800; width: 250px; }
+  .ways td:last-child { color: var(--red); font-weight: 800; width: 200px; text-align: right; }
 
   /* 4장 */
   .nums { display: flex; gap: 90px; align-items: flex-end; }
@@ -128,7 +159,7 @@
     <p><mark><b>정보를 잘 퍼뜨리는 집단일수록<br>단기 성과는 좋지만, 장기 성과는 낮다.</b></mark></p>
     <p class="sub" style="margin-top:12px">초록 요지를 옮김</p>
   </div>
-  <p>정보가 빨리 돌면 무조건 좋은 거 아님?<br>감이 안 와서 <span class="red">직접 게임으로 붙여 봄.</span></p>
+  <p>정보가 빨리 돌면 무조건 좋은 거 아님?<br>감이 안 와서 <span class="red">직접 게임으로 만들어 봄.</span></p>
   <div class="tag">협력 실험</div>
 </section>
 
@@ -143,8 +174,8 @@
   </div>
   <div class="cap">실제 게임 화면 · 다섯 팀 중 오늘은 빨간 테 두 팀만</div>
   <div class="two">
-    <p><b>단톡방 팀</b>60명이 한 단톡방.<br>더 맛있는 레시피가 나오면<br>전원이 바로 따라 함.</p>
-    <p><b>골목 팀</b>가게 60곳이 한 줄로 늘어섬.<br>바로 양옆 가게하고만<br>레시피를 주고받음.</p>
+    <div class="who"><img src="../../../docs/04-ramen-battle/assets/team-b.jpg" alt=""><p><b>단톡방 팀</b>60명이 한 단톡방.<br>더 맛있는 레시피가<br>나오면 전원이 바로<br>따라 함.</p></div>
+    <div class="who"><img src="../../../docs/04-ramen-battle/assets/team-c.jpg" alt=""><p><b>골목 팀</b>가게 60곳이 한 줄.<br>바로 양옆 가게하고만<br>레시피를 주고받음.</p></div>
   </div>
   <p>누가 봐도 단톡방 팀이 이길 것 같음.<br><span class="red">근데 200번 돌려 보니…</span></p>
   <div class="tag">협력 실험</div>
@@ -176,54 +207,82 @@
   <div class="tag">협력 실험</div>
 </section>
 
-<!-- 6. 왜: 같은 지형 위에 두 팀 (설명용 배치, r20 남은 레시피 수는 실제 값) -->
-<section class="slide">
+<!-- 6. 왜: 같은 지형 위에 두 팀 + 두 칸 흐름 (점은 설명용 배치, r20 남은 레시피 수는 실제 값) -->
+<section class="slide" style="gap:32px">
   <p>20라운드쯤 두 팀이 어디 있었는지 그려 보면</p>
   <div class="lands">
     <figure><div class="land" id="landB"><img src="assets/land.png" alt=""></div><figcaption>단톡방 팀<small>남은 레시피 1종</small></figcaption></figure>
     <figure><div class="land" id="landC"><img src="assets/land.png" alt=""></div><figcaption>골목 팀<small>남은 레시피 7종</small></figcaption></figure>
   </div>
-  <p>단톡방 팀은 처음 1등이 서 있던 작은 봉우리로<br><u>60명 전원이 몰려감.</u> 거기선 어디로 가도 내리막.<br>더 높은 봉우리를 찾으러 갈 사람이 없음.</p>
+  <div class="flow">
+    <div><p><b>단톡방 팀</b><br>1등이 나오자마자 60명이 다 따라 함.<br>→ <u>각자 탐색할 시간이 없음.</u><br>→ 다 같이 작은 봉우리에서 멈춤.</p></div>
+    <div class="c"><p><b>골목 팀</b><br>소문이 한 집씩 천천히 퍼지는 동안<br>각자 자기 근처를 더 파 봄.<br>→ 여러 봉우리를 동시에 탐색.<br>→ 더 높은 봉우리를 찾으면 그게 퍼짐.</p></div>
+  </div>
   <p class="red">이게 논문이 말한 '갇힌다'였음.</p>
-  <p class="sub">점 위치는 설명용 배치</p>
+  <p class="sub" style="margin-top:-18px">점 위치는 설명용 배치</p>
   <div class="tag">협력 실험</div>
 </section>
 
-<!-- 7. 반전: 사람 실험은 달랐음 -->
+<!-- 7. 중간 정리: 인간 사례 전에 한 번 묶기 -->
 <section class="slide">
-  <p>근데 이상한 점.</p>
-  <p>실제 사람 3명씩 팀을 짜서 문제를 풀게 한 연구에선<br><u>가끔만 서로 답을 본 팀이</u><br>평균 점수도 좋고, 최고 답도 자주 찾았음.</p>
-  <p class="sub">Bernstein, Shore, Lazer (2018), PNAS</p>
-  <p>공유를 해도 안 갇힌 거임.<br>왜 다를까?</p>
-  <p class="red">차이는 '베끼는 방식'에 있을지도.</p>
+  <p class="sub">여기까지 정리하면</p>
+  <div class="chain">
+    <p>정보가 빨리 돎</p><i>↓</i>
+    <p>다 같은 답으로 금방 모임</p><i>↓</i>
+    <p>다른 봉우리를 찾을 사람이 사라짐</p>
+  </div>
+  <p class="big" style="font-size:62px">공유가 빠를수록 좋은 게 아니라,<br><span class="red">각자 탐색할 시간</span>이 필요했음.</p>
+  <p>그럼 공유를 줄여야 하나?<br><span class="red">근데 사람 실험은 좀 달랐음…</span></p>
   <div class="tag">협력 실험</div>
 </section>
 
-<!-- 8. 통째로 vs 절반만: 같은 상황, 다른 베끼기 (yomagazine 비교형 참고) -->
-<section class="slide" style="gap:30px">
+<!-- 8. 반전: 같은 '가끔 모임'인데 사람 실험은 좋고, 게임 속 수련회 팀은 갇힘 -->
+<section class="slide" style="gap:34px">
+  <p><b>같은 '가끔 다 같이 모이기'인데</b><br>결과가 반대였음.</p>
+  <div class="pair">
+    <div class="paper">
+      <div class="j">PNAS · 2018</div>
+      <div class="t">How intermittent breaks in interaction improve collective intelligence</div>
+      <div class="a">Bernstein, Shore &amp; Lazer</div>
+      <hr>
+      <p class="head" style="font-size:24px">실제 사람, 3명씩 한 팀</p>
+      <p><mark><b>가끔만 서로 답을 본 팀</b></mark>이<br>평균은 늘 연결된 팀만큼,<br>최고 답은 혼자 푼 팀만큼 자주 찾음.</p>
+    </div>
+    <div class="game">
+      <div class="head">내 게임 속 수련회 팀</div>
+      <img src="../../../docs/04-ramen-battle/assets/team-e.jpg" alt="수련회 팀">
+      <p>5라운드에 한 번만 다 같이 모임.<br>→ <b>200판 중 12승.</b><br>첫 모임에서 다 같은 레시피가 돼서<br>단톡방 팀처럼 갇힘.</p>
+    </div>
+  </div>
+  <p>왜 다를까? 내 게임 선수들은<br><span class="red">1등 답을 통째로 베끼고 있었음.</span></p>
+  <div class="tag">협력 실험</div>
+</section>
+
+<!-- 9. 통째로 vs 절반만: 같은 상황, 다른 베끼기 (yomagazine 비교형 참고) -->
+<section class="slide" style="gap:28px">
   <p><b>1등 레시피를 봤을 때, 어떻게 따라 하나</b><br><span class="sub">칸 하나 = 재료 스위치 하나 (넣음 ■ / 뺌 □)</span></p>
   <div class="recipe">
     <span>내 레시피</span><div class="cells" data-bits="1011001010" data-vs="1101100111"></div>
     <span>1등 레시피</span><div class="cells" data-bits="1101100111" data-vs="1011001010"></div>
   </div>
-  <p class="sub" style="margin-top:-14px">빨간 테 = 나와 다른 칸 6개 · 아래 상자에선 바꾼 칸</p>
+  <p class="sub" style="margin-top:-12px">빨간 테 = 나와 다른 칸 6개 · 아래 상자에선 바꾼 칸</p>
   <div class="vs">
     <div class="box">
-      <h3>통째로 <small>논문 속 컴퓨터 선수</small></h3>
+      <h3>통째로 <small>내 게임 선수 (논문 시뮬레이션과 같음)</small></h3>
       <div class="row"><div class="cells" data-bits="1101100111" data-vs="1011001010"></div><p>다른 6칸을 <b>전부</b> 바꿈</p></div>
-      <p>→ 1등과 똑같아짐. 60명이 다 이러면 <b>레시피가 1종만 남음.</b></p>
+      <p>→ 1등과 똑같아짐. 다 이러면 <b>레시피가 1종만 남음.</b></p>
     </div>
     <div class="box yes">
       <h3>절반만 <small>사람은 이렇지 않을까 (내 추측)</small></h3>
       <div class="row"><div class="cells" data-bits="1111101110" data-vs="1011001010"></div><p>다른 6칸 중 <b>3칸만</b> 바꿔 봄</p></div>
-      <p>→ 더 맛있으면 채택. <b class="red">내 레시피 일부가 남아서 서로 조금씩 다름.</b></p>
+      <p>→ <b class="red">내 레시피 조각이 남음.</b> 공유는 해도<br>한 번에 똑같아지지 않으니 다양성이 천천히 줄어듦.</p>
     </div>
   </div>
   <p>그래서 단톡방 팀을 '절반만' 따라 하게 바꿔 봄. <span class="red">결과는…</span></p>
   <div class="tag">협력 실험</div>
 </section>
 
-<!-- 9. 결과: 평균 점수 막대 + 남은 레시피 (80라운드, 지형 200개) -->
+<!-- 10. 결과: 평균 점수 막대 + 남은 레시피 (80라운드, 지형 200개) -->
 <section class="slide">
   <p><b>80라운드 평균 점수</b> <span class="sub">(1이 최고, 지형 200개 평균)</span></p>
   <div class="bars">
@@ -232,26 +291,30 @@
     <div class="bar win"><span>단톡방·절반만</span><div class="t"><div class="f" style="width:78%"></div></div><span class="v red">.78</span></div>
   </div>
   <p>절반만 따라 하니 80라운드에도<br><u>서로 다른 레시피가 4종 남아 있었음.</u> <span class="sub">(원래는 1종)</span></p>
-  <p class="red">공유는 그대로인데, 1등이 됨.</p>
+  <p class="red">여전히 단톡방인데, 1등이 됨.</p>
   <div class="tag">협력 실험</div>
 </section>
 
-<!-- 10. 정리 -->
+<!-- 11. 다시 엮기: 이긴 셋의 공통점 = 퍼지는 속도를 늦춤 -->
 <section class="slide">
-  <p class="big">공유가 문제가 아니었음.</p>
-  <p class="big"><span class="red">좋은 답이 퍼지는 속도</span>가<br>문제였음.</p>
-  <p class="sub">너무 빠르면 다양함이 사라지고, 너무 느리면 아예 못 모임.<br>통째로 말고 일부만 가져오는 것도 속도를 늦추는 한 방법.</p>
+  <p class="sub">이긴 쪽을 다시 보면</p>
+  <table class="ways">
+    <tr><td>골목 팀</td><td>옆집하고만 주고받음</td><td>덜 연결</td></tr>
+    <tr><td>사람 실험</td><td>가끔만 서로 답을 봄</td><td>덜 자주</td></tr>
+    <tr><td>단톡방·절반만</td><td>1등 답을 일부만 가져옴</td><td>덜 베낌</td></tr>
+  </table>
+  <p>방법은 다른데 하는 일은 같음.<br><b>좋은 답이 퍼지는 속도를 늦춰서,</b><br><u>각자 탐색할 시간과 다양성을 남겨 둠.</u></p>
+  <p class="big" style="font-size:60px">공유를 끊는 게 아니라<br><span class="red">탐색과 공유의 균형</span>이었음.</p>
   <div class="tag">협력 실험</div>
 </section>
 
-<!-- 11. 행동 유도: 게임 메인 화면 (계정 서명은 브랜딩 정한 뒤 넣기) -->
+<!-- 12. 마지막: 게임 메인 화면 + 고정 댓글 안내 (계정 서명·팔로우 유도는 브랜딩 정한 뒤) -->
 <section class="slide">
   <div class="shot" style="width:900px;height:606px">
     <img src="assets/game-title.png" alt="특급 라면 대전 메인 화면" style="width:939px;left:-19px;top:-18px">
   </div>
   <p><b>직접 해 보기</b><br>스위치를 눌러 레시피를 바꾸고, 우승 팀을 예상하고,<br>80라운드 경기를 중계로 봄.</p>
-  <p class="sub">프로필 링크 → 특급 라면 대전</p>
-  <p>우리 팀은 바로바로 다 공유하는 편?<br>각자 고민하다 가끔 모이는 편?<br><span class="red">댓글로 알려 주셈</span></p>
+  <p class="red">게임 링크는 고정 댓글에.</p>
   <div class="tag">협력 실험</div>
 </section>
 
