@@ -2,76 +2,88 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>라면 대전 캐러셀 — ① 흰 바탕 만평형</title>
+<title>라면 대전 캐러셀 — ① 흰 바탕 만평형 v2</title>
 <!-- 글꼴: Pretendard (OFL). 한국어 본문 가독성이 좋아 만평형 짧은 줄에 맞음 -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
-  /* style-guide 4-1 ①: 흰 바탕, 가운데 정렬 짧은 줄, 음슴체, 핵심 밑줄, 펀치라인 빨강, 그림에 말풍선, 장 끝 넘김 한 줄.
-     강조색은 빨강 하나. 둥근 카드·그러데이션·장 번호 없음. ?s=N 이면 N장만(PNG용). */
+  /* style-guide 4-1 ①: 흰 바탕, 가운데 정렬 짧은 줄, 음슴체, 핵심 밑줄, 펀치라인 빨강, 장 끝 넘김 한 줄.
+     강조색은 빨강 하나. ?s=N 이면 N장만(PNG용). v2: 12/5 정웅 피드백 반영 */
   :root { --ink: #111; --sub: #555; --red: #d62f28; --line: #111; }
   * { box-sizing: border-box; margin: 0; }
   body { background: #ddd; font-family: Pretendard, "Malgun Gothic", sans-serif; color: var(--ink); }
   .slide { width: 1080px; height: 1350px; margin: 0 auto 40px; background: #fff; position: relative; overflow: hidden;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 46px; padding: 110px 96px; text-align: center; }
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 42px; padding: 100px 90px; text-align: center; }
   body.one .slide { margin: 0; }
-  p { font-size: 44px; line-height: 1.5; word-break: keep-all; letter-spacing: -0.02em; }
+  p { font-size: 42px; line-height: 1.5; word-break: keep-all; letter-spacing: -0.02em; }
   b { font-weight: 800; }
   u { text-decoration-thickness: 3px; text-underline-offset: 10px; }
   .red { color: var(--red); font-weight: 800; }
-  .sub { color: var(--sub); font-size: 34px; }
-  .big { font-size: 76px; font-weight: 900; line-height: 1.25; letter-spacing: -0.04em; }
+  .sub { color: var(--sub); font-size: 32px; }
+  .big { font-size: 74px; font-weight: 900; line-height: 1.25; letter-spacing: -0.04em; }
   .tag { position: absolute; right: 0; bottom: 0; background: #111; color: #fff; font-weight: 800; font-size: 30px; padding: 14px 22px; }
 
-  /* 그림 + 말풍선 */
+  /* 그림 */
   .pics { display: flex; gap: 22px; justify-content: center; }
-  .pic { position: relative; }
+  .pic { position: relative; width: 400px; }
   .pic img { display: block; width: 400px; height: 400px; object-fit: cover; border: 3px solid var(--line); }
-  .pic.wide img { width: 820px; height: 420px; }
+  .pic .label { margin-top: 16px; font-size: 32px; font-weight: 800; line-height: 1.35; word-break: keep-all; }
+  .pic .label small { display: block; font-size: 27px; font-weight: 500; color: var(--sub); }
   .bubble { position: absolute; background: #fff; border: 3px solid var(--line); border-radius: 50%; padding: 22px 34px;
     font-size: 30px; font-weight: 700; line-height: 1.3; white-space: nowrap; }
   .bubble::after { content: ""; position: absolute; bottom: -22px; left: 40%; border: 14px solid transparent; border-top: 22px solid var(--line); }
 
-  /* 3장: 큰 숫자 + 곡선 */
+  /* 2장: 팀 소개 줄 */
+  .teams { display: flex; flex-direction: column; gap: 30px; width: 900px; }
+  .team { display: grid; grid-template-columns: 230px 1fr; gap: 34px; align-items: center; text-align: left; }
+  .team img { width: 230px; height: 230px; object-fit: cover; border: 3px solid var(--line); }
+  .team b { font-size: 44px; }
+  .team p { font-size: 34px; }
+
+  /* 3장 */
   .nums { display: flex; gap: 90px; align-items: flex-end; }
   .nums div { font-size: 34px; font-weight: 700; color: var(--sub); }
   .nums b { display: block; font-size: 170px; line-height: 1; font-weight: 900; color: var(--ink); letter-spacing: -0.04em; }
   .nums .lose b { color: #bbb; }
 
-  /* 6장: 레시피 점 */
-  .rows { display: flex; flex-direction: column; gap: 34px; }
-  .row { display: flex; align-items: center; gap: 30px; }
-  .row span { width: 220px; text-align: right; font-size: 36px; font-weight: 800; }
-  .row i { width: 58px; height: 58px; border-radius: 50%; border: 3px solid var(--line); display: inline-block; }
-  .dots { display: flex; gap: 14px; }
+  /* 4·6장: 지형도 */
+  .land { border: 3px solid var(--line); display: block; }
+  .lands { display: flex; gap: 24px; }
+  .lands figure { margin: 0; }
+  .lands figcaption { margin-top: 14px; font-size: 32px; font-weight: 800; }
+  .legend { display: flex; align-items: center; gap: 14px; font-size: 28px; color: var(--sub); }
+  .legend i { width: 220px; height: 22px; background: linear-gradient(90deg, #f2f2f2, #111); border: 2px solid #111; display: inline-block; }
 
-  /* 8장: 막대 */
-  .bars { width: 820px; display: flex; flex-direction: column; gap: 28px; text-align: left; }
-  .bar { display: grid; grid-template-columns: 260px 1fr 110px; align-items: center; gap: 20px; font-size: 34px; font-weight: 700; }
-  .bar .t { height: 56px; background: #eee; }
+  /* 8장 */
+  .bars { width: 840px; display: flex; flex-direction: column; gap: 26px; text-align: left; }
+  .bar { display: grid; grid-template-columns: 270px 1fr 110px; align-items: center; gap: 20px; font-size: 34px; font-weight: 700; }
+  .bar .t { height: 54px; background: #eee; }
   .bar .f { height: 100%; background: #bbb; }
   .bar.win .f { background: var(--red); }
   .bar .v { font-size: 44px; font-weight: 900; text-align: right; }
+  .quote { border-left: 8px solid var(--ink); padding: 6px 0 6px 30px; text-align: left; width: 880px; }
 </style>
 </head>
 <body>
 
-<!-- 1. 표지: 대결 질문 + 두 팀 그림에 말풍선 -->
+<!-- 1. 표지: 궁금증만 연다 (답은 숨김). 말풍선 대신 팀 이름표 -->
 <section class="slide">
-  <p class="big">다 같이 공유하는 팀 vs<br>옆 사람하고만 말하는 팀</p>
-  <p><b>오래 가면 누가 이길까?</b></p>
+  <p class="big">정보 공유가 빠른 팀 vs<br>느린 팀, 200판 붙여 봤음</p>
   <div class="pics">
-    <div class="pic"><img src="../../../docs/04-ramen-battle/assets/team-b.jpg" alt="단톡방 팀"><div class="bubble" style="left:-20px;top:-40px">좋은 거 찾음!! 다 따라 해!!</div></div>
-    <div class="pic"><img src="../../../docs/04-ramen-battle/assets/team-c.jpg" alt="골목 팀"><div class="bubble" style="right:-20px;top:-40px">옆집에만 살짝…</div></div>
+    <div class="pic"><img src="../../../docs/04-ramen-battle/assets/team-b.jpg" alt="단톡방 팀"><div class="label">단톡방 팀<small>좋은 답은 즉시 전원 공유</small></div></div>
+    <div class="pic"><img src="../../../docs/04-ramen-battle/assets/team-c.jpg" alt="골목 팀"><div class="label">골목 팀<small>옆 사람하고만 이야기</small></div></div>
   </div>
+  <p>당연히 왼쪽이 이길 줄 알았는데<br><span class="red">결과가 이상했음.</span></p>
   <div class="tag">협력 실험</div>
 </section>
 
-<!-- 2. 내 예상 + 넘김 -->
+<!-- 2. 두 팀 소개 + 내 예상 + 넘김 -->
 <section class="slide">
-  <p>회의도 자주 하고,<br>좋은 아이디어는 <u>바로 전원에게 공유</u>함.</p>
-  <div class="pic"><img src="../../../docs/04-ramen-battle/assets/team-b.jpg" alt=""><div class="bubble" style="right:-170px;top:30px">우리가 1등이지</div></div>
-  <p>누가 봐도 이 팀이 이길 것 같음.</p>
-  <p class="red">근데 시뮬레이션을 200번 돌려 보니…</p>
+  <p><b>최고의 라면 레시피를 찾는 두 팀.</b><br>둘 다 60명, 다른 건 <u>정보를 나누는 방식</u>뿐임.</p>
+  <div class="teams">
+    <div class="team"><img src="../../../docs/04-ramen-battle/assets/team-b.jpg" alt=""><div><b>단톡방 팀</b><p>60명이 한 단톡방.<br>더 맛있는 레시피가 나오면<br>전원이 바로 따라 함.</p></div></div>
+    <div class="team"><img src="../../../docs/04-ramen-battle/assets/team-c.jpg" alt=""><div><b>골목 팀</b><p>골목에 한 줄로 늘어선 가게 60곳.<br>바로 양옆 가게하고만<br>레시피를 주고받음.</p></div></div>
+  </div>
+  <p>누가 봐도 단톡방 팀이 이길 것 같음.<br><span class="red">근데 200번 돌려 보니…</span></p>
   <div class="tag">협력 실험</div>
 </section>
 
@@ -79,44 +91,44 @@
 <section class="slide">
   <p><b>200판 중 우승 횟수</b></p>
   <div class="nums">
-    <div>옆 사람하고만<b>129</b></div>
-    <div class="lose">다 공유하는 팀<b>25</b></div>
+    <div>골목 팀<b>129</b></div>
+    <div class="lose">단톡방 팀<b>25</b></div>
   </div>
-  <svg id="chart" width="820" height="360" viewBox="0 0 820 360"></svg>
-  <p>처음엔 앞서던 팀이 <span class="red">판이 길어질수록 역전당함.</span></p>
+  <svg id="chart" width="840" height="420" viewBox="0 0 840 420"></svg>
+  <p>처음엔 앞서던 단톡방 팀이<br><span class="red">판이 길어질수록 역전당함.</span></p>
   <div class="tag">협력 실험</div>
 </section>
 
-<!-- 4. 논문 + 이해 안 된 지점 (v0 4장 '그래프' 문제를 '갇힌다'라는 말로 고침) -->
+<!-- 4. 논문 + 지형도 (논문 초록 요지를 옮김. 지형도는 이해를 돕는 그림) -->
 <section class="slide">
-  <p>내가 지어낸 얘기가 아님.<br>조직 연구의 고전 논문도 같은 결론임.</p>
-  <p><u>"잘 연결된 집단은 초반엔 앞서지만,<br>길게 보면 진다."</u></p>
-  <p class="sub">Lazer &amp; Friedman (2007), Administrative Science Quarterly</p>
-  <p>이유는 <b>"좋은 답 근처에 갇히기 때문"</b>이라는데</p>
-  <p class="red">솔직히 무슨 말인지 감이 안 왔음.</p>
+  <p>지어낸 얘기 아님. 고전 논문도 같은 결론.</p>
+  <div class="quote"><p><b>정보를 잘 퍼뜨리는 집단일수록<br>단기 성과는 좋지만 장기 성과는 낮다.</b></p>
+    <p class="sub">Lazer &amp; Friedman (2007), ASQ 초록 요지</p></div>
+  <canvas id="land4" class="land" width="720" height="420"></canvas>
+  <div class="legend">낮은 점수 <i></i> 높은 점수 · 이해를 돕는 그림</div>
+  <p>논문 설명은, 빨리 퍼지면 다양함이 사라져<br><b>봉우리 하나에 갇힌다</b>는 것.<br><span class="red">솔직히 무슨 말인지 감이 안 왔음.</span></p>
   <div class="tag">협력 실험</div>
 </section>
 
-<!-- 5. 그래서 직접 만듦: 중계진 말풍선 -->
+<!-- 5. 목표를 드러냄 + 중계진 -->
 <section class="slide">
-  <p>그래서 직접 만들어 봄.<br><b>협력 방식만 다른 다섯 팀이<br>최고의 라면 레시피를 찾는 대회.</b></p>
+  <p>그래서 직접 만들어 봄.<br><b>협력 방식에 따라 결과가 왜 갈리는지<br>눈으로 보려고.</b></p>
   <div class="pics">
     <div class="pic"><img src="../../../docs/04-ramen-battle/assets/caster.jpg" alt="캐스터"><div class="bubble" style="left:-30px;top:-50px">단톡방, 초반부터 치고 나갑니다!</div></div>
     <div class="pic"><img src="../../../docs/04-ramen-battle/assets/prof.jpg" alt="해설위원"><div class="bubble" style="right:-10px;top:-50px">끝까지 갈까요…</div></div>
   </div>
-  <p class="sub">숫자로는 안 와닿아서, 경기 중계로 바꿈.</p>
+  <p>다섯 가지 협력 방식을 다섯 팀으로 만들고,<br>라면 대회 중계 게임으로 바꿈.</p>
   <div class="tag">협력 실험</div>
 </section>
 
-<!-- 6. 왜: '갇힌다'의 뜻 (20라운드 레시피 종류: 단톡방 1, 골목 7) -->
+<!-- 6. 왜: 같은 지형도 위에 두 팀을 올림 -->
 <section class="slide">
-  <p>다 같이 1등 레시피를 따라 하면<br><u>금방 전원이 같은 맛을 냄.</u></p>
-  <div class="rows">
-    <div class="row"><span>다 공유</span><div class="dots" id="dotsB"></div></div>
-    <div class="row"><span>옆 사람만</span><div class="dots" id="dotsC"></div></div>
+  <p>같은 지도 위에 두 팀을 올려 보면 <span class="sub">(이해를 돕는 그림)</span></p>
+  <div class="lands">
+    <figure><canvas id="landB" class="land" width="420" height="420"></canvas><figcaption>단톡방 팀</figcaption></figure>
+    <figure><canvas id="landC" class="land" width="420" height="420"></canvas><figcaption>골목 팀</figcaption></figure>
   </div>
-  <p class="sub">20라운드 시점, 남은 레시피 종류: 1종 vs 7종</p>
-  <p>더 맛있는 레시피를 찾아 나설 사람이 사라짐.</p>
+  <p>단톡방 팀은 <u>전원이 가장 가까운 봉우리 하나에 몰림.</u><br>더 높은 봉우리가 있어도 찾아 나설 사람이 없음.</p>
   <p class="red">이게 '갇힌다'의 뜻이었음.</p>
   <div class="tag">협력 실험</div>
 </section>
@@ -126,21 +138,21 @@
   <p>근데 이상한 점.<br>실제 사람 실험에선 <u>가끔 모여 공유하는 팀도 잘했음.</u></p>
   <p class="sub">Bernstein 외 (2018), PNAS</p>
   <p>시뮬레이션 선수는 1등 답을 <b>통째로</b> 베낌.<br>사람은 보통 <b>일부만</b> 가져옴. (내 추측)</p>
-  <p>그래서 '절반만 따라 하기'로 바꿔 봄.</p>
+  <p>그래서 단톡방 팀이<br>'절반만 따라 하게' 바꿔 봄.</p>
   <p class="red">결과는…</p>
   <div class="tag">협력 실험</div>
 </section>
 
-<!-- 8. 결과: 평균 점수 막대 (80라운드, 지형 200개) -->
+<!-- 8. 결과: 평균 점수 막대 + 남은 레시피 (80라운드, 지형 200개) -->
 <section class="slide">
   <p><b>80라운드 평균 점수</b> <span class="sub">(1이 최고)</span></p>
   <div class="bars">
-    <div class="bar"><span>다 공유</span><div class="t"><div class="f" style="width:53%"></div></div><span class="v">.53</span></div>
-    <div class="bar"><span>옆 사람만</span><div class="t"><div class="f" style="width:76%"></div></div><span class="v">.76</span></div>
-    <div class="bar win"><span>다 공유·절반만</span><div class="t"><div class="f" style="width:78%"></div></div><span class="v red">.78</span></div>
+    <div class="bar"><span>단톡방 팀</span><div class="t"><div class="f" style="width:53%"></div></div><span class="v">.53</span></div>
+    <div class="bar"><span>골목 팀</span><div class="t"><div class="f" style="width:76%"></div></div><span class="v">.76</span></div>
+    <div class="bar win"><span>단톡방·절반만</span><div class="t"><div class="f" style="width:78%"></div></div><span class="v red">.78</span></div>
   </div>
-  <p>같은 팀이 <u>절반만 따라 하게</u> 바꿨더니</p>
-  <p class="red">평균 점수 1등이 됨.</p>
+  <p>절반만 따라 하니 80라운드에도<br><u>서로 다른 레시피가 4종 남아 있었음.</u> <span class="sub">(원래는 1종)</span></p>
+  <p class="red">같은 팀이 평균 점수 1등이 됨.</p>
   <div class="tag">협력 실험</div>
 </section>
 
@@ -152,11 +164,12 @@
   <div class="tag">협력 실험</div>
 </section>
 
-<!-- 10. 행동 유도 -->
+<!-- 10. 행동 유도 (계정 서명은 브랜딩 정한 뒤 넣기) -->
 <section class="slide">
-  <img src="../../../docs/04-ramen-battle/assets/bowl.png" alt="" style="width:380px">
-  <p><b>직접 해 보기</b><br>프로필 링크 → 특급 라면 대전</p>
-  <p>여러분 팀은 어느 쪽임?<br><span class="red">댓글로 알려 주셈</span></p>
+  <img src="../../../docs/04-ramen-battle/assets/bowl.png" alt="" style="width:340px">
+  <p><b>직접 해 보기</b><br>스위치를 눌러 레시피를 바꾸고, 우승 팀을 예상하고,<br>80라운드 경기를 중계로 봄.</p>
+  <p class="sub">프로필 링크 → 특급 라면 대전</p>
+  <p>우리 팀은 바로바로 다 공유하는 편?<br>각자 고민하다 가끔 모이는 편?<br><span class="red">댓글로 알려 주셈</span></p>
   <div class="tag">협력 실험</div>
 </section>
 
@@ -167,25 +180,49 @@ function keepOne() {
   document.body.classList.add('one');
   document.querySelectorAll('.slide').forEach((s, i) => { if (i + 1 !== n) s.remove(); });
 }
-/** 3장 곡선: deep-check.js 평균 점수(r5/10/20/40/80). 이긴 쪽 검정, 진 쪽 회색. */
+
+/** 3장 곡선: deep-check.js 평균 점수(r5/10/20/40/80). 위쪽 이름표가 잘리지 않게 여백 둠. */
 function drawChart() {
   const svg = document.getElementById('chart'); if (!svg) return;
   const R = [5, 10, 20, 40, 80], B = [.43, .52, .53, .53, .53], C = [.24, .40, .58, .71, .76];
-  const x = r => 40 + Math.log(r / 5) / Math.log(16) * 740, y = v => 330 - v * 380;
+  const x = r => 40 + Math.log(r / 5) / Math.log(16) * 760, y = v => 380 - v * 380;
   const line = (d, c, w) => `<polyline fill="none" stroke="${c}" stroke-width="${w}" points="${R.map((r, i) => x(r) + ',' + y(d[i])).join(' ')}"/>`;
-  svg.innerHTML = `<line x1="30" y1="330" x2="790" y2="330" stroke="#111" stroke-width="3"/>` +
+  svg.innerHTML = `<line x1="30" y1="380" x2="810" y2="380" stroke="#111" stroke-width="3"/>` +
     line(B, '#bbb', 8) + line(C, '#111', 10) +
-    `<text x="790" y="${y(.53) + 44}" font-size="30" font-weight="700" fill="#999" text-anchor="end">다 공유</text>` +
-    `<text x="790" y="${y(.76) - 22}" font-size="30" font-weight="800" fill="#111" text-anchor="end">옆 사람만</text>` +
-    `<text x="40" y="358" font-size="26" fill="#777">5라운드</text><text x="790" y="358" font-size="26" fill="#777" text-anchor="end">80라운드</text>`;
+    `<text x="800" y="${y(.53) + 46}" font-size="30" font-weight="700" fill="#999" text-anchor="end">단톡방 팀</text>` +
+    `<text x="800" y="${y(.76) - 24}" font-size="30" font-weight="800" fill="#111" text-anchor="end">골목 팀</text>` +
+    `<text x="40" y="410" font-size="26" fill="#777">5라운드</text><text x="800" y="410" font-size="26" fill="#777" text-anchor="end">80라운드</text>`;
 }
-/** 6장 점: 다 공유는 전부 같은 색(1종), 옆 사람만은 7색(7종). */
-function drawDots() {
-  const pal = ['#d62f28', '#f2a516', '#2f9e44', '#1c7ed6', '#ae3ec9', '#111', '#fff'];
-  const put = (id, k) => { document.getElementById(id).innerHTML = Array.from({ length: 10 }, (_, i) => `<i style="background:${k === 1 ? '#111' : pal[i % k]}"></i>`).join(''); };
-  put('dotsB', 1); put('dotsC', 7);
+
+/* 지형도: 이해를 돕는 그림(논문 그림 아님). 봉우리 여러 개 = 울퉁불퉁한 문제. 진할수록 높은 점수. */
+const PEAKS = [ { x: .74, y: .26, h: 1.0, s: .11 }, { x: .24, y: .30, h: .62, s: .13 }, { x: .32, y: .74, h: .70, s: .12 },
+  { x: .76, y: .76, h: .55, s: .10 }, { x: .52, y: .50, h: .42, s: .08 }, { x: .10, y: .62, h: .38, s: .07 } ];
+/** (x,y) 높이: 봉우리들 중 가장 높은 값(봉우리끼리 골짜기로 나뉨). */
+function height(x, y) { return Math.max(...PEAKS.map(p => p.h * Math.exp(-((x - p.x) ** 2 + (y - p.y) ** 2) / (2 * p.s * p.s)))); }
+/** 캔버스에 지형도를 7단계 회색으로 그리고 점(선수)을 찍는다. */
+function drawLand(id, dots, marks) {
+  const c = document.getElementById(id); if (!c) return;
+  const g = c.getContext('2d'), W = c.width, H = c.height, img = g.createImageData(W, H);
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const v = Math.min(.999, height(i / W, j / H)), lv = Math.floor(v * 7) / 6, k = Math.round(242 - lv * (242 - 17)), o = (j * W + i) * 4;
+    img.data[o] = img.data[o + 1] = img.data[o + 2] = k; img.data[o + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  (dots || []).forEach(([x, y]) => { g.beginPath(); g.arc(x * W, y * H, 9, 0, 7); g.fillStyle = '#d62f28'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#fff'; g.stroke(); });
+  (marks || []).forEach(([x, y, t]) => { g.font = '800 28px Pretendard, sans-serif'; g.fillStyle = '#fff'; g.strokeStyle = '#111'; g.lineWidth = 6; g.textAlign = 'center';
+    g.strokeText(t, x * W, y * H); g.fillText(t, x * W, y * H); });
 }
-drawChart(); drawDots(); keepOne();
+/** 작은 흔들림이 있는 점 무리(고정 씨앗이라 매번 같은 그림). */
+function cluster(cx, cy, n, r, seed) { let s = seed; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  return Array.from({ length: n }, () => [cx + (rnd() - .5) * r, cy + (rnd() - .5) * r]); }
+
+function drawLands() {
+  drawLand('land4', [], [[.74, .1, '가장 높은 봉우리'], [.32, .93, '작은 봉우리']]);
+  drawLand('landB', cluster(.32, .74, 14, .12, 7));
+  drawLand('landC', [...cluster(.32, .74, 4, .14, 3), ...cluster(.24, .30, 3, .14, 5), ...cluster(.74, .27, 4, .12, 11), ...cluster(.76, .76, 2, .1, 13), ...cluster(.52, .5, 1, .05, 17)]);
+}
+
+document.fonts.ready.then(() => { drawChart(); drawLands(); keepOne(); });
 </script>
 </body>
 </html>
