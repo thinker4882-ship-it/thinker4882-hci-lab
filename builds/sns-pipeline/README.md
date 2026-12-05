@@ -52,3 +52,5 @@
 - 방향 전환: **잘 먹히는 형식을 먼저 배우고, 내 통찰을 그 형식에 맞춰 쓰게 한다.** 형식과 피드백은 `style-guide.md`에 쌓는다.
 - 인스타 캐러셀·릴스(음성: Higgsfield 또는 voicestudio)도 후보로 올림.
 - v2: `drafts/02-ramen-v2.md` (라면 대전, 훅 후보 3개 + 캐러셀 10장).
+- v3: `drafts/03-ramen-thread-split.md` (본문은 궁금증까지, 답은 가리기, 풀이는 댓글 3개 / 논문과 사람 실험의 차이 → 절반만 따라 하기로 조정).
+- 릴스 음성 후보 VoiceStudio(debpalash/VoiceStudio): 앱은 AGPL-3.0, 기본 음성 모델(OmniVoice) 가중치는 비상업(CC-BY-NC). 개인 채널 실험엔 괜찮지만 수익화하면 모델 라이선스 다시 확인. 한국어 품질은 직접 시험 전까지 모름.
