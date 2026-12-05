@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>라면 대전 캐러셀 — 9장 '통째로 vs 절반만' 재료 아이콘판 (시안)</title>
+<!-- 글꼴: Pretendard (OFL). 재료 아이콘은 윈도우 기본 이모지 글꼴(Segoe UI Emoji)로 그린다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  /* 본편 9장(네모 칸)과 같은 내용을 재료 8가지로. 넣은 재료 = 컬러, 뺀 재료 = 흐린 회색 점선 칸.
+     1등과 다른 재료 4가지: 치즈·버섯·만두 넣기, 고추 빼기. 절반만 = 그중 2가지(치즈 넣기, 고추 빼기)만 따라 함 */
+  :root { --ink: #111; --sub: #555; --red: #d62f28; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #ddd; font-family: Pretendard, "Malgun Gothic", sans-serif; color: var(--ink); }
+  .slide { width: 1080px; height: 1350px; margin: 0 auto; background: #fff; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 26px; padding: 80px 70px; text-align: center; }
+  p { font-size: 40px; line-height: 1.45; word-break: keep-all; letter-spacing: -0.02em; }
+  b { font-weight: 800; }
+  .red { color: var(--red); font-weight: 800; }
+  .sub { color: var(--sub); font-size: 28px; }
+
+  .bowl { display: grid; grid-template-columns: 170px auto; gap: 12px 18px; align-items: center; text-align: left; }
+  .bowl > span { font-size: 28px; font-weight: 800; }
+  .ings { display: flex; gap: 10px; }
+  .ing { width: 92px; height: 104px; border: 3px solid var(--ink); border-radius: 12px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 2px; position: relative; }
+  .ing em { font-style: normal; font-size: 48px; line-height: 1.1; font-family: "Segoe UI Emoji", "Apple Color Emoji", sans-serif; }
+  .ing small { font-size: 19px; font-weight: 700; }
+  .ing.off { border: 3px dashed #bbb; color: #bbb; }
+  .ing.off em { filter: grayscale(1); opacity: .25; }
+  .ing.diff { outline: 5px solid var(--red); outline-offset: 3px; }
+  .ing.diff::after { content: attr(data-act); position: absolute; top: -26px; left: 50%; transform: translateX(-50%); background: var(--red);
+    color: #fff; font-size: 17px; font-weight: 800; padding: 1px 8px; border-radius: 6px; white-space: nowrap; }
+
+  .vs { display: flex; flex-direction: column; gap: 22px; width: 940px; }
+  .box { border: 4px solid #999; padding: 22px 26px 24px; text-align: left; display: flex; flex-direction: column; gap: 14px; }
+  .box.yes { border-color: var(--red); }
+  .box h3 { font-size: 32px; font-weight: 800; }
+  .box h3 small { font-size: 24px; font-weight: 600; color: var(--sub); margin-left: 10px; }
+  .box p { font-size: 30px; line-height: 1.4; }
+  .box .ings { gap: 8px; margin-top: 18px; }
+  .box .ing { width: 84px; height: 96px; }
+  .box .ing em { font-size: 42px; }
+</style>
+</head>
+<body>
+<section class="slide">
+  <p><b>1등 라면을 봤을 때, 어떻게 따라 하나</b><br><span class="sub">재료 8가지 · 흐린 칸 = 안 넣음</span></p>
+  <div class="bowl">
+    <span>내 라면</span><div class="ings" data-bits="10110010" data-vs="11011110"></div>
+    <span>1등 라면</span><div class="ings" data-bits="11011110" data-vs="10110010"></div>
+  </div>
+  <p class="sub" style="margin-top:-4px">빨간 테 = 나와 다른 재료 4가지 (치즈·버섯·만두를 넣고, 고추를 뺌)</p>
+  <div class="vs">
+    <div class="box">
+      <h3>통째로 <small>게임 속 선수 (논문 시뮬레이션도 같음)</small></h3>
+      <div class="ings" data-bits="11011110" data-vs="10110010" data-tag="1"></div>
+      <p>4가지 <b>전부</b> 따라 함 → 1등과 똑같은 라면.<br>다 이러면 <b>모두 같은 라면 한 종류만 남음.</b></p>
+    </div>
+    <div class="box yes">
+      <h3>절반만 <small>사람처럼: 참고는 하되 그대로 다 따라 하진 않음</small></h3>
+      <div class="ings" data-bits="11010010" data-vs="10110010" data-tag="1"></div>
+      <p><b>2가지만</b> 따라 해 봄(치즈 넣기, 고추 빼기). 버섯·만두는 내 방식대로.<br>→ <span class="red">내 라면 조각이 남아서, 공유해도 서로 조금씩 다름.</span></p>
+    </div>
+  </div>
+  <p style="font-size:36px">그래서 단톡방 팀을 '절반만' 따라 하게 바꿔 봄. <span class="red">결과는…</span></p>
+</section>
+<script>
+/** 재료 칸: data-bits(1=넣음). data-vs와 다르면 빨간 테, data-tag가 있으면 '넣음/뺌' 꼬리표. */
+const ING = [['🥚', '계란'], ['🧀', '치즈'], ['🌶️', '고추'], ['🧅', '양파'], ['🍄', '버섯'], ['🥟', '만두'], ['🦐', '새우'], ['🌽', '옥수수']];
+document.querySelectorAll('.ings').forEach(el => {
+  const a = el.dataset.bits, v = el.dataset.vs, tag = el.dataset.tag;
+  el.innerHTML = ING.map(([e, n], i) => {
+    const on = a[i] === '1', diff = v && v[i] !== a[i];
+    const cls = `ing${on ? '' : ' off'}${diff ? ' diff' : ''}${diff && !tag ? ' notag' : ''}`;
+    return `<div class="${cls}"${tag && diff ? ` data-act="${on ? '넣음' : '뺌'}"` : ''}><em>${e}</em><small>${n}</small></div>`;
+  }).join('');
+});
+</script>
+<style>.ing.notag::after { display: none; }</style>
+</body>
+</html>
