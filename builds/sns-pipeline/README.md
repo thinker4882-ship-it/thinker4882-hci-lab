@@ -56,3 +56,5 @@
 - 릴스 음성 후보 VoiceStudio(debpalash/VoiceStudio): 앱은 AGPL-3.0, 기본 음성 모델(OmniVoice) 가중치는 비상업(CC-BY-NC). 개인 채널 실험엔 괜찮지만 수익화하면 모델 라이선스 다시 확인. 한국어 품질은 직접 시험 전까지 모름.
 - 캐러셀 v0 (12/5): `carousel/ramen.html`(10장, 1080×1350) → `sh carousel/render.sh`로 `carousel/out/ramen-01~10.png`. 게시글 문구는 `carousel/caption.md`. 그림은 라면 대전 에셋 재사용, 수치는 라면 대전 README(지형 200개) 그대로.
   - 판별 지도: 장마다 `ramen.html`의 `<section>` 하나(주석에 장 번호). 6장 곡선 = `drawChart()`, 7장 그릇 = `drawBowls()`, 장 번호·한 장만 보기 = `setupSlides()`.
+- 캐러셀 v1 (12/5): 참고 패턴(style-guide 4-1)대로 두 벌. ① 흰 바탕 만평형 `carousel/ramen-manpyeong.html`(10장, 음슴체·말풍선·빨강 하나) / ② 사진 매거진형 `carousel/ramen-magazine.html`(9장, 그림 꽉 채움·주황 하나). 4장은 '그래프' 대신 "'갇힌다'가 무슨 말인지 감이 안 왔다"로 고치고 6장에서 그 뜻을 풂. `sh carousel/render.sh <이름> <장 수>`로 PNG.
+  - 한계: 게임 그림 원본이 520px라 ②에서 크게 키우면 살짝 흐림. 게시 전 고해상도로 다시 뽑기.
