@@ -1,0 +1,21 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>게임 경기 화면 캡처용</title>
+<!-- 캐러셀에 넣을 '경기 중계' 화면을 뽑기 위한 보조 페이지. 게임 파일은 건드리지 않고 iframe 안에서 경기를 빨리 감아 R라운드에 멈춘다.
+     Edge를 --allow-file-access-from-files 로 열어야 iframe 안 스크립트에 손이 닿는다. 사용: race.html?r=30 -->
+<style>html,body{margin:0;background:#0d1636}iframe{border:0;width:1100px;height:1300px;display:block}</style>
+<iframe id="g" src="../../../../docs/04-ramen-battle/index.html"></iframe>
+<script>
+/** 게임 안에서 예상 팀을 고르고 빨리 감기로 경기를 돌린 뒤, 정한 라운드에서 일시정지한다. */
+const R = +new URLSearchParams(location.search).get('r') || 30;
+document.getElementById('g').onload = () => {
+  const w = document.getElementById('g').contentWindow;
+  setTimeout(() => {
+    w.eval("prepareLandscape(); bet='B'; fast=true; startRace();");
+    const t = setInterval(() => {
+      const lbl = w.document.getElementById('roundLbl').textContent;
+      if (+lbl.match(/\d+/)[0] >= R) { w.eval('paused=true'); clearInterval(t); }
+    }, 20);
+  }, 800);
+};
+</script>
