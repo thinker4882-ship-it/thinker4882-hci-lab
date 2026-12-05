@@ -109,22 +109,29 @@
   .lands figcaption { margin-top: 12px; font-size: 32px; font-weight: 800; }
   .lands figcaption small { display: block; font-size: 26px; font-weight: 600; color: var(--sub); }
 
-  /* 8장: 통째로 vs 절반만 */
-  .recipe { display: grid; grid-template-columns: 190px auto; gap: 14px 22px; align-items: center; text-align: left; }
-  .recipe span { font-size: 28px; font-weight: 700; }
-  .cells { display: flex; gap: 16px; }
-  .cells i { width: 50px; height: 50px; border: 3px solid var(--line); display: block; }
-  .cells i.on { background: #111; }
-  .cells i.diff { outline: 4px solid var(--red); outline-offset: 3px; }
+  /* 9장: 통째로 vs 절반만 — 1등과 다른 재료 4가지만 카드로 (재료 아이콘은 윈도우 기본 이모지 글꼴) */
+  .cards { display: flex; gap: 18px; justify-content: center; }
+  .card { width: 170px; border: 3px solid var(--ink); border-radius: 16px; padding: 16px 0 12px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .card em { font-style: normal; font-size: 72px; line-height: 1.1; font-family: "Segoe UI Emoji", "Apple Color Emoji", sans-serif; }
+  .card small { font-size: 28px; font-weight: 800; }
+  .card .act { font-size: 24px; font-weight: 800; color: #fff; background: var(--ink); border-radius: 8px; padding: 2px 12px; margin-top: 4px; }
+  .box .cards { justify-content: flex-start; gap: 14px; }
+  .box .card { width: 150px; padding: 10px 0 8px; }
+  .box .card em { font-size: 52px; }
+  .box .card small { font-size: 24px; }
+  .box .card .act { font-size: 21px; }
+  .card.took { border-color: var(--red); outline: 4px solid var(--red); }
+  .card.took .act { background: var(--red); }
+  .card.kept { border: 3px dashed #bbb; }
+  .card.kept em { filter: grayscale(1); opacity: .3; }
+  .card.kept small { color: #aaa; }
+  .card.kept .act { background: #fff; color: #888; border: 2px solid #bbb; }
   .vs { display: flex; flex-direction: column; gap: 26px; width: 920px; }
   .box { border: 4px solid #999; padding: 26px 32px 28px; text-align: left; display: flex; flex-direction: column; gap: 16px; }
   .box.yes { border-color: var(--red); }
   .box h3 { font-size: 32px; font-weight: 800; }
   .box h3 small { font-size: 25px; font-weight: 600; color: var(--sub); margin-left: 10px; }
   .box p { font-size: 31px; line-height: 1.4; }
-  .box .row { display: flex; align-items: center; gap: 22px; }
-  .box .row .cells { gap: 12px; }
-  .box .row .cells i { width: 36px; height: 36px; }
 
   /* 9장 */
   .bars { width: 840px; display: flex; flex-direction: column; gap: 26px; text-align: left; }
@@ -248,27 +255,24 @@
   <p>왜 다를까? 게임 속 선수는 <span class="red">1등 답을 통째로 베낌.</span><br>사람은 남의 답을 보고 <u>얼마나 가져올지 스스로 정함.</u></p>
 </section>
 
-<!-- 9. 통째로 vs 절반만: 같은 상황, 다른 베끼기 (yomagazine 비교형 참고) -->
-<section class="slide" style="gap:28px">
-  <p><b>1등 레시피를 봤을 때, 어떻게 따라 하나</b><br><span class="sub">칸 하나 = 재료 스위치 하나 (넣음 ■ / 뺌 □)</span></p>
-  <div class="recipe">
-    <span>내 레시피</span><div class="cells" data-bits="1011001010" data-vs="1101100111"></div>
-    <span>1등 레시피</span><div class="cells" data-bits="1101100111" data-vs="1011001010"></div>
-  </div>
-  <p class="sub" style="margin-top:-12px">빨간 테 = 나와 다른 칸 6개 · 아래 상자에선 바꾼 칸</p>
+<!-- 9. 통째로 vs 절반만: 1등과 다른 재료 4가지만 (비교 칸 32개 → 12개, yomagazine 비교형 참고) -->
+<section class="slide" style="gap:22px;padding-top:60px;padding-bottom:60px">
+  <p><b>1등 라면을 봤을 때, 어떻게 따라 하나</b></p>
+  <p style="font-size:34px">1등 라면은 내 라면이랑 <b>딱 4가지</b>가 다름<br><span class="sub">나머지 재료는 똑같음</span></p>
+  <div class="cards" id="diff"></div>
   <div class="vs">
     <div class="box">
       <h3>통째로 <small>게임 속 선수 (논문 시뮬레이션도 같음)</small></h3>
-      <div class="row"><div class="cells" data-bits="1101100111" data-vs="1011001010"></div><p>다른 6칸을 <b>전부</b> 바꿈</p></div>
-      <p>→ 1등과 똑같아짐. 다 이러면 <b>레시피가 1종만 남음.</b></p>
+      <div class="cards" data-take="1111"></div>
+      <p><b>4개 중 4개</b> 다 따라 함 → 1등과 똑같은 라면.<br>다 이러면 <b>모두 같은 라면 한 종류만 남음.</b></p>
     </div>
     <div class="box yes">
       <h3>절반만 <small>사람처럼: 참고는 하되 그대로 다 따라 하진 않음</small></h3>
-      <div class="row"><div class="cells" data-bits="1111101110" data-vs="1011001010"></div><p>다른 6칸 중 <b>3칸만</b> 바꿔 봄</p></div>
-      <p>→ <b class="red">내 레시피 조각이 남음.</b> 공유는 해도<br>한 번에 똑같아지지 않으니 다양성이 천천히 줄어듦.</p>
+      <div class="cards" data-take="1001"></div>
+      <p><b>4개 중 2개</b>만 따라 해 봄. 나머지는 내 방식대로.<br>→ <span class="red">내 라면 조각이 남아서, 공유해도 서로 조금씩 다름.</span></p>
     </div>
   </div>
-  <p>그래서 단톡방 팀을 '절반만' 따라 하게 바꿔 봄. <span class="red">결과는…</span></p>
+  <p style="font-size:36px">그래서 단톡방 팀을 '절반만' 따라 하게 바꿔 봄. <span class="red">결과는…</span></p>
 </section>
 
 <!-- 10. 결과: 평균 점수 막대 + 남은 레시피 (80라운드, 지형 200개) -->
@@ -338,11 +342,13 @@ function drawBubbles() {
   });
 }
 
-/** 8장 레시피 칸: data-bits(1=넣음), data-vs가 있으면 다른 칸에 빨간 테. */
-function drawCells() {
-  document.querySelectorAll('.cells').forEach(c => {
-    const a = c.dataset.bits, v = c.dataset.vs;
-    c.innerHTML = [...a].map((x, i) => `<i class="${x === '1' ? 'on' : ''}${v && v[i] !== x ? ' diff' : ''}"></i>`).join('');
+/** 9장 재료 카드: 1등과 다른 4가지. data-take(1=따라 함, 0=내 방식 유지)로 상자 속 카드를 그린다. */
+const DIFF = [['🧀', '치즈', '+ 넣기', '따라 넣음'], ['🍄', '버섯', '+ 넣기', '따라 넣음'], ['🥟', '만두', '+ 넣기', '따라 넣음'], ['🌶️', '고추', '− 빼기', '따라 뺌']];
+function drawCards() {
+  const card = ([e, n, a], cls = '', act = a) => `<div class="card ${cls}"><em>${e}</em><small>${n}</small><span class="act">${act}</span></div>`;
+  const top = document.getElementById('diff'); if (top) top.innerHTML = DIFF.map(d => card(d)).join('');
+  document.querySelectorAll('[data-take]').forEach(el => {
+    el.innerHTML = DIFF.map((d, i) => el.dataset.take[i] === '1' ? card(d, 'took', d[3]) : card(d, 'kept', '내 방식')).join('');
   });
 }
 
@@ -360,7 +366,7 @@ function drawDots() {
   }
 }
 
-document.fonts.ready.then(() => { drawChart(); drawBubbles(); drawCells(); drawDots(); keepOne(); });
+document.fonts.ready.then(() => { drawChart(); drawBubbles(); drawCards(); drawDots(); keepOne(); });
 </script>
 </body>
 </html>
