@@ -206,7 +206,7 @@
 <div class="ui" id="note">📒 0</div>
 <div id="exp"><img id="expImg" alt=""><div class="bar"><i id="expBar"></i></div><button id="expOut">나가기</button></div>
 <div id="start"><div><h1>꿈의 들판</h1><p>낙원 서비스 · 2장 (17판)</p><p>눌러서 시작 (소리가 나요)</p><p style="font-size:14px">WASD·방향키 이동 · 끌어서 둘러보기 · E 말 걸기 · C 카메라 · F/스페이스 찍기</p><button id="jump" style="font:inherit;margin-top:14px;padding:6px 16px;border-radius:16px;border:2px solid #9cd8c8;background:#f3fffb;color:#2f5b78">방 사진 다음부터 하기</button> <button id="jump15" style="font:inherit;margin-top:14px;padding:6px 16px;border-radius:16px;border:2px solid #f0a8c0;background:#fff5f8;color:#2f5b78">대면 끝 다음부터 (15판)</button> <button id="jump16" style="font:inherit;margin-top:14px;padding:6px 16px;border-radius:16px;border:2px solid #c0a8f0;background:#f8f5ff;color:#2f5b78">추격부터 (16판)</button> <button id="jump16u" style="font:inherit;margin-top:14px;padding:6px 16px;border-radius:16px;border:2px solid #888;background:#f4f4f4;color:#2f5b78">지하부터 (16판)</button> <button id="jump17" style="font:inherit;margin-top:14px;padding:6px 16px;border-radius:16px;border:2px solid #d8b060;background:#fffaf0;color:#2f5b78">지하 끝부터 (17판)</button></div></div>
-<div id="tix" style="display:none;position:absolute;left:50%;top:6%;transform:translateX(-50%) rotate(-3deg);z-index:8;width:min(70%,460px);pointer-events:none"><img src="img/ch2-tickets.png" alt="" style="width:100%"></div>
+<div id="tix" style="display:none;position:absolute;left:50%;top:6%;transform:translateX(-50%) rotate(-3deg);z-index:8;width:min(70%,460px);pointer-events:none"><img src="img/ch2-tickets.png" alt="" style="width:100%"><div style="position:absolute;inset:0;display:flex;justify-content:space-around;align-items:center;padding:0 9%;font-family:Jua,sans-serif;color:#7a2a2a;text-align:center;font-size:clamp(9px,1.9vmin,15px);line-height:1.35"><span>낙원 서비스<br><b style="font-size:1.4em">하이라이트 코스</b><br>서커스 공연 · 1인</span><span>낙원 서비스<br><b style="font-size:1.4em">하이라이트 코스</b><br>서커스 공연 · 1인</span></div></div>
 <div id="end"><div>여기까지<br><span style="font-size:.6em;opacity:.7">다음은 다음 판에서</span></div></div>
 <div id="dp"><div id="dphud"><span id="dpstep"></span><div id="dpbar"><i id="dpfill"></i></div><span id="dptime"></span></div><div id="dpstage"></div><div id="dptoast"></div><div id="dpflash"></div></div>
 <div id="loaderr"></div>
@@ -505,6 +505,8 @@ const COLOR = {'나': '#6aaee0', '서아': '#f08fa8', '하루': '#6cc3a0', '유�
 const FACE = {'하루': 'haru', '유리': 'yuri'};
 async function say(who, text, cut = false){   // cut: 말이 끊김 → 끝나자마자 다음 줄로
   S.face = mode === 'field' && FACE[who] ? PEOPLE[FACE[who]] : null;   // 하루가 말하면 하루를 봄 (11/29 정웅)
+  if(who === '???' && S.done.has('collapse') && !S.done.has('haru_free')) S.face = PEOPLE.haru;   // 15판: 본래 실체가 말할 때도 하루를 봄 (12/6 정웅: 하루가 안 보임)
+  if(who === '단장' && S.out) S.face = {mesh: RINGM};
   const t = $('talk'); t.style.display = 'block'; t.className = 'ui' + (who === '???' ? ' ghost' : who === '문서' ? ' doc' : '');
   if(who === '문서') addPaper(text);   // 대사창과 별도로 종이 한 장에 줄이 쌓임 (문서 내용은 비밀 대본에만 있음)
   $('who').textContent = who; $('who').style.background = COLOR[who] || '#9ab'; $('choices').innerHTML = ''; $('next').style.display = 'none';
@@ -559,8 +561,8 @@ const EV = {
   // 15판 (왜 표 2b-1·2b-5)
   async haru_break(){ S.freeze = true; warpOn(); await glitch(900); },
   world_break(){ $('gl').style.filter = 'saturate(.5) hue-rotate(-25deg) contrast(1.2)'; scene.fog.color.set(0xb0a0c0); HEMI.color.set(0xc0a0b0); glitch(1500); },
-  haru_wake(){ S.freeze = false; warpOff(); glitch(1800); },   // 본래 실체는 일그러짐 없이 또렷하게
-  haru_back(){ const fl = $('flash'); fl.style.transition = 'none'; fl.style.opacity = 1; setTimeout(() => { fl.style.transition = 'opacity .8s'; fl.style.opacity = 0; }, 60); SFX.chime(); },
+  haru_wake(){ S.freeze = false; warpOff(); PEOPLE.haru.mesh.material.map = HARU_TRUE; glitch(1800); },   // 웃음이 벗겨진 얼굴 (12/6 힉스필드)   // 본래 실체는 일그러짐 없이 또렷하게
+  haru_back(){ PEOPLE.haru.mesh.material.map = PEOPLE.haru.t0; const fl = $('flash'); fl.style.transition = 'none'; fl.style.opacity = 1; setTimeout(() => { fl.style.transition = 'opacity .8s'; fl.style.opacity = 0; }, 60); SFX.chime(); },
 };
 /** knot 하나 실행 */
 async function knot(name){
@@ -598,7 +600,7 @@ function tickX(dt){
 }
 /** 주민 사진 얼굴: 1 = 웃는 채로 눈물, 2 = 공포·절망, 3 = 텅 빈 눈 (12/5 힉스필드, 원본과 같은 자세) */
 const FACES = {};
-const MASK = tex('img/ch2-yuri-mask.png');
+const MASK = tex('img/ch2-yuri-mask.png'), HARU_TRUE = tex('img/ch2-haru-true.png');
 /** 유리: 웃는 얼굴 그대로 오른쪽 눈에서 눈물 한 방울 */
 const TEAR = (() => { const c = document.createElement('canvas'), t = new THREE.CanvasTexture(c), img = new Image(); t.encoding = THREE.sRGBEncoding;
   img.onload = () => { c.width = img.naturalWidth; c.height = img.naturalHeight; const x = c.getContext('2d'), k = img.naturalWidth / 688; x.drawImage(img, 0, 0); x.scale(k, k);
@@ -1195,7 +1197,7 @@ const UGP = [], BEADS = [], UGL = [];
   floorM.map = tile('img/ch2-ug-floor.png', 2, LEN / 4.5); floorM.color.set(0x9a9aa0);   // 바닥은 조금 어둡게
   const ce = new THREE.Mesh(f.geometry, new THREE.MeshLambertMaterial({map: tile('img/ch2-ug-ceil.png', 1, LEN / W)})); ce.rotation.x = Math.PI / 2; ce.position.set(0, H, f.position.z); UG.add(ce);   // 천장 관이 길 따라 안쪽으로
   for(const s of [-1, 1]){ const w = new THREE.Mesh(new THREE.PlaneGeometry(LEN, H), wall); w.rotation.y = -s * Math.PI / 2; w.position.set(s * W / 2, H / 2, -LEN / 2 + 3); UG.add(w); }
-  const end = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshLambertMaterial({map: tex('img/ch2-ug-end.png'), emissive: 0x220a16})); end.position.set(0, H / 2, -LEN + 3); UG.add(end);
+  const end = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshLambertMaterial({map: tex('img/ch2-ug-end.png')})); end.position.set(0, H / 2, -LEN + 3); UG.add(end);   // 12/6 정웅: 분홍 빛이 부자연스러워 뺌
   UG.add(new THREE.AmbientLight(0x50586a, .35));
   for(let z = -2; z > -60; z -= 11){ const l = new THREE.PointLight(0xffd9a8, .9, 13, 2); l.position.set(0, 3.6, z); UG.add(l); UGL.push(l);
     const bulb = new THREE.Mesh(new THREE.SphereGeometry(.08, 6, 4), new THREE.MeshBasicMaterial({color: 0xffe6c0})); bulb.position.copy(l.position); UG.add(bulb); }
@@ -1213,7 +1215,7 @@ const UGP = [], BEADS = [], UGL = [];
   // 길 끝: 우리 둘의 자리
   const seats = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 2.8 * 688 / 1024), new THREE.MeshLambertMaterial({map: tex('img/ch2-ug-seats.png'), transparent: true, alphaTest: .5}));
   seats.geometry.translate(0, 2.8 * 688 / 1024 / 2, 0); seats.position.set(0, 0, -57.5); UG.add(seats);
-  const sl = new THREE.PointLight(0xffb0d0, 1.4, 7, 2); sl.position.set(0, 3.2, -56); UG.add(sl); }
+  const sl = new THREE.PointLight(0xffe2c4, 1.2, 7, 2); sl.position.set(0, 3.2, -56); UG.add(sl); }
 let ugHum = null;
 /** 지하로: 축제 소리를 끊고 낮은 기계음 + 숨소리 + 기기에서 새는 같은 짧은 노래(되풀이) */
 function goUnder(){
@@ -1251,14 +1253,14 @@ function signTex(text, bg, fg, w = 512, h = 128){
   x.fillStyle = bg; x.fillRect(0, 0, w, h); x.fillStyle = fg; x.font = `bold ${h * .48}px "Jua", sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, w / 2, h / 2 + 4);
   const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; }
 // 지하 오른쪽 벽 끝의 출구 문 (우리 자리를 지나야 보이게 표지는 처음엔 꺼져 있음)
-const EXIT_SIGN = new THREE.MeshBasicMaterial({map: signTex('출구 →', '#0f7a3c', '#e8ffe8'), color: 0x223322});
+const EXIT_SIGN = new THREE.MeshBasicMaterial({map: tex('img/ch2-exit-sign.png'), transparent: true, alphaTest: .4, color: 0x333333});   // 비상구 그림(힉스필드, 글자 없음)
 { const door = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 2.3), new THREE.MeshLambertMaterial({color: 0x4a4e55})); door.position.set(4.48, 1.15, -54.5); door.rotation.y = -Math.PI / 2; UG.add(door);
-  const sg = new THREE.Mesh(new THREE.PlaneGeometry(1.2, .3), EXIT_SIGN); sg.position.set(4.46, 2.65, -54.5); sg.rotation.y = -Math.PI / 2; UG.add(sg); }
+  const sg = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .62), EXIT_SIGN); sg.position.set(4.46, 2.65, -54.5); sg.rotation.y = -Math.PI / 2; UG.add(sg); }
 
 /* ── 밖: 밤, 불빛 길, 천막 ── */
 const OUT = new THREE.Scene(); OUT.background = new THREE.Color(0x0b0d1a); OUT.fog = new THREE.Fog(0x0b0d1a, 12, 48);
 const LAMPS = [], TENT_Z = -35;
-let TENT, RINGM, TENT_L;
+let TENT, RINGM, TENT_L, SHUT;
 { OUT.add(new THREE.HemisphereLight(0x6070a0, 0x101418, .45));
   const g = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.MeshLambertMaterial({color: 0x2a3326})); g.rotation.x = -Math.PI / 2; OUT.add(g);
   const road = new THREE.Mesh(new THREE.PlaneGeometry(3, 34), new THREE.MeshLambertMaterial({color: 0x5a4a3a})); road.rotation.x = -Math.PI / 2; road.position.set(0, .01, -15); OUT.add(road);
@@ -1270,8 +1272,14 @@ let TENT, RINGM, TENT_L;
   for(const sx of [-.8, .8]){ const p = new THREE.Mesh(new THREE.BoxGeometry(.2, 2.6, .3), fm); p.position.set(sx, 1.3, z); OUT.add(p); }
   const top = new THREE.Mesh(new THREE.BoxGeometry(1.8, .2, .3), fm); top.position.set(0, 2.6, z); OUT.add(top);
   const dk = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 2.5), new THREE.MeshBasicMaterial({color: 0x050505})); dk.position.set(0, 1.25, z + .1); dk.rotation.y = Math.PI; OUT.add(dk);   // 문 안은 깜깜
-  const back = new THREE.Mesh(new THREE.PlaneGeometry(2.4, .6), new THREE.MeshBasicMaterial({map: signTex('🎪 서커스 입구', '#b8302e', '#fff3d6')})); back.position.set(0, 3.15, z - .02); back.rotation.y = Math.PI; OUT.add(back);   // 나를 보는 면 (밖에서 돌아보면 보임)
-  const front = new THREE.Mesh(new THREE.PlaneGeometry(2.4, .6), new THREE.MeshBasicMaterial({map: signTex('출구', '#0f7a3c', '#e8ffe8')})); front.position.set(0, 3.15, z + .02); OUT.add(front);
+  // 12/6 정웅: '서커스 입구'라고 쓰면 거기로 들어가라는 뜻이 됨 → 글자 없이, 돌아보면 문이 닫혀 있고 길가 비상구 표지가 천막 쪽을 가리킴
+  SHUT = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 2.5), new THREE.MeshLambertMaterial({color: 0x6a6e75})); SHUT.geometry.translate(0, -1.25, 0); SHUT.position.set(0, 2.5, z - .12); SHUT.rotation.y = Math.PI; SHUT.scale.y = .001; OUT.add(SHUT);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 2.4), fm); pole.position.set(-2.5, 1.2, -6); OUT.add(pole);
+  const ex = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .62), new THREE.MeshBasicMaterial({map: tex('img/ch2-exit-sign.png'), transparent: true, alphaTest: .4})); ex.position.set(-2.42, 2.3, -6); ex.rotation.y = Math.PI / 2; OUT.add(ex);   // 화살표 = 천막 쪽
+  // 뒷배경: 밤 유원지 (천막 뒤 허허벌판 대신, 12/6 정웅)
+  const bt = tex('img/ch2-out-bg.png'); bt.wrapS = THREE.RepeatWrapping; bt.repeat.x = -2;
+  const bg = new THREE.Mesh(new THREE.CylinderGeometry(50, 50, 37, 48, 1, true, Math.PI - 1.75, 3.5), new THREE.MeshBasicMaterial({map: bt, side: THREE.BackSide, fog: false, color: 0x9a9ab0}));
+  bg.position.set(0, 10.5, -8); OUT.add(bg);
   // 길가 등: 처음엔 꺼져 있다가 안내 뒤 천막 쪽으로 차례로 켜짐
   for(let k = 0; k < 7; k++) for(const s of [-1, 1]){ const zz = -2 - k * 4.2, post = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 1.6), fm); post.position.set(s * 2, .8, zz); OUT.add(post);
     const b = new THREE.Mesh(new THREE.SphereGeometry(.13, 8, 6), new THREE.MeshBasicMaterial({color: 0x333333})); b.position.set(s * 2, 1.7, zz); OUT.add(b); LAMPS.push(b); }
@@ -1283,8 +1291,8 @@ let TENT, RINGM, TENT_L;
   const st = new THREE.Mesh(new THREE.BoxGeometry(.8, 1, .5), new THREE.MeshLambertMaterial({color: 0x7a2a2a})); st.position.set(0, .5, -29.6); OUT.add(st);
   const tk = new THREE.Mesh(new THREE.PlaneGeometry(.7, .47), new THREE.MeshBasicMaterial({map: tex('img/ch2-tickets.png'), transparent: true, alphaTest: .4})); tk.rotation.x = -Math.PI / 2.6; tk.position.set(0, 1.05, -29.55); OUT.add(tk);
   // 단장 (처음엔 숨김)
-  RINGM = new THREE.Mesh(new THREE.PlaneGeometry(2.3 * .672, 2.3), new THREE.MeshBasicMaterial({map: tex('img/ch2-ringmaster.png'), transparent: true, alphaTest: .5, color: 0xdddddd}));
-  RINGM.geometry.translate(0, 1.15, 0); RINGM.position.set(0, 0, TENT_Z + 1.2); RINGM.visible = false; OUT.add(RINGM); }
+  RINGM = new THREE.Mesh(new THREE.PlaneGeometry(2.8 * .672, 2.8), new THREE.MeshBasicMaterial({map: tex('img/ch2-ringmaster.png'), transparent: true, alphaTest: .5}));
+  RINGM.geometry.translate(0, 1.4, 0); RINGM.position.set(0, 0, TENT_Z + 3.4); RINGM.visible = false; OUT.add(RINGM); }   // 12/6 정웅: 잘 안 보임 → 크게, 천막 앞으로
 let waltz = null;
 /** 천막에서 새어 나오는 왈츠 (다가갈수록 커짐, 조가 살짝 어긋남) */
 function waltzOn(){ if(waltz) return; const N = [392, 494, 587, 494, 440, 554, 659, 554]; let i = 0;
@@ -1309,7 +1317,8 @@ function outTick(){
     $('end').firstChild.innerHTML = '2장 끝<br><span style="font-size:.6em;opacity:.7">다음은 3장 · 서커스</span>'; clearInterval(waltz); finish(); })(); }
 }
 /** 돌아봄: 천천히 뒤를 봄 */
-EV.look_back = async () => { const y0 = me.yaw; for(let k = 1; k <= 30; k++){ me.yaw = y0 + Math.PI * (k / 30) ** .8; me.pitch = .02 + .12 * k / 30; await sleep(33); } };
+EV.look_back = async () => { const y0 = me.yaw; for(let k = 1; k <= 30; k++){ me.yaw = y0 + Math.PI * (k / 30) ** .8; me.pitch = .02 + .12 * k / 30; await sleep(33); }
+  for(let k = 1; k <= 12; k++){ SHUT.scale.y = k / 12; await sleep(30); } tone(80, .5, 'square', .07); tone(60, .7, 'sawtooth', .05, .05); };   // 나온 문이 쾅 닫힘
 EV.ticket = () => { $('tix').style.display = 'block'; SFX.blip(); };
 EV.tent_light = () => { TENT.material.color.set(0xffffff); TENT_L.intensity = 2; SFX.chime(); };
 EV.ringmaster_show = () => { RINGM.visible = true; tone(110, 1.5, 'sawtooth', .03); tone(131, 1.5, 'sawtooth', .025); };
