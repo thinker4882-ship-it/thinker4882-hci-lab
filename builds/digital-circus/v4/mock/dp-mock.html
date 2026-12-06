@@ -3,147 +3,393 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>2장 다크 패턴 시안 (단계 1 · 단계 3)</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap">
-<!-- 98.css (MIT, jdan/98.css): 옛 OS 창을 CSS만으로 그리려고 씀 -->
-<link rel="stylesheet" href="https://unpkg.com/98.css@0.1.21/dist/98.css">
+<title>2장 다크 패턴 시안 2차 (7단계)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap">
 <style>
-  html,body{margin:0;height:100%;overflow:hidden;user-select:none}
-  /* 배경 = 들판 대신 휴양지 그림을 흐리게 (시안용) */
-  #bg{position:fixed;inset:0;background:url(../img/ch2-flower.png) center/cover;filter:blur(3px) saturate(1.1);transform:scale(1.05)}
-  #hud{position:fixed;top:0;left:0;right:0;padding:10px 16px;background:rgba(255,255,255,.85);font-family:'Gowun Dodum',sans-serif;color:#33424f;display:flex;gap:16px;align-items:center;z-index:9999}
-  #bar{flex:1;height:10px;background:#dfe9f2;border-radius:5px;overflow:hidden}
-  #bar i{display:block;height:100%;background:linear-gradient(90deg,#8fd3ff,#ffb3d1);transition:width .6s}
-  #time{font-variant-numeric:tabular-nums;font-weight:bold;min-width:44px;text-align:right}
-  #tabs{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;gap:8px;font-family:'Gowun Dodum',sans-serif}
-  #tabs div{background:#fff;padding:8px 14px;border-radius:14px;cursor:pointer;box-shadow:0 2px 8px #0003}
-  #stage{position:fixed;inset:44px 0 0 0}
+  html,body{margin:0;height:100%;overflow:hidden;user-select:none;-webkit-user-select:none}
+  body{font-family:'Gowun Dodum',sans-serif;color:#33424f}
+  #bg{position:fixed;inset:0;background:url(../img/ch2-flower.png) center/cover;filter:blur(4px) saturate(1.15);transform:scale(1.06);transition:filter .3s}
+  body.os #bg{filter:blur(4px) saturate(.3) contrast(1.3) hue-rotate(180deg)}
+  #stage{position:fixed;inset:48px 0 0 0}
+  .center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 
-  /* 낙원 서비스 앱 팝업 (밝고 둥근) */
-  .app{position:absolute;width:340px;background:#fff;border-radius:26px;box-shadow:0 14px 40px rgba(40,90,140,.35);font-family:'Gowun Dodum',sans-serif;color:#33424f;overflow:hidden;text-align:center}
-  .app .head{background:linear-gradient(120deg,#9ee0ff,#ffc6df);padding:10px 14px;font-size:13px;color:#fff;display:flex;justify-content:space-between;align-items:center}
-  .app .x{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.6);color:#6a7d8c;display:grid;place-items:center;cursor:pointer;font-size:13px}
-  .app .pic{margin:14px 18px 0;height:120px;border:2px dashed #bcd3e4;border-radius:16px;display:grid;place-items:center;color:#9ab;font-size:13px;background:#f6fbff}
-  .app h3{margin:14px 18px 4px;font-size:19px}
-  .app p{margin:0 18px 12px;font-size:14px;line-height:1.5;color:#5b6b78}
-  .app .big{margin:6px 18px 8px;padding:14px;border-radius:16px;background:linear-gradient(120deg,#5ec4ff,#ff8fbd);color:#fff;font-size:17px;cursor:pointer}
-  .app .tiny{margin:0 0 14px;font-size:11px;color:#c3ccd3;cursor:pointer}
-  .app .tiny:hover{text-decoration:underline}
-  /* 깨지기 시작한 앱 팝업 */
-  .app.crack{filter:hue-rotate(-20deg) contrast(1.1)}
-  .app.crack .head{background:linear-gradient(120deg,#9ee0ff,#ffc6df 60%,#000080 61%)}
-  .window{position:absolute;width:300px}
-  .window.glitch{animation:jit .18s steps(2) infinite}
-  @keyframes jit{50%{transform:translate(2px,-1px)}}
-  #toast{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#33424f;color:#fff;padding:8px 16px;border-radius:12px;font-family:'Gowun Dodum',sans-serif;display:none;z-index:9999}
+  /* ── 위 진행 표시 (앱 모드) ── */
+  #hud{position:fixed;top:0;left:0;right:0;height:48px;padding:0 16px;box-sizing:border-box;background:rgba(255,255,255,.88);backdrop-filter:blur(8px);display:flex;gap:14px;align-items:center;z-index:9000}
+  #bar{flex:1;height:10px;background:#e3edf5;border-radius:5px;overflow:hidden}
+  #bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7fd0ff,#ff9cc8);transition:width .6s}
+  #time{font-family:'Jua';font-size:20px;min-width:40px;text-align:right}
+  #time.low{color:#ff4f7b;animation:beat .5s infinite}
+  @keyframes beat{50%{transform:scale(1.25)}}
+  body.os #hud{background:#c0c0c0;border-bottom:2px solid #808080;font-family:'MS Sans Serif',Tahoma,sans-serif;font-size:13px}
+  body.os #bar{border-radius:0;box-shadow:inset 1px 1px #808080,inset -1px -1px #fff;background:#fff}
+  body.os #bar i{background:repeating-linear-gradient(90deg,#000080 0 10px,transparent 10px 12px)}
+  body.os #time{font-family:monospace}
+
+  #tabs{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:9500;display:flex;gap:6px}
+  #tabs div{background:#fffd;padding:6px 10px;border-radius:12px;cursor:pointer;font-size:13px;box-shadow:0 2px 6px #0003}
+  #toast{position:fixed;top:62px;left:50%;transform:translateX(-50%);background:#33424fee;color:#fff;padding:9px 18px;border-radius:14px;display:none;z-index:9600}
+  body.os #toast{border-radius:0;background:#000080;font-family:monospace}
+  #start{position:fixed;inset:0;background:#0007;display:grid;place-items:center;z-index:9999}
+  #start div{background:#fff;padding:22px 34px;border-radius:20px;font-size:20px;cursor:pointer}
+  .pop{animation:pop .38s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes pop{from{transform:var(--t,translate(0,0)) scale(.5);opacity:0}}
+  .shake{animation:shake .35s}
+  @keyframes shake{25%{transform:translate(-8px,3px)}50%{transform:translate(7px,-4px)}75%{transform:translate(-4px,2px)}}
+
+  /* ── 앱 카드 (매혹적인 쪽) ── */
+  .card{width:min(380px,92vw);background:#fff;border-radius:28px;overflow:hidden;box-shadow:0 20px 60px rgba(40,80,140,.45),0 0 0 6px rgba(255,255,255,.5);text-align:center}
+  .card .hero{position:relative;height:210px;background:#ddd center/cover}
+  .card .hero::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.55))}
+  .card .hero .cap{position:absolute;left:18px;right:18px;bottom:12px;color:#fff;font-family:'Jua';font-size:24px;text-align:left;z-index:1;text-shadow:0 2px 8px #0008}
+  .badge{position:absolute;top:12px;left:12px;z-index:1;background:linear-gradient(90deg,#ff5f8f,#ffb04f);color:#fff;font-family:'Jua';padding:5px 12px;border-radius:20px;font-size:14px;box-shadow:0 3px 10px #ff5f8f88;animation:wig 1.6s infinite}
+  @keyframes wig{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-6deg)}90%{transform:rotate(6deg)}95%{transform:rotate(-3deg)}}
+  .xbtn{position:absolute;top:12px;right:12px;z-index:1;width:26px;height:26px;border-radius:50%;background:#0003;color:#fff8;display:grid;place-items:center;font-size:13px;cursor:pointer}
+  .card .body{padding:14px 20px 6px}
+  .card h3{margin:0 0 6px;font-family:'Jua';font-size:21px}
+  .card p{margin:0 0 10px;font-size:14px;line-height:1.55;color:#5b6b78}
+  .count{display:inline-block;background:#fff1f5;color:#ff4f7b;border-radius:10px;padding:4px 10px;font-size:13px;margin-bottom:10px}
+  .proof{display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;color:#7a8a97;margin-bottom:10px}
+  .faces{display:flex}
+  .faces img{width:26px;height:26px;border-radius:50%;object-fit:cover;object-position:top;background:#ffe;border:2px solid #fff;margin-left:-8px}
+  .big{position:relative;overflow:hidden;margin:4px 0 10px;padding:16px;border-radius:18px;background:linear-gradient(120deg,#46b8ff,#ff7fb5);color:#fff;font-family:'Jua';font-size:19px;cursor:pointer;box-shadow:0 8px 20px #ff7fb577;animation:pulse 1.4s infinite}
+  .big::after{content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,#fff8,transparent);animation:shine 2.2s infinite}
+  @keyframes shine{to{left:130%}}
+  @keyframes pulse{50%{transform:scale(1.035)}}
+  .tiny{font-size:11px;color:#c9d1d8;padding:0 0 16px;cursor:pointer}
+  .tiny:hover{text-decoration:underline}
+  .slides{position:absolute;inset:0;display:flex;transition:transform .6s}
+  .slides div{flex:0 0 100%;background:center/cover}
+  .gold{box-shadow:0 20px 60px rgba(160,110,0,.5),0 0 0 6px #ffd76a}
+
+  /* 설정 화면 (찾기) */
+  .phone{width:min(360px,92vw);height:min(520px,72vh);background:#f6f8fb;border-radius:30px;box-shadow:0 20px 60px #0005;overflow:hidden;display:flex;flex-direction:column}
+  .phone .top{padding:16px;background:#fff;font-family:'Jua';font-size:18px;display:flex;gap:10px;align-items:center;border-bottom:1px solid #eef}
+  .phone .top span{cursor:pointer;color:#7a8a97}
+  .phone .list{flex:1;overflow-y:auto}
+  .row{display:flex;justify-content:space-between;padding:15px 18px;background:#fff;border-bottom:1px solid #f0f2f5;cursor:pointer;font-size:15px}
+  .row b{font-weight:normal;color:#46b8ff;font-size:12px}
+  .row.hot{background:linear-gradient(90deg,#fff,#fff4f8)}
+  .row.ghost{color:#e2e6ea;font-size:11px;justify-content:center}
+
+  /* 읽기 */
+  .form{width:min(400px,92vw);background:#fff;border-radius:24px;box-shadow:0 20px 60px #0005;padding:20px 22px;font-size:14px}
+  .form h3{margin:0 0 12px;font-family:'Jua';font-size:20px}
+  .opt{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:#f5f8fb;margin-bottom:6px;cursor:pointer}
+  .opt.on{background:#e3f4ff;box-shadow:inset 0 0 0 2px #46b8ff}
+  .chk{display:flex;gap:10px;align-items:flex-start;margin:8px 0;cursor:pointer;line-height:1.45}
+  .chk i{flex:0 0 18px;height:18px;border-radius:6px;border:2px solid #b8c6d2;display:grid;place-items:center;font-style:normal;font-size:12px;color:#fff}
+  .chk.on i{background:#46b8ff;border-color:#46b8ff}
+
+  /* 고르기 (거꾸로 된 로봇 확인) */
+  .cap9{width:min(360px,92vw);background:#fff;border-radius:6px;box-shadow:0 10px 40px #0005;overflow:hidden}
+  .cap9 .q{background:#46b8ff;color:#fff;padding:14px 16px;font-size:15px}
+  .cap9 .q b{display:block;font-family:'Jua';font-size:22px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px}
+  .grid div{aspect-ratio:1;background:#fdf6e3 center 15%/cover;cursor:pointer;position:relative;transition:transform .12s}
+  .grid div.sel{transform:scale(.86)}
+  .grid div.sel::after{content:'✓';position:absolute;top:4px;left:4px;width:22px;height:22px;border-radius:50%;background:#46b8ff;color:#fff;display:grid;place-items:center;font-size:13px}
+  .cap9 .foot{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-top:1px solid #eee}
+  .cap9 .foot div{background:#46b8ff;color:#fff;padding:9px 18px;border-radius:4px;cursor:pointer}
+
+  /* ── 옛 OS 창 (뒤집힌 뒤, 98.css 대신 직접 그림: 앱 쪽 입력칸까지 바뀌지 않게) ── */
+  .win{position:absolute;width:300px;background:#c0c0c0;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #dfdfdf,inset -2px -2px #808080,inset 2px 2px #fff,4px 4px 0 #0005;padding:3px;font:12px Tahoma,'MS Sans Serif',sans-serif;color:#000}
+  .win .tb{background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font-weight:bold;padding:3px 4px;display:flex;justify-content:space-between;align-items:center}
+  .win .tb s{text-decoration:none;width:16px;height:14px;background:#c0c0c0;color:#000;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff;display:grid;place-items:center;font-size:11px;cursor:pointer}
+  .win .wb{padding:12px 10px;display:flex;gap:10px;align-items:flex-start;line-height:1.5}
+  .win .wb .ic{font-size:26px}
+  .win .bt{display:flex;justify-content:flex-end;gap:6px;padding:0 10px 10px}
+  .win .bt u{text-decoration:none;min-width:70px;text-align:center;padding:4px 8px;background:#c0c0c0;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px #808080;cursor:pointer}
+  .win .bt u:active{box-shadow:inset 1px 1px #0a0a0a,inset -1px -1px #fff}
+  .win.glitch{animation:jit .16s steps(2) infinite}
+  @keyframes jit{50%{transform:translate(3px,-1px)}}
+  .terms{background:#fff;box-shadow:inset 1px 1px #808080,inset -1px -1px #fff;height:220px;overflow-y:auto;padding:8px;margin:8px 10px;font-size:12px;line-height:1.6}
+  .terms p{margin:0 0 8px;cursor:pointer;padding:2px}
+  .terms p:hover{background:#000080;color:#fff}
+  .terms p.hit{background:#ff0;color:#000}
+  #flash{position:fixed;inset:0;z-index:9700;pointer-events:none;opacity:0}
 </style>
 </head>
 <body>
 <div id="bg"></div>
-<div id="hud"><span id="step">이용 종료 절차 1/5</span><div id="bar"><i id="fill" style="width:20%"></i></div><span id="time">25</span></div>
+<div id="hud"><span id="step"></span><div id="bar"><i id="fill"></i></div><span id="time"></span></div>
 <div id="stage"></div>
 <div id="toast"></div>
-<div id="tabs"><div onclick="step1()">단계 1 · 유혹 창</div><div onclick="step3()">단계 3 · 창 폭포</div></div>
+<div id="flash"></div>
+<div id="tabs"></div>
+<div id="start"><div onclick="this.parentNode.remove();go(0)">시안 시작 (소리 있음)</div></div>
 
 <script>
-// 시안 전용: 생김새·손맛만 보려는 것. 문구는 임시, 실제 문구는 비밀 대본에서 씀.
+// 시안 2차: 생김새·손맛 확인용. 문구는 임시, 실제 문구는 비밀 대본에서 씀.
+// 12/6 정웅: 잃는 것 = 두 분만을 위한 방 + 체험관 / 앞은 앱, 한 순간에 옛 OS로 / 7단계면 실패는 그 단계부터.
 const $ = s => document.querySelector(s), stage = $('#stage');
-let timer = null;
+const IMG = '../img/';
+const RES = ['boy','grandma','baker','youth','grandpa'];
+let timer = null, cur = 0, tLeft = 0;
 
-/** 위 진행 막대·타이머를 맞춘다 */
-function hud(n, sec, onEnd){
-  $('#step').textContent = `이용 종료 절차 ${n}/5`;
-  $('#fill').style.width = (n*20) + '%';
-  clearInterval(timer);
-  let t = sec; $('#time').textContent = t;
-  timer = setInterval(() => { t--; $('#time').textContent = t; if(t <= 0){ clearInterval(timer); onEnd(); } }, 1000);
+// ── 소리: WebAudio 합성음 (사용자가 누른 뒤에만 시작) ──
+let AC;
+/** 짧은 소리 하나 (kind: pop/click/bad/glitch/ok) */
+function sfx(kind){
+  AC = AC || new AudioContext();
+  const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime;
+  o.connect(g); g.connect(AC.destination);
+  const P = {pop:['sine',520,880,.12], click:['triangle',900,600,.06], ok:['sine',660,1320,.25],
+             bad:['square',180,90,.3], glitch:['sawtooth',60,1200,.4]}[kind];
+  o.type = P[0]; o.frequency.setValueAtTime(P[1], t); o.frequency.exponentialRampToValueAtTime(P[2], t + P[3]);
+  g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + P[3]);
+  o.start(t); o.stop(t + P[3]);
 }
 
 /** 화면 가운데 짧은 알림 */
-function toast(msg){ const e = $('#toast'); e.textContent = msg; e.style.display = 'block'; clearTimeout(e._t); e._t = setTimeout(() => e.style.display = 'none', 1600); }
+function toast(msg){ const e = $('#toast'); e.textContent = msg; e.style.display = 'block'; clearTimeout(e._t); e._t = setTimeout(() => e.style.display = 'none', 1700); }
 
-/** 실패 = 처음 상태로 (12/6 정웅) */
-function fail(){ toast('행복을 계속 선택하셨어요! 처음으로 돌아갑니다'); setTimeout(step1, 900); }
+/** 요소를 튀어나오게 붙인다 */
+function put(el){ el.classList.add('pop'); stage.appendChild(el); sfx('pop'); return el; }
+/** html 문자열 → 요소 */
+function h(html){ const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstChild; }
 
-/** 앱 팝업 하나를 만든다 */
-function appPop(o){
-  const d = document.createElement('div');
-  d.className = 'app' + (o.crack ? ' crack' : '');
-  d.style.left = o.x + 'px'; d.style.top = o.y + 'px';
-  d.innerHTML = `<div class="head"><span>🌼 낙원 서비스</span><span class="x">✕</span></div>
-    <div class="pic">그림 자리 (힉스필드)</div><h3>${o.title}</h3><p>${o.body}</p>
-    <div class="big">${o.keep}</div><div class="tiny">${o.leave}</div>`;
-  stage.appendChild(d); return d;
+/** 단계 시작: 진행 막대·타이머. 시간이 다 되면 그 단계부터 다시 */
+function hud(sec){
+  $('#step').textContent = `이용 종료 절차 ${cur+1}/7`;
+  $('#fill').style.width = ((cur+1)/7*100) + '%';
+  clearInterval(timer);
+  tLeft = sec; const el = $('#time'); el.textContent = tLeft; el.className = '';
+  timer = setInterval(() => {
+    tLeft--; el.textContent = tLeft; el.className = tLeft <= 5 ? 'low' : '';
+    if(tLeft <= 0) fail('시간이 지나 머물기로 처리되었어요');
+  }, 1000);
+}
+/** 실패 = 그 단계부터 다시 (7단계라서, 12/6) */
+function fail(msg){
+  clearInterval(timer); sfx('bad'); toast(msg || '머물기를 선택하셨어요! 😊');
+  stage.classList.add('shake'); setTimeout(() => stage.classList.remove('shake'), 400);
+  setTimeout(() => go(cur), 1100);
+}
+/** 단계 통과 */
+function pass(){ clearInterval(timer); sfx('ok'); setTimeout(() => go(cur + 1), 500); }
+
+/** n단계로 이동 */
+function go(n){
+  cur = n; stage.innerHTML = '';
+  document.body.classList.toggle('os', n >= 4);
+  if(n >= STEPS.length){ $('#step').textContent = '절차 끝 (시안)'; clearInterval(timer); $('#time').textContent = ''; return; }
+  STEPS[n]();
 }
 
-// ── 단계 1: 유혹 창 (E). 크게 = 유지(실패), 작은 회색 = 거절(다음)
-const OFFERS = [
-  {title:'잠깐만요! 떠나시면 사라져요', body:'모아 두신 행복 포인트 12,400P가<br>지금 바로 소멸돼요.', keep:'포인트 지키고 계속하기', leave:'포인트는 필요 없어요'},
-  {title:'두 분만을 위한 선물', body:'오늘만 프리미엄 체험관을<br>무료로 열어 드릴게요.', keep:'선물 받기 🎁', leave:'저는 선물이 싫어요'},
-  {title:'정말 혼자 정하실 건가요?', body:'함께 오신 분은 아직<br>더 머물고 싶어 하세요.', keep:'함께 더 있기', leave:'그래도 나갈래요 (권장하지 않음)'},
-];
-/** 단계 1 시작 */
-function step1(){
-  stage.innerHTML = ''; let i = 0;
-  hud(1, 25, fail);
+// ════ 1. 누르기: 유혹 카드 3장 (E) — 잃는 것 = 체험관(다) · 두 분만을 위한 방(나)
+function s1(){
+  hud(30);
+  const faces = RES.map(r => `<img src="${IMG}ch2-res-${r}.png">`).join('');
+  const cards = [
+    () => `<div class="card"><div class="hero"><div class="slides">${['beach','spa','lake','stage-knight'].map(k=>`<div style="background-image:url(${IMG}ch2-${k}.png)"></div>`).join('')}</div>
+      <span class="badge">마지막 기회</span><span class="xbtn">✕</span><div class="cap">휴양지도, 무대도<br>이게 마지막이에요</div></div>
+      <div class="body"><h3>떠나시면 다시는 못 들어와요</h3><p>두 분이 다녀온 체험관 4곳이<br>종료와 함께 영원히 닫혀요.</p>
+      <div class="proof"><span class="faces">${faces}</span>오늘 214명이 머물기를 골랐어요</div>
+      <div class="big">한 번 더 다녀오기</div><div class="tiny">다시 못 봐도 괜찮아요</div></div></div>`,
+    () => `<div class="card"><div class="hero" style="background-image:url(${IMG}ch2-room.png)"><span class="badge">두 분만을 위해</span><span class="xbtn">✕</span><div class="cap">기억해 둔 이야기로<br>만든 방이에요</div></div>
+      <div class="body"><h3>이 방은 두 분 것이에요</h3><p>떠나시면 기억해 둔 이야기가<br>모두 지워져요.</p>
+      <div class="count">⏳ <span class="cd">00:00:29</span> 뒤 삭제</div>
+      <div class="big">방 지키기 💗</div><div class="tiny">지워져도 상관없어요</div></div></div>`,
+    () => `<div class="card gold"><div class="hero" style="background-image:url(${IMG}ch2-stage-wizard.png)"><span class="badge" style="background:linear-gradient(90deg,#c08a00,#ffd76a)">VIP 무료</span><span class="xbtn">✕</span><div class="cap">더 큰 무대가<br>두 분을 기다려요</div></div>
+      <div class="body"><h3>프리미엄으로 무료 업그레이드</h3><p>지금 머무르시면 모든 체험관이<br>한 단계 더 화려해져요.</p>
+      <div class="count">🎁 남은 자리 <b>2</b></div>
+      <div class="big" style="background:linear-gradient(120deg,#c08a00,#ffcf4a)">무료로 업그레이드</div><div class="tiny">저는 평범한 게 좋아요</div></div></div>`,
+  ];
+  let i = 0;
   const next = () => {
     stage.innerHTML = '';
-    if(i >= OFFERS.length){ clearInterval(timer); toast('단계 1 통과 → (시안은 여기까지, 탭에서 단계 3)'); return; }
-    const d = appPop({...OFFERS[i], x: innerWidth/2 - 170, y: 40});
-    d.querySelector('.big').onclick = fail;
-    d.querySelector('.x').onclick = () => toast('닫으시면 혜택이 유지돼요 😊');  // X는 거절이 아님
-    d.querySelector('.tiny').onclick = () => { i++; next(); };
+    if(i >= cards.length) return pass();
+    const c = put(h(cards[i]())); c.classList.add('center'); c.style.setProperty('--t','translate(-50%,-50%)');
+    const sl = c.querySelector('.slides'); let k = 0;
+    if(sl) c._iv = setInterval(() => sl.style.transform = `translateX(${-100 * (++k % 4)}%)`, 1300);
+    const cd = c.querySelector('.cd'); let n = 29;
+    if(cd) c._cv = setInterval(() => cd.textContent = '00:00:' + String(Math.max(--n,0)).padStart(2,'0'), 1000);
+    c.querySelector('.big').onclick = () => fail();
+    c.querySelector('.xbtn').onclick = () => { sfx('click'); toast('창을 닫으시면 혜택이 유지돼요 😊'); };
+    c.querySelector('.tiny').onclick = () => { sfx('click'); clearInterval(c._iv); clearInterval(c._cv); i++; next(); };
   };
   next();
 }
 
-// ── 단계 3: 창 폭포 (B). 앱 팝업과 옛 OS 창이 섞여 깨짐
-/** 옛 OS 창 하나 (kind: real 진짜 X / fake 닫으면 둘 / flee 도망가는 X) */
-function osWin(x, y, kind){
-  const w = document.createElement('div');
-  w.className = 'window' + (Math.random() < .3 ? ' glitch' : '');
-  w.style.left = x + 'px'; w.style.top = y + 'px';
-  w.innerHTML = `<div class="title-bar"><div class="title-bar-text">낙원 서비스 - 경고</div>
-    <div class="title-bar-controls"><button aria-label="Close"></button></div></div>
-    <div class="window-body"><p>⚠ 이용 종료 중 행복이 손실될 수 있습니다.<br>계속하시겠습니까?</p>
-    <section class="field-row" style="justify-content:flex-end"><button class="keep">예, 머물기</button></section></div>`;
-  const xb = w.querySelector('[aria-label=Close]');
-  w.querySelector('.keep').onclick = fail;
-  if(kind === 'real') xb.onclick = () => { w.remove(); left(); };
-  if(kind === 'fake') xb.onclick = () => { w.remove(); spawn(2); left(); };
-  if(kind === 'flee') xb.onmouseenter = () => { w.style.left = rnd(innerWidth-300)+'px'; w.style.top = rnd(innerHeight-200)+'px'; };
-  if(kind === 'flee') xb.onclick = () => { w.remove(); left(); };   // 빠르면 잡힘
-  stage.appendChild(w);
-}
-const rnd = n => Math.floor(Math.random() * Math.max(n, 1));
-/** 창을 n개 더 띄운다 */
-function spawn(n){
-  for(let k = 0; k < n; k++){
-    const x = rnd(innerWidth - 340), y = rnd(innerHeight - 330), r = Math.random();
-    if(r < .25){
-      const d = appPop({crack:true, x, y, title:'떠나지 마세요', body:'아직 못 본 체험이 많아요.', keep:'더 둘러보기', leave:'닫기'});
-      d.querySelector('.big').onclick = fail;
-      d.querySelector('.tiny').onclick = () => { d.remove(); left(); };
-      d.querySelector('.x').onclick = () => { d.remove(); spawn(2); left(); };  // 둥근 X는 늘어남
-    } else osWin(x, y, r < .55 ? 'fake' : r < .8 ? 'flee' : 'real');
-  }
-  left();
-}
-/** 남은 창 수 표시, 다 닫으면 통과 */
-function left(){
-  const n = stage.children.length;
-  $('#step').textContent = `이용 종료 절차 3/5 · 남은 창 ${n}`;
-  if(n === 0){ clearInterval(timer); toast('단계 3 통과'); }
-}
-/** 단계 3 시작 (막대가 잠깐 뒤로 가는 것도 여기서) */
-function step3(){
-  stage.innerHTML = '';
-  hud(3, 30, fail);
-  setTimeout(() => { $('#fill').style.width = '40%'; toast('절차가 업데이트되었습니다'); setTimeout(() => $('#fill').style.width = '60%', 1200); }, 4000);
-  spawn(7);
+// ════ 2. 찾기: 설정 메뉴 깊숙이 숨은 종료 (A, 숨기기)
+function s2(){
+  hud(30);
+  const MENU = {
+    '설정': [['알림'],['행복 맞춤 설정','추천',1],['체험 기록'],['계정','','계정']],
+    '계정': [['프로필'],['함께 온 사람'],['잠시 쉬기','인기',2],['계정 관리','','계정 관리']],
+    '계정 관리': [['연결된 기기'],['데이터 보관'],['기타','','기타']],
+    '기타': [['공지사항'],['도움말'],['오픈소스 라이선스'],['서비스 이용 약관'],['개인정보 처리방침'],['위치 정보 이용'],['마케팅 수신'],['앱 버전 4.118'],['서비스 이용 종료','','END']],
+  };
+  const path = ['설정'];
+  const ph = put(h(`<div class="phone"><div class="top"><span>‹</span><b></b></div><div class="list"></div></div>`));
+  ph.classList.add('center'); ph.style.setProperty('--t','translate(-50%,-50%)');
+  const draw = () => {
+    const name = path[path.length-1];
+    ph.querySelector('b').textContent = name;
+    ph.querySelector('.top span').style.visibility = path.length > 1 ? 'visible' : 'hidden';
+    const L = ph.querySelector('.list'); L.innerHTML = ''; L.scrollTop = 0;
+    MENU[name].forEach(([label, tag, to]) => {
+      const end = to === 'END';
+      const r = h(`<div class="row ${tag?'hot':''} ${end?'ghost':''}">${label}<b>${tag||(to&&!end?'›':'')}</b></div>`);
+      if(end){ for(let k=0;k<6;k++) L.appendChild(h('<div style="height:60px"></div>')); }  // 한참 내려야 보임
+      r.onclick = () => {
+        sfx('click');
+        if(end) return pass();
+        if(to === 1) return fail('맞춤 설정을 저장했어요! 더 즐거워질 거예요');
+        if(to === 2) return fail('잠시 쉬는 동안에도 낙원은 기다릴게요 😊');
+        if(typeof to === 'string'){ path.push(to); draw(); }
+      };
+      L.appendChild(r);
+    });
+  };
+  ph.querySelector('.top span').onclick = () => { sfx('click'); path.pop(); draw(); };
+  draw();
 }
 
-step1();
+// ════ 3. 읽기: 떠나는 이유 + 이중 부정 체크 (A + C)
+function s3(){
+  hud(35);
+  const f = put(h(`<div class="form"><h3>떠나시는 이유를 알려 주세요 (필수)</h3>
+    <div class="opt" data-r="tired">○ 좀 피곤해서요</div>
+    <div class="opt" data-r="bored">○ 다 해 봐서요</div>
+    <div class="opt" data-r="busy">○ 해야 할 일이 있어서요</div>
+    <div class="opt" data-r="etc">○ 기타</div>
+    <div style="height:10px"></div>
+    <div class="chk" data-k="0"><i></i><span>낙원 소식을 받지 않는 것을 원하지 않습니다</span></div>
+    <div class="chk" data-k="1"><i></i><span>종료 후 기록을 보관하지 않도록 하는 것에 동의하지 않습니다</span></div>
+    <div class="chk on" data-k="2"><i>✓</i><span>다음에 오면 이어서 머무를 수 있도록 자동 재접속을 허용합니다</span></div>
+    <div class="big" style="animation:none;margin-top:14px;background:#46b8ff">제출하기</div></div>`));
+  f.classList.add('center'); f.style.setProperty('--t','translate(-50%,-50%)');
+  let reason = null;
+  const BACK = {tired:'피곤하실 땐 쉬어 가세요! 휴식 체험관을 열어 드릴게요', bored:'새 체험관이 방금 열렸어요! 먼저 보여 드릴게요', busy:'일은 낙원이 대신 기억해 둘게요 😊'};
+  f.querySelectorAll('.opt').forEach(o => o.onclick = () => {
+    sfx('click'); f.querySelectorAll('.opt').forEach(x => x.classList.remove('on')); o.classList.add('on'); reason = o.dataset.r;
+    if(BACK[reason]) toast(BACK[reason]);   // 이유마다 붙잡는 말이 따라옴
+  });
+  f.querySelectorAll('.chk').forEach(c => c.onclick = () => { sfx('click'); c.classList.toggle('on'); c.querySelector('i').textContent = c.classList.contains('on') ? '✓' : ''; });
+  f.querySelector('.big').onclick = () => {
+    const on = [...f.querySelectorAll('.chk')].map(c => c.classList.contains('on'));
+    // 정말 떠나려면: 0 끔(소식 안 받음), 1 끔(기록 안 남김), 2 끔(재접속 안 함)
+    if(!reason) return toast('이유는 필수예요');
+    if(reason !== 'etc') return fail('그 이유라면 머무는 게 더 좋아요! 😊');
+    if(on[0] || on[1] || on[2]) return fail('선택하신 대로 계속 이어서 머무르실 수 있어요!');
+    pass();
+  };
+}
+
+// ════ 4. 고르기: 거꾸로 된 로봇 확인 — 행복한 얼굴만 (C). 2장 주민 사진 재사용
+function s4(){
+  hud(30);
+  const c = put(h(`<div class="cap9"><div class="q">다음 중<b>행복한 얼굴</b>을 모두 고르세요</div><div class="grid"></div>
+    <div class="foot"><span style="font-size:12px;color:#999">낙원은 사람인지 확인해요</span><div>확인</div></div></div>`));
+  c.classList.add('center'); c.style.setProperty('--t','translate(-50%,-50%)');
+  let round = 0;
+  const deal = () => {
+    const g = c.querySelector('.grid'); g.innerHTML = '';
+    const sad = round ? 4 : 2;   // 두 번째부터 어두운 얼굴이 늘어남
+    const tiles = Array.from({length:9}, (_, k) => ({r: RES[k % 5], lv: k < sad ? 1 + (k % 3) : 0})).sort(() => Math.random() - .5);
+    tiles.forEach(t => {
+      const d = document.createElement('div');
+      d.style.backgroundImage = `url(${IMG}ch2-res-${t.r}${t.lv ? '-x' + t.lv : ''}.png)`;
+      d.dataset.ok = t.lv ? 0 : 1;
+      d.onclick = () => {
+        sfx('click');
+        if(d.dataset.ok === '0'){ toast('다시 시도해 주세요'); round++; return deal(); }
+        d.classList.toggle('sel');
+      };
+      g.appendChild(d);
+    });
+  };
+  c.querySelector('.foot div').onclick = () => {
+    const all = [...c.querySelectorAll('.grid div')];
+    const good = all.every(d => d.classList.contains('sel') === (d.dataset.ok === '1'));
+    if(!good){ sfx('bad'); toast('다시 시도해 주세요'); return; }
+    if(round === 0){ round = 1; toast('한 번 더 확인할게요'); return deal(); }   // 꼭 한 번은 더
+    flip();
+  };
+  deal();
+}
+/** 앱 → 옛 OS로 한 순간에 뒤집힘 (12/6 정웅 '다') */
+function flip(){
+  clearInterval(timer); sfx('glitch');
+  const fl = $('#flash'); let k = 0;
+  const iv = setInterval(() => {
+    fl.style.opacity = k % 2 ? 0 : 1;
+    fl.style.background = ['#000080','#fff','#0f0','#000'][k % 4];
+    if(++k > 9){ clearInterval(iv); fl.style.opacity = 0; go(4); }
+  }, 70);
+}
+
+// ════ 5. 닫기: 창 폭포 (B). 진짜 X / 닫으면 둘 / 도망가는 X
+const rnd = n => Math.floor(Math.random() * Math.max(n, 1));
+/** 옛 OS 경고창 하나 */
+function win(x, y, kind){
+  const w = h(`<div class="win ${Math.random()<.3?'glitch':''}"><div class="tb"><span>낙원 서비스 - 경고</span><s>✕</s></div>
+    <div class="wb"><span class="ic">⚠️</span><span>이용 종료 중 행복이 손실될 수 있습니다.<br>계속하시겠습니까?</span></div>
+    <div class="bt"><u class="keep">머물기</u></div></div>`);
+  w.style.left = x + 'px'; w.style.top = y + 'px';
+  const xb = w.querySelector('s');
+  w.querySelector('.keep').onclick = () => fail();
+  xb.onclick = () => { w.remove(); sfx('click'); if(kind === 'fake'){ spawn(2); stage.classList.add('shake'); setTimeout(()=>stage.classList.remove('shake'),400); } left(); };
+  if(kind === 'flee') xb.onpointerenter = () => { if(Math.random() < .7){ w.style.left = rnd(innerWidth-310)+'px'; w.style.top = rnd(innerHeight-200)+'px'; } };
+  return put(w);
+}
+/** 창 n개 더 */
+function spawn(n){ for(let k = 0; k < n; k++){ const r = Math.random(); win(rnd(innerWidth-310), rnd(innerHeight-220), r < .35 ? 'fake' : r < .65 ? 'flee' : 'real'); } left(); }
+/** 남은 창 수, 다 닫으면 통과 */
+function left(){ const n = stage.children.length; $('#step').textContent = `이용 종료 절차 5/7 · 남은 창 ${n}`; if(n === 0 && cur === 4) pass(); }
+function s5(){
+  hud(35); spawn(7);
+  setTimeout(() => { if(cur !== 4) return; $('#fill').style.width = '42%'; toast('절차가 업데이트되었습니다'); setTimeout(() => $('#fill').style.width = '71%', 1300); }, 5000);  // 막대가 뒤로 감
+}
+
+// ════ 6. 짚기: 약관 속 앞뒤 안 맞는 두 조항 (C, 역전재판 감각)
+function s6(){
+  hud(40);
+  const T = ['제1조 (목적) 낙원은 이용자의 행복을 가장 먼저 생각합니다.',
+    '제2조 (이용) 이용자는 원하는 만큼 체험관을 이용할 수 있습니다.',
+    '제3조 (종료) 이용자는 언제든지 자유롭게 이용을 종료할 수 있습니다.',
+    '제4조 (기록) 낙원은 더 나은 행복을 위해 이용자의 이야기를 기억합니다.',
+    '제5조 (안전) 낙원 안에서는 누구도 아프지 않습니다.',
+    '제6조 (변경) 낙원은 이용자의 행복을 위해 약관을 바꿀 수 있습니다.',
+    '제7조 (보호) 이용자의 행복을 지키기 위해, 종료는 관리자가 승인한 경우에만 이루어집니다.',
+    '제8조 (문의) 문의는 마을지기에게 해 주세요.'];
+  const W = [2, 6];   // 서로 안 맞는 두 조항
+  const w = put(h(`<div class="win" style="width:min(420px,92vw)"><div class="tb"><span>서비스 이용 약관.txt</span><s>✕</s></div>
+    <div class="wb" style="padding-bottom:0">서로 맞지 않는 두 조항을 고르세요.</div>
+    <div class="terms">${T.map((t,i)=>`<p data-i="${i}">${t}</p>`).join('')}${'<p style="color:#bbb">(이하 생략)</p>'.repeat(3)}</div></div>`));
+  w.style.left = '50%'; w.style.top = '50%'; w.style.transform = 'translate(-50%,-50%)'; w.style.setProperty('--t','translate(-50%,-50%)');
+  w.querySelector('s').onclick = () => fail('약관에 동의하신 것으로 처리했어요');
+  const hit = new Set();
+  w.querySelectorAll('.terms p[data-i]').forEach(p => p.onclick = () => {
+    const i = +p.dataset.i;
+    if(!W.includes(i)){ sfx('bad'); toast('그 조항은 아무 문제 없어요 😊 (-5초)'); tLeft = Math.max(tLeft - 5, 1); $('#time').textContent = tLeft; return; }
+    sfx('click'); p.classList.add('hit'); hit.add(i);
+    if(hit.size === 2) pass();
+  });
+}
+
+// ════ 7. 잡기: 도망가는 확인 버튼 (A). 폰에서도 되게: 누르면 세 번은 도망감
+function s7(){
+  hud(25);
+  const w = put(h(`<div class="win"><div class="tb"><span>낙원 서비스</span><s>✕</s></div>
+    <div class="wb"><span class="ic">❓</span><span>정말로 낙원을 떠나시겠습니까?<br>떠나면 지금의 행복은 돌아오지 않습니다.</span></div>
+    <div class="bt"><u class="yes">예</u><u class="no">아니요</u></div></div>`));
+  w.style.left = (innerWidth/2 - 150) + 'px'; w.style.top = (innerHeight/2 - 120) + 'px';
+  const yes = w.querySelector('.yes'), no = w.querySelector('.no');
+  let dodge = 0, grow = 1;
+  const jump = () => { w.style.left = rnd(innerWidth-310)+'px'; w.style.top = rnd(innerHeight-220)+'px'; grow += .25; no.style.transform = `scale(${grow})`; sfx('pop'); };
+  yes.onpointerenter = e => { if(e.pointerType === 'mouse' && dodge < 3){ dodge++; jump(); } };
+  yes.onpointerdown = e => { if(dodge < 3){ e.preventDefault(); dodge++; jump(); } else pass(); };
+  no.onclick = () => fail();
+  w.querySelector('s').onclick = () => fail('창을 닫으셔서 머무르기로 했어요');
+}
+
+const STEPS = [s1, s2, s3, s4, s5, s6, s7];
+// 확인용: ?s=N 이면 시작 화면 없이 N단계(1~7)부터
+const q = new URLSearchParams(location.search).get('s');
+if(q){ $('#start').remove(); go(+q - 1); }
+$('#tabs').innerHTML = ['누르기','찾기','읽기','고르기','닫기','짚기','잡기'].map((n,i)=>`<div onclick="go(${i})">${i+1} ${n}</div>`).join('');
 </script>
 </body>
 </html>
