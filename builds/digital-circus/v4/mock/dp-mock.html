@@ -120,6 +120,10 @@
   .cups{position:relative;height:46px;margin:0 0 12px}
   .cups u{position:absolute;top:4px;width:88px;text-decoration:none;text-align:center;padding:8px 0;background:#c0c0c0;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px #808080;cursor:pointer;transition:left .3s ease-in-out}
   .cups u.hide{background:#000080;color:#fff}
+  .terms .ph{cursor:pointer;padding:1px 2px}
+  .terms .ph:hover{background:#000080;color:#fff}
+  .terms .ph.hit{background:#ff0;color:#000}
+  .terms p:hover{background:none;color:inherit}
 </style>
 </head>
 <body>
@@ -361,41 +365,48 @@ function s5(){
   }
 }
 
-// ════ 6. 짚기: 바뀌는 약관 (12/6 a). 읽는 동안 조항이 슬쩍 바뀜 → 바뀐 조항을 짚기
+// ════ 6. 짚기: 읽고 아이러니한 곳 짚기 (12/6 정웅: 바뀌는 약관은 별로 → 읽고 아이러니 포착). 문구는 임시
 function s6(){
-  hud(50);
-  const T = ['제1조 (목적) 낙원은 이용자의 행복을 가장 먼저 생각합니다.',
-    '제2조 (이용) 이용자는 원하는 만큼 체험관을 이용할 수 있습니다.',
-    '제3조 (종료) 이용자는 언제든지 자유롭게 이용을 종료할 수 있습니다.',
-    '제4조 (기록) 낙원은 더 나은 행복을 위해 이용자의 이야기를 기억합니다.',
-    '제5조 (안전) 낙원 안에서는 누구도 아프지 않습니다.',
-    '제6조 (변경) 낙원은 이용자의 행복을 위해 약관을 바꿀 수 있습니다.',
-    '제7조 (문의) 문의는 마을지기에게 해 주세요.'];
-  // 바뀌는 순서: 점점 나를 가두는 쪽으로 (문구는 임시)
-  const CH = [[2, '제3조 (종료) 이용자는 언제든지 자유롭게 이용 종료를 신청할 수 있습니다.'],
-              [4, '제5조 (안전) 낙원 안에서는 누구도 아프다고 느끼지 않습니다.'],
-              [2, '제3조 (종료) 종료 신청은 이용자의 행복을 위해 관리자가 승인한 경우에만 처리됩니다.']];
-  let k = 0, live = -1;
-  const w = put(h(`<div class="win" style="width:min(440px,94vw)"><div class="tb"><span>서비스 이용 약관.txt</span><s>✕</s></div>
-    <div class="wb" style="padding-bottom:0">약관이 바뀌면 바로 짚어 주세요. (3번)<br><small>※ 낙원은 약관을 바꿀 수 있습니다 (제6조)</small></div>
-    <div class="terms" style="height:auto">${T.map((t,i)=>`<p data-i="${i}">${t}</p>`).join('')}</div></div>`));
+  hud(60);
+  // [ ] 안이 누를 수 있는 구절, * 가 붙은 게 정답(아이러니)
+  const R = [
+    {file:'서비스 이용 약관.txt', ask:'서로 맞지 않는 두 곳을 짚으세요.', need:2, text:[
+      '제1조 [낙원은 이용자의 행복을 가장 먼저 생각합니다.]',
+      '제3조 [*이용자는 언제든지 자유롭게 이용을 종료할 수 있습니다.]',
+      '제4조 [낙원은 더 나은 행복을 위해 이용자의 이야기를 기억합니다.]',
+      '제7조 이용자를 보호하기 위해, [*종료는 관리자가 승인한 경우에만 이루어집니다.]']},
+    {file:'자주 묻는 질문.txt', ask:'이상한 곳을 짚으세요.', need:1, text:[
+      'Q. 낙원은 정말 행복한가요?',
+      'A. 네! [이용자 만족도 100%]를 자랑합니다.',
+      '[(조사 대상: *현재 머물고 있는 이용자)]',
+      'Q. 떠난 사람들은 어떻게 지내나요?',
+      'A. [아직 떠난 분의 이야기는 없어요.] [모두 행복하시니까요.]']},
+    {file:'낙원 공지.txt', ask:'이상한 곳을 짚으세요.', need:1, text:[
+      '[낙원은 누구에게도 머물기를 강요하지 않습니다.]',
+      '[머무는 것은 언제나 이용자의 선택입니다.]',
+      '[다만 종료 절차 중 시간이 지나면 *자동으로 머물기가 선택됩니다.]',
+      '[오늘도 환상적인 하루 되세요!]']},
+  ];
+  let r = 0;
+  const w = put(h(`<div class="win" style="width:min(460px,94vw)"><div class="tb"><span class="fn"></span><s>✕</s></div>
+    <div class="wb ask" style="padding-bottom:0"></div><div class="terms" style="height:auto"></div></div>`));
   w.style.left = '50%'; w.style.top = '50%'; w.style.transform = 'translate(-50%,-50%)'; w.style.setProperty('--t','translate(-50%,-50%)');
-  w.querySelector('s').onclick = () => fail('약관에 동의하신 것으로 처리했어요');
-  const ps = [...w.querySelectorAll('.terms p')];
-  /** 다음 조항을 슬쩍 바꾼다 (한 순간 깜빡) */
-  const change = () => {
-    const [i, txt] = CH[k], p = ps[i];
-    p.style.opacity = .35; setTimeout(() => { p.textContent = txt; p.style.opacity = 1; }, 90);
-    live = i;
+  w.querySelector('s').onclick = () => fail('읽은 것으로 처리했어요. 계속 머무를게요 😊');
+  /** 한 판 그리기: [구절]은 누를 수 있는 span으로 */
+  const deal = () => {
+    const D = R[r]; let found = 0;
+    w.querySelector('.fn').textContent = D.file;
+    w.querySelector('.ask').textContent = `(${r+1}/${R.length}) ${D.ask}`;
+    const box = w.querySelector('.terms');
+    box.innerHTML = D.text.map(line => '<p>' + line.replace(/\[(\*?)([^\]]+)\]/g, (_, star, t) => `<span class="ph" data-ok="${star ? 1 : 0}">${t}</span>`) + '</p>').join('');
+    box.querySelectorAll('.ph').forEach(sp => sp.onclick = () => {
+      if(sp.classList.contains('hit')) return;
+      if(sp.dataset.ok !== '1'){ sfx('bad'); toast('아무 문제 없는 문장이에요 😊 (-5초)'); tLeft = Math.max(tLeft - 5, 1); $('#time').textContent = tLeft; return; }
+      sfx('click'); sp.classList.add('hit');
+      if(++found >= D.need){ r++; if(r >= R.length) return pass(); loops.push(setTimeout(deal, 700)); }
+    });
   };
-  loops.push(setTimeout(change, 4000));
-  ps.forEach((p, i) => p.onclick = () => {
-    if(i !== live){ sfx('bad'); toast('그 조항은 그대로예요 😊 (-5초)'); tLeft = Math.max(tLeft - 5, 1); $('#time').textContent = tLeft; return; }
-    sfx('click'); p.classList.add('hit'); live = -1; k++;
-    setTimeout(() => p.classList.remove('hit'), 700);
-    if(k >= CH.length) return pass();
-    loops.push(setTimeout(change, 2500 + rnd(2500)));
-  });
+  deal();
 }
 
 // ════ 7. 잡기: 야바위 (12/6 b). 예·아니요·나중에가 뒤집혀 섞임 → '예'를 고르기
