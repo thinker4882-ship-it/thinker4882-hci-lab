@@ -1185,11 +1185,13 @@ async function doorScene(){
 /* ── 지하: 침묵 · 기기를 쓴 사람들 · 끝없는 반복 · 흘러가는 선 · 우리 자리 ── */
 const UG = new THREE.Scene(); UG.background = new THREE.Color(0x040406); UG.fog = new THREE.Fog(0x040406, 3, 20);
 const UGP = [], BEADS = [], UGL = [];
-{ const LEN = 64, W = 9, H = 4, wall = new THREE.MeshLambertMaterial({color: 0x3a3c42}), floorM = new THREE.MeshLambertMaterial({color: 0x24262b});
+{ const LEN = 64, W = 9, H = 4, wt = tex('img/ch2-ug-wall.png'), wall = new THREE.MeshLambertMaterial({map: wt}),   // 벽·끝 벽 그림: 12/6 힉스필드 (정웅: 뒷배경도 그림으로)
+   floorM = new THREE.MeshLambertMaterial({color: 0x24262b});
+  wt.wrapS = THREE.RepeatWrapping; wt.repeat.x = LEN / (H * 1344 / 752);   // 벽 그림을 길이만큼 되풀이
   const f = new THREE.Mesh(new THREE.PlaneGeometry(W, LEN), floorM); f.rotation.x = -Math.PI / 2; f.position.z = -LEN / 2 + 3; UG.add(f);
   const ce = f.clone(); ce.rotation.x = Math.PI / 2; ce.position.y = H; UG.add(ce);
   for(const s of [-1, 1]){ const w = new THREE.Mesh(new THREE.PlaneGeometry(LEN, H), wall); w.rotation.y = -s * Math.PI / 2; w.position.set(s * W / 2, H / 2, -LEN / 2 + 3); UG.add(w); }
-  const end = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshLambertMaterial({color: 0x2a1e26, emissive: 0x1a0610})); end.position.set(0, H / 2, -LEN + 3); UG.add(end);
+  const end = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshLambertMaterial({map: tex('img/ch2-ug-end.png'), emissive: 0x220a16})); end.position.set(0, H / 2, -LEN + 3); UG.add(end);
   UG.add(new THREE.AmbientLight(0x50586a, .35));
   for(let z = -2; z > -60; z -= 11){ const l = new THREE.PointLight(0xffd9a8, .9, 13, 2); l.position.set(0, 3.6, z); UG.add(l); UGL.push(l);
     const bulb = new THREE.Mesh(new THREE.SphereGeometry(.08, 6, 4), new THREE.MeshBasicMaterial({color: 0xffe6c0})); bulb.position.copy(l.position); UG.add(bulb); }
