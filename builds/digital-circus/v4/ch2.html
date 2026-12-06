@@ -444,6 +444,7 @@ function label(){ $('film').textContent = `행복 ${S.ok}/${GOAL} · 🎞 ${FILM
 function toggleCam(){ if(!gotCam || talking || (mode !== 'field' && mode !== 'room')) return; camOn = !camOn; $('vf').style.display = camOn ? 'block' : 'none'; $('bShot').style.display = camOn ? '' : 'none'; SFX.blip(); }
 /** 초점 원 안에 있는 사람 (원 한가운데에 가장 가까운) */
 function subject(){
+  if(S.under || S.out) return null;   // 지하·밖엔 들판 사람이 없음
   let best = null; const v = new THREE.Vector3(), ring = .25;
   for(const p of Object.values(PEOPLE)){
     if(!p.mesh.visible) continue;
@@ -462,7 +463,7 @@ async function shoot(){
   if(mode === 'room') return roomShot();
   const s = subject(), bad = !!s && S.step === 'evidence' && (RES.includes(s.id) || (s.id === 'yuri' && !S.done.has('yuri_true')));
   if(s) s.mesh.material.map = bad ? (s.id === 'yuri' ? MASK : FACES[s.type][Math.min(3, S.xn + 1)]) : (s.photo[s.stage] || s.t0);   // 사진 속 얼굴만 바뀜. 알아차린 뒤 주민은 찍을수록 더 무너짐
-  $('vf').style.display = 'none'; renderer.render(scene, cam); const url = cv.toDataURL('image/jpeg', .85); $('vf').style.display = 'block';
+  $('vf').style.display = 'none'; renderer.render(S.out ? OUT : S.under ? UG : scene, cam); const url = cv.toDataURL('image/jpeg', .85); $('vf').style.display = 'block';
   if(s) s.mesh.material.map = s.t0;
   const fl = $('flash'); fl.style.transition = 'none'; fl.style.opacity = .9; await sleep(40); fl.style.transition = 'opacity .5s'; fl.style.opacity = 0;
   const v = verdict(s, bad, url); polaroid(url, v); setTimeout(() => $('photo').classList.remove('show'), 3200);
@@ -646,7 +647,7 @@ async function onPhoto(id, v){
 }
 /** 가까이 있는 말 걸 대상 */
 function nearTarget(){
-  if(S.chase || S.under) return null;
+  if(S.chase || S.under || S.out) return null;   // 12/6: 밖에서 안 보이는 하루에게 말이 걸리던 문제
   const at = (v, r) => Math.hypot(v.x - me.x, v.z - me.z) < r;
   const y = PEOPLE.yuri.mesh.position;
   if(S.step === 'evidence'){
