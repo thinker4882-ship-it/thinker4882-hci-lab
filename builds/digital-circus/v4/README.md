@@ -223,3 +223,20 @@ v3 첫 판 후기 → 서사 깊이 파기(`../design/v3-why-chain.md`) → 말�
 - 시작 화면 버튼: '추격부터 (16판)' · '지하부터 (16판)'. 주소로는 `?skip=chase` · `?skip=under`.
 - 지하 그림: 힉스필드 GPT Image(주민 그림을 화풍 참고로) → 배경 지움. `img/ch2-ug-0~3.png`, `ch2-ug-seats.png`.
 - 확인 못 한 것: 3D 화면에서 직접 돌려 보지 못함(문법 검사만). 추격 속도·난도, 덤불 숨기 판정, 지하 밝기.
+
+### 2장 17판 (12/6) — 출구 → 서커스 입구 (2장 끝)
+- 가설(정웅): 이곳의 진실을 알게 되고, 서커스장에서 이상한 분위기를 느낄 때.
+- 왜 표: `design/v3-why-chain.md` '2장 17판 왜 표' (2d-1~2d-6). 대사는 비밀 대본 `under_exit` / `out_*`.
+
+| 기획 항목 | 맡은 코드 (`v4/ch2.html`) |
+|---|---|
+| 2d-1 지하 끝 출구 | `EXIT_SIGN`(우리 자리 뒤에 켜짐) · `underTick()` 끝 → `goOut()` |
+| 2d-2 돌아보면 '서커스 입구' | `OUT` 장면의 문·표지(안쪽 '출구' / 바깥 '서커스 입구') · `EV.look_back` |
+| 2d-3 불빛 따라 천막 | `LAMPS`(안내 뒤 차례로 켜짐) · `waltzOn()` · `outTick()`(길 안에서만) |
+| 2d-4 우리 둘의 티켓 | 티켓 받침 · `#tix` · `EV.ticket` |
+| 2d-5 환영 방송 · 단장 | `EV.tent_light` · `RINGM` · `EV.ringmaster_show` / `ringmaster_gone` |
+| 2d-6 끝 카드 | `outTick()` → `finish()` (끝 카드 글자 '2장 끝') |
+
+- 시작 화면 '지하 끝부터 (17판)' = 우리 자리 바로 앞. 주소 `?skip=exit`.
+- 그림: `img/ch2-tent.png` · `ch2-ringmaster.png` · `ch2-tickets.png` (힉스필드, 배경 지움).
+- 확인 못 한 것: 3D에서 직접 돌려 보지 못함(문법 검사만). 밖 밝기, 표지판 글꼴, 단장 크기.

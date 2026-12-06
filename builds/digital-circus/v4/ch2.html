@@ -205,7 +205,8 @@
 <div id="room"><img class="bg" id="roomBg" alt=""><img class="who" id="roomYuri" src="img/ch2-yuri-0.png" alt="" style="left:63%;bottom:5%;height:42%"><img class="who" id="roomHaru" src="img/ch2-haru-0.png" alt="" style="left:10%;bottom:0;height:72%"></div>
 <div class="ui" id="note">📒 0</div>
 <div id="exp"><img id="expImg" alt=""><div class="bar"><i id="expBar"></i></div><button id="expOut">나가기</button></div>
-<div id="start"><div><h1>꿈의 들판</h1><p>낙원 서비스 · 2장 (16판)</p><p>눌러서 시작 (소리가 나요)</p><p style="font-size:14px">WASD·방향키 이동 · 끌어서 둘러보기 · E 말 걸기 · C 카메라 · F/스페이스 찍기</p><button id="jump" style="font:inherit;margin-top:14px;padding:6px 16px;border-radius:16px;border:2px solid #9cd8c8;background:#f3fffb;color:#2f5b78">방 사진 다음부터 하기</button> <button id="jump15" style="font:inherit;margin-top:14px;padding:6px 16px;border-radius:16px;border:2px solid #f0a8c0;background:#fff5f8;color:#2f5b78">대면 끝 다음부터 (15판)</button> <button id="jump16" style="font:inherit;margin-top:14px;padding:6px 16px;border-radius:16px;border:2px solid #c0a8f0;background:#f8f5ff;color:#2f5b78">추격부터 (16판)</button> <button id="jump16u" style="font:inherit;margin-top:14px;padding:6px 16px;border-radius:16px;border:2px solid #888;background:#f4f4f4;color:#2f5b78">지하부터 (16판)</button></div></div>
+<div id="start"><div><h1>꿈의 들판</h1><p>낙원 서비스 · 2장 (17판)</p><p>눌러서 시작 (소리가 나요)</p><p style="font-size:14px">WASD·방향키 이동 · 끌어서 둘러보기 · E 말 걸기 · C 카메라 · F/스페이스 찍기</p><button id="jump" style="font:inherit;margin-top:14px;padding:6px 16px;border-radius:16px;border:2px solid #9cd8c8;background:#f3fffb;color:#2f5b78">방 사진 다음부터 하기</button> <button id="jump15" style="font:inherit;margin-top:14px;padding:6px 16px;border-radius:16px;border:2px solid #f0a8c0;background:#fff5f8;color:#2f5b78">대면 끝 다음부터 (15판)</button> <button id="jump16" style="font:inherit;margin-top:14px;padding:6px 16px;border-radius:16px;border:2px solid #c0a8f0;background:#f8f5ff;color:#2f5b78">추격부터 (16판)</button> <button id="jump16u" style="font:inherit;margin-top:14px;padding:6px 16px;border-radius:16px;border:2px solid #888;background:#f4f4f4;color:#2f5b78">지하부터 (16판)</button> <button id="jump17" style="font:inherit;margin-top:14px;padding:6px 16px;border-radius:16px;border:2px solid #d8b060;background:#fffaf0;color:#2f5b78">지하 끝부터 (17판)</button></div></div>
+<div id="tix" style="display:none;position:absolute;left:50%;top:6%;transform:translateX(-50%) rotate(-3deg);z-index:8;width:min(70%,460px);pointer-events:none"><img src="img/ch2-tickets.png" alt="" style="width:100%"></div>
 <div id="end"><div>여기까지<br><span style="font-size:.6em;opacity:.7">다음은 다음 판에서</span></div></div>
 <div id="dp"><div id="dphud"><span id="dpstep"></span><div id="dpbar"><i id="dpfill"></i></div><span id="dptime"></span></div><div id="dpstage"></div><div id="dptoast"></div><div id="dpflash"></div></div>
 <div id="loaderr"></div>
@@ -499,7 +500,7 @@ async function roomShot(){
 
 /* ───────── 대화 (Ink) ───────── */
 let talking = false, advance = null;
-const COLOR = {'나': '#6aaee0', '서아': '#f08fa8', '하루': '#6cc3a0', '유리': '#f0b93f', '주민': '#9ab', '시스템': '#889'};
+const COLOR = {'나': '#6aaee0', '서아': '#f08fa8', '하루': '#6cc3a0', '유리': '#f0b93f', '주민': '#9ab', '시스템': '#889', '단장': '#a3262a'};
 /** 한 줄 찍기 */
 const FACE = {'하루': 'haru', '유리': 'yuri'};
 async function say(who, text, cut = false){   // cut: 말이 끊김 → 끝나자마자 다음 줄로
@@ -1236,9 +1237,83 @@ function underTick(dt, t){
   UGL.forEach((l, i) => l.intensity = .9 * (Math.random() < .015 ? .2 : 1) * (i === 3 && Math.sin(t * 9) > .6 ? .4 : 1));
   if(talking) return;
   if(!S.done.has('under_look') && me.z < -22) knot('under_look');
-  else if(S.done.has('under_look') && !S.done.has('under_seats') && me.z < -52){ knot('under_seats').then(() => { clearInterval(C.beat); clearInterval(C.breath); if(ugHum){ ugHum.g.gain.linearRampToValueAtTime(0, AC.currentTime + 2); } finish(); }); }
+  else if(S.done.has('under_look') && !S.done.has('under_seats') && me.z < -52){ knot('under_seats').then(async () => { EXIT_SIGN.color.set(0xffffff); tone(660, .3, 'sine', .03); await knot('under_exit'); hint('출구로'); }); }   // 17판: 끝이 아니라 출구로
+  else if(S.done.has('under_exit') && !S.out && me.x > 1.8 && me.z < -53 && me.z > -56){ hint(''); goOut(); }
 }
 EV.seats = () => { tone(1568, .8, 'sine', .02); };
+
+/* ───────── 17판: 출구 → 서커스 입구 (왜 표 2d-1~2d-6) ─────────
+   지하 끝 '출구' → 밖 → 돌아보면 표지 뒷면이 '서커스 입구'(꺾임 1) → 불빛 따라 천막 → 우리 둘 몫의 티켓(꺾임 2) → 환영 방송·단장이 잠깐.
+   대사는 비밀 대본 under_exit / out_*. 천막·단장·티켓 그림은 12/6 힉스필드(배경 지움). 단장 생김새 = v2 원칙(키 큰 검은 형체, 얼굴 자리만 흼). */
+/** 글자 판 그림 (표지판) */
+function signTex(text, bg, fg, w = 512, h = 128){
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+  x.fillStyle = bg; x.fillRect(0, 0, w, h); x.fillStyle = fg; x.font = `bold ${h * .48}px "Jua", sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, w / 2, h / 2 + 4);
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; }
+// 지하 오른쪽 벽 끝의 출구 문 (우리 자리를 지나야 보이게 표지는 처음엔 꺼져 있음)
+const EXIT_SIGN = new THREE.MeshBasicMaterial({map: signTex('출구 →', '#0f7a3c', '#e8ffe8'), color: 0x223322});
+{ const door = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 2.3), new THREE.MeshLambertMaterial({color: 0x4a4e55})); door.position.set(4.48, 1.15, -54.5); door.rotation.y = -Math.PI / 2; UG.add(door);
+  const sg = new THREE.Mesh(new THREE.PlaneGeometry(1.2, .3), EXIT_SIGN); sg.position.set(4.46, 2.65, -54.5); sg.rotation.y = -Math.PI / 2; UG.add(sg); }
+
+/* ── 밖: 밤, 불빛 길, 천막 ── */
+const OUT = new THREE.Scene(); OUT.background = new THREE.Color(0x0b0d1a); OUT.fog = new THREE.Fog(0x0b0d1a, 12, 48);
+const LAMPS = [], TENT_Z = -35;
+let TENT, RINGM, TENT_L;
+{ OUT.add(new THREE.HemisphereLight(0x6070a0, 0x101418, .45));
+  const g = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.MeshLambertMaterial({color: 0x2a3326})); g.rotation.x = -Math.PI / 2; OUT.add(g);
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(3, 34), new THREE.MeshLambertMaterial({color: 0x5a4a3a})); road.rotation.x = -Math.PI / 2; road.position.set(0, .01, -15); OUT.add(road);
+  // 별
+  const sp = []; for(let i = 0; i < 400; i++){ const a = Math.random() * Math.PI * 2, b = Math.random() * .45 + .1; sp.push(Math.cos(a) * Math.cos(b) * 200, Math.sin(b) * 200, Math.sin(a) * Math.cos(b) * 200); }
+  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)); OUT.add(new THREE.Points(sg, new THREE.PointsMaterial({color: 0xdde4ff, size: .8, fog: false})));
+  // 나온 문: 안쪽은 '출구', 바깥쪽(돌아보면 보이는 면)은 '서커스 입구'
+  const fm = new THREE.MeshLambertMaterial({color: 0x3c4048}), z = 2;
+  for(const sx of [-.8, .8]){ const p = new THREE.Mesh(new THREE.BoxGeometry(.2, 2.6, .3), fm); p.position.set(sx, 1.3, z); OUT.add(p); }
+  const top = new THREE.Mesh(new THREE.BoxGeometry(1.8, .2, .3), fm); top.position.set(0, 2.6, z); OUT.add(top);
+  const dk = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 2.5), new THREE.MeshBasicMaterial({color: 0x050505})); dk.position.set(0, 1.25, z + .1); dk.rotation.y = Math.PI; OUT.add(dk);   // 문 안은 깜깜
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(2.4, .6), new THREE.MeshBasicMaterial({map: signTex('🎪 서커스 입구', '#b8302e', '#fff3d6')})); back.position.set(0, 3.15, z - .02); back.rotation.y = Math.PI; OUT.add(back);   // 나를 보는 면 (밖에서 돌아보면 보임)
+  const front = new THREE.Mesh(new THREE.PlaneGeometry(2.4, .6), new THREE.MeshBasicMaterial({map: signTex('출구', '#0f7a3c', '#e8ffe8')})); front.position.set(0, 3.15, z + .02); OUT.add(front);
+  // 길가 등: 처음엔 꺼져 있다가 안내 뒤 천막 쪽으로 차례로 켜짐
+  for(let k = 0; k < 7; k++) for(const s of [-1, 1]){ const zz = -2 - k * 4.2, post = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 1.6), fm); post.position.set(s * 2, .8, zz); OUT.add(post);
+    const b = new THREE.Mesh(new THREE.SphereGeometry(.13, 8, 6), new THREE.MeshBasicMaterial({color: 0x333333})); b.position.set(s * 2, 1.7, zz); OUT.add(b); LAMPS.push(b); }
+  // 천막 (그림판, 빛 없이도 보이게)
+  const W = 18, H = W * 688 / 1024; TENT = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({map: tex('img/ch2-tent.png'), transparent: true, alphaTest: .4, color: 0x777777}));
+  TENT.position.set(0, H / 2 - .2, TENT_Z); OUT.add(TENT);
+  TENT_L = new THREE.PointLight(0xffc070, 0, 14, 2); TENT_L.position.set(0, 2, TENT_Z + 3); OUT.add(TENT_L);
+  // 티켓 받침
+  const st = new THREE.Mesh(new THREE.BoxGeometry(.8, 1, .5), new THREE.MeshLambertMaterial({color: 0x7a2a2a})); st.position.set(0, .5, -29.6); OUT.add(st);
+  const tk = new THREE.Mesh(new THREE.PlaneGeometry(.7, .47), new THREE.MeshBasicMaterial({map: tex('img/ch2-tickets.png'), transparent: true, alphaTest: .4})); tk.rotation.x = -Math.PI / 2.6; tk.position.set(0, 1.05, -29.55); OUT.add(tk);
+  // 단장 (처음엔 숨김)
+  RINGM = new THREE.Mesh(new THREE.PlaneGeometry(2.3 * .672, 2.3), new THREE.MeshBasicMaterial({map: tex('img/ch2-ringmaster.png'), transparent: true, alphaTest: .5, color: 0xdddddd}));
+  RINGM.geometry.translate(0, 1.15, 0); RINGM.position.set(0, 0, TENT_Z + 1.2); RINGM.visible = false; OUT.add(RINGM); }
+let waltz = null;
+/** 천막에서 새어 나오는 왈츠 (다가갈수록 커짐, 조가 살짝 어긋남) */
+function waltzOn(){ if(waltz) return; const N = [392, 494, 587, 494, 440, 554, 659, 554]; let i = 0;
+  waltz = setInterval(() => { const v = .006 + Math.max(0, 1 - Math.abs(me.z - TENT_Z) / 36) * .03; tone(N[i % 8] * (i % 7 === 6 ? .97 : 1), .35, 'triangle', v); if(i % 3 === 0) tone(N[i % 8] / 2, .5, 'sine', v); i++; }, 300); }
+/** 지하를 나와 밖으로 */
+async function goOut(){
+  talking = true; const blk = document.createElement('div'); blk.style.cssText = 'position:absolute;inset:0;background:#000;z-index:7;opacity:0;transition:opacity 1s;pointer-events:none'; $('rot').appendChild(blk);
+  await sleep(30); blk.style.opacity = 1; await sleep(1000);
+  clearInterval(C.beat); clearInterval(C.breath); if(ugHum){ ugHum.g.gain.linearRampToValueAtTime(0, AC.currentTime + 1); setTimeout(() => ugHum && ugHum.o.stop(), 1200); }
+  for(let i = 0; i < 10; i++){ tone(90 + i * 12, .1, 'triangle', .05); await sleep(260); }   // 계단 오르는 발소리
+  S.under = false; S.out = true; me.x = 0; me.z = .5; me.yaw = 0; me.pitch = .02;
+  blk.style.transition = 'opacity 2.2s'; blk.style.opacity = 0; await sleep(2300); blk.remove(); talking = false;
+  await knot('out_arrive'); await knot('out_sign');
+  waltzOn(); for(let i = 0; i < LAMPS.length; i += 2){ LAMPS[i].material.color.set(0xffd27a); LAMPS[i + 1].material.color.set(0xffd27a); tone(880 + i * 20, .08, 'sine', .015); await sleep(180); }
+  hint('불빛을 따라');
+}
+/** 매 프레임: 밖 (길 안에서만, 천막 앞에서 티켓 → 단장) */
+function outTick(){
+  me.x = Math.max(-1.7, Math.min(1.7, me.x)); me.z = Math.max(-28.8, Math.min(1.2, me.z));
+  if(talking || S.done.has('out_ticket') || !S.done.has('out_sign')) return;
+  if(me.z < -27.6){ hint(''); (async () => { await knot('out_ticket'); $('tix').style.display = 'none'; await knot('out_ringmaster');
+    $('end').firstChild.innerHTML = '2장 끝<br><span style="font-size:.6em;opacity:.7">다음은 3장 · 서커스</span>'; clearInterval(waltz); finish(); })(); }
+}
+/** 돌아봄: 천천히 뒤를 봄 */
+EV.look_back = async () => { const y0 = me.yaw; for(let k = 1; k <= 30; k++){ me.yaw = y0 + Math.PI * (k / 30) ** .8; me.pitch = .02 + .12 * k / 30; await sleep(33); } };
+EV.ticket = () => { $('tix').style.display = 'block'; SFX.blip(); };
+EV.tent_light = () => { TENT.material.color.set(0xffffff); TENT_L.intensity = 2; SFX.chime(); };
+EV.ringmaster_show = () => { RINGM.visible = true; tone(110, 1.5, 'sawtooth', .03); tone(131, 1.5, 'sawtooth', .025); };
+EV.ringmaster_gone = async () => { for(let i = 0; i < 6; i++){ TENT_L.intensity = i % 2 ? 2 : 0; TENT.material.color.set(i % 2 ? 0xffffff : 0x222222); await sleep(90); } RINGM.visible = false; TENT.material.color.set(0x555555); TENT_L.intensity = 0; clearInterval(waltz); };
 
 /* ───────── 15판 하루 일그러짐 (12/6 정웅 '더 일그러지고 세계가 진짜 오류 난 느낌') ───────── */
 /** 세계 오류 켜기 (S.warp 2 = 화면 찢김·주민 얼굴 깜빡, 1 = 절차 중 잠잠). 하루 자체 일그러짐은 정신 사나워서 뺌 (12/6 정웅) */
@@ -1278,8 +1353,9 @@ function loop(now){
   if(camOn) document.querySelector('#vf .ring').classList.toggle('lock', !!subject());
   const nt = !talking && mode === 'field' ? nearTarget() : null; const pr = $('prompt');
   if(!S.chase) pr.style.display = nt ? 'block' : 'none'; if(nt) pr.textContent = ({resort: 'E · 💬  문 열기', stage: 'E · 💬  무대에 오르기', bench: 'E · 💬  앉기', room: 'E · 💬  들어가기', room2: 'E · 💬  들어가기'})[nt] || 'E · 💬  말 걸기';
-  if(S.under) cam.position.y = 1.6 + me.jy;
-  renderer.render(S.under ? UG : scene, cam); requestAnimationFrame(loop);
+  if(S.under || S.out) cam.position.y = 1.6 + me.jy;
+  if(S.out) outTick();
+  renderer.render(S.out ? OUT : S.under ? UG : scene, cam); requestAnimationFrame(loop);
 }
 
 /* ───────── 시작 ───────── */
@@ -1297,7 +1373,7 @@ const ready = load().catch(e => { $('loaderr').textContent = '불러오기 실�
 fit(); requestAnimationFrame(loop);
 if(Q.has('auto')) setTimeout(() => $('start').dispatchEvent(new PointerEvent('pointerup')), 300);
 let JUMP = false; $('jump').addEventListener('pointerup', () => JUMP = true);
-let JUMP15 = false, JUMP16 = 0; $('jump15').addEventListener('pointerup', () => JUMP15 = true); $('jump16').addEventListener('pointerup', () => JUMP16 = 1); $('jump16u').addEventListener('pointerup', () => JUMP16 = 2);   // 원격 체험용: 아티팩트에선 ?skip이 안 넘어감   // 버튼이 먼저 받고, 시작 화면 처리로 이어짐
+let JUMP15 = false, JUMP16 = 0; $('jump15').addEventListener('pointerup', () => JUMP15 = true); $('jump16').addEventListener('pointerup', () => JUMP16 = 1); $('jump16u').addEventListener('pointerup', () => JUMP16 = 2); $('jump17').addEventListener('pointerup', () => JUMP16 = 3);   // 원격 체험용: 아티팩트에선 ?skip이 안 넘어감   // 버튼이 먼저 받고, 시작 화면 처리로 이어짐
 /** 건너뛸 때 쓸 방 사진: roomShot과 같은 배치(방 그림 + 오른쪽 구석 유리)를 캔버스에 그림 */
 async function roomPhoto(){
   const ld = f => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = f; });
@@ -1310,6 +1386,7 @@ $('start').addEventListener('pointerup', async () => {
   initAudio(); $('start').style.display = 'none'; await ready; if(!story) return;
   if(Q.get('skip') === 'evidence' || JUMP){ gotCam = true; $('btns').style.display = 'grid'; EV.sunset(); ['stay', 'season', 'days'].forEach(addClue); ['haru', 'yuri', 'boy', 'grandma'].forEach(id => S.shot.add(id)); S.ok = 6; S.done.add('bench'); S.maskUrl = await roomPhoto(); await leaveRoom(); return; }   // 방 사진 다음부터 (원격 체험용 버튼·주소 둘 다)
   if(JUMP16 || Q.get('skip') === 'chase' || Q.get('skip') === 'under'){ EV.sunset(); S.step = 'evidence'; EV.world_break(); me.x = 0; me.z = 1; me.yaw = 0;   // 확인용: 16판부터
+    if(JUMP16 === 3 || Q.get('skip') === 'exit'){ goUnder(); S.done.add('under_look'); me.z = -48; return; }   // 17판 확인용: 우리 자리 바로 앞
     if(JUMP16 === 2 || Q.get('skip') === 'under'){ goUnder(); return knot('under_in'); } return chase(); }
   if(Q.get('skip') === 'collapse' || JUMP15){ EV.sunset(); S.step = 'evidence'; PEOPLE.haru.place(me.x - Math.sin(me.yaw) * 3, me.z - Math.cos(me.yaw) * 3); return collapse(); }   // 확인용: 대면 끝 다음부터 (?dp=N 이면 N단계부터)
   if(Q.get('skip') === 'roam'){ gotCam = true; $('btns').style.display = 'grid'; S.step = 'roam'; return; }   // 확인용
