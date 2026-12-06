@@ -1255,7 +1255,7 @@ function signTex(text, bg, fg, w = 512, h = 128){
   const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; }
 // 지하 오른쪽 벽 끝의 출구 문 (우리 자리를 지나야 보이게 표지는 처음엔 꺼져 있음)
 const EXIT_SIGN = new THREE.MeshBasicMaterial({map: tex('img/ch2-exit-sign.png'), transparent: true, alphaTest: .4, color: 0x333333});   // 비상구 그림(힉스필드, 글자 없음)
-{ const door = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 2.1), new THREE.MeshLambertMaterial({map: tex('img/ch2-ug-door.png')}));   // 철문 그림 (12/6 정웅: 회색 사각형) door.position.set(4.48, 1.05, -54.5); door.rotation.y = -Math.PI / 2; UG.add(door);
+{ const door = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 2.1), new THREE.MeshBasicMaterial({map: tex('img/ch2-ug-door.png'), color: 0x8a8a8a})); door.position.set(4.44, 1.05, -54.5); door.rotation.y = -Math.PI / 2; UG.add(door);   // 철문 그림, 어두운 끝에서도 보이게 빛 안 받음
   const sg = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .62), EXIT_SIGN); sg.position.set(4.46, 2.65, -54.5); sg.rotation.y = -Math.PI / 2; UG.add(sg); }
 
 // 12/6 정웅: 지하 서사 = 기계 앞에 떨어진 직원용 안내문을 우연히 주움 (컨셉만). 출구 가는 길목이라 밟고 지나감
