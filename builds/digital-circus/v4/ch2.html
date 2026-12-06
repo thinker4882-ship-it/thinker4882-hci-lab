@@ -1240,7 +1240,8 @@ function underTick(dt, t){
   if(talking) return;
   if(!S.done.has('under_look') && me.z < -22) knot('under_look');
   else if(S.done.has('under_look') && !S.done.has('under_seats') && me.z < -52){ knot('under_seats').then(async () => { EXIT_SIGN.color.set(0xffffff); tone(660, .3, 'sine', .03); await knot('under_exit'); hint('출구로'); }); }   // 17판: 끝이 아니라 출구로
-  else if(S.done.has('under_exit') && !S.out && me.x > 1.8 && me.z < -53 && me.z > -56){ hint(''); goOut(); }
+  else if(S.done.has('under_exit') && !S.done.has('ug_note') && (Math.hypot(me.x - UG_NOTE.x, me.z - UG_NOTE.z) < 1.2 || (me.x > 1.8 && me.z < -53))){ tone(2400, .05, 'triangle', .02); knot('ug_note'); }   // 바스락. 못 밟고 문 앞까지 와도 여기서 읽힘(막힘 방지)
+  else if(S.done.has('ug_note') && !S.out && me.x > 1.8 && me.z < -53 && me.z > -56){ hint(''); goOut(); }
 }
 EV.seats = () => { tone(1568, .8, 'sine', .02); };
 
@@ -1256,6 +1257,10 @@ function signTex(text, bg, fg, w = 512, h = 128){
 const EXIT_SIGN = new THREE.MeshBasicMaterial({map: tex('img/ch2-exit-sign.png'), transparent: true, alphaTest: .4, color: 0x333333});   // 비상구 그림(힉스필드, 글자 없음)
 { const door = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 2.3), new THREE.MeshLambertMaterial({color: 0x4a4e55})); door.position.set(4.48, 1.15, -54.5); door.rotation.y = -Math.PI / 2; UG.add(door);
   const sg = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .62), EXIT_SIGN); sg.position.set(4.46, 2.65, -54.5); sg.rotation.y = -Math.PI / 2; UG.add(sg); }
+
+// 12/6 정웅: 지하 서사 = 기계 앞에 떨어진 직원용 안내문을 우연히 주움 (컨셉만). 출구 가는 길목이라 밟고 지나감
+const UG_NOTE = new THREE.Vector3(1.3, 0, -53.9);
+{ const n = new THREE.Mesh(new THREE.PlaneGeometry(.32, .42), new THREE.MeshBasicMaterial({color: 0xd8d4c4})); n.rotation.x = -Math.PI / 2; n.rotation.z = .5; n.position.set(UG_NOTE.x, .015, UG_NOTE.z); UG.add(n); }
 
 /* ── 밖: 밤, 불빛 길, 천막 ── */
 const OUT = new THREE.Scene(); OUT.background = new THREE.Color(0x0b0d1a); OUT.fog = new THREE.Fog(0x0b0d1a, 12, 48);
