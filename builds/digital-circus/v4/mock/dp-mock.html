@@ -107,6 +107,19 @@
   .terms p:hover{background:#000080;color:#fff}
   .terms p.hit{background:#ff0;color:#000}
   #flash{position:fixed;inset:0;z-index:9700;pointer-events:none;opacity:0}
+  /* 4 틀린 얼굴: 얼굴 쪽만 크게 */
+  .grid div{background-size:240% auto!important;background-position:50% 7%!important}
+  .grid div.got{filter:grayscale(1) brightness(.6)}
+  .grid div.got::after{content:'✕';position:absolute;inset:0;display:grid;place-items:center;color:#ff3b6b;font-size:54px;font-family:Jua}
+  /* 5 두더지 */
+  .moles{width:min(760px,96vw);display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .slot{height:120px;position:relative;background:#0002;box-shadow:inset 2px 2px #0004;border-radius:2px}
+  .win.mole{position:absolute;left:4px;right:4px;top:4px;width:auto;cursor:pointer;animation:pop .2s}
+  .win .tb.end{background:linear-gradient(90deg,#800000,#d04010)}
+  /* 7 야바위 */
+  .cups{position:relative;height:46px;margin:0 0 12px}
+  .cups u{position:absolute;top:4px;width:88px;text-decoration:none;text-align:center;padding:8px 0;background:#c0c0c0;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px #808080;cursor:pointer;transition:left .3s ease-in-out}
+  .cups u.hide{background:#000080;color:#fff}
 </style>
 </head>
 <body>
@@ -124,7 +137,7 @@
 const $ = s => document.querySelector(s), stage = $('#stage');
 const IMG = '../img/';
 const RES = ['boy','grandma','baker','youth','grandpa'];
-let timer = null, cur = 0, tLeft = 0;
+let timer = null, cur = 0, tLeft = 0, loops = [];
 
 // ── 소리: WebAudio 합성음 (사용자가 누른 뒤에만 시작) ──
 let AC;
@@ -161,16 +174,16 @@ function hud(sec){
 }
 /** 실패 = 그 단계부터 다시 (7단계라서, 12/6) */
 function fail(msg){
-  clearInterval(timer); sfx('bad'); toast(msg || '머물기를 선택하셨어요! 😊');
+  clearInterval(timer); loops.forEach(x => { clearInterval(x); clearTimeout(x); }); loops = []; sfx('bad'); toast(msg || '머물기를 선택하셨어요! 😊');
   stage.classList.add('shake'); setTimeout(() => stage.classList.remove('shake'), 400);
   setTimeout(() => go(cur), 1100);
 }
 /** 단계 통과 */
-function pass(){ clearInterval(timer); sfx('ok'); setTimeout(() => go(cur + 1), 500); }
+function pass(){ clearInterval(timer); loops.forEach(x => { clearInterval(x); clearTimeout(x); }); loops = []; sfx('ok'); setTimeout(() => go(cur + 1), 500); }
 
 /** n단계로 이동 */
 function go(n){
-  cur = n; stage.innerHTML = '';
+  cur = n; stage.innerHTML = ''; loops.forEach(x => { clearInterval(x); clearTimeout(x); }); loops = [];
   document.body.classList.toggle('os', n >= 4);
   if(n >= STEPS.length){ $('#step').textContent = '절차 끝 (시안)'; clearInterval(timer); $('#time').textContent = ''; return; }
   STEPS[n]();
@@ -263,7 +276,7 @@ function s3(){
   let reason = null;
   const BACK = {tired:'피곤하실 땐 쉬어 가세요! 휴식 체험관을 열어 드릴게요', bored:'새 체험관이 방금 열렸어요! 먼저 보여 드릴게요', busy:'일은 낙원이 대신 기억해 둘게요 😊'};
   f.querySelectorAll('.opt').forEach(o => o.onclick = () => {
-    sfx('click'); f.querySelectorAll('.opt').forEach(x => x.classList.remove('on')); o.classList.add('on'); reason = o.dataset.r;
+    sfx('click'); f.querySelectorAll('.opt').forEach(x => { x.classList.remove('on'); x.textContent = x.textContent.replace('●','○'); }); o.classList.add('on'); o.textContent = o.textContent.replace('○','●'); reason = o.dataset.r;
     if(BACK[reason]) toast(BACK[reason]);   // 이유마다 붙잡는 말이 따라옴
   });
   f.querySelectorAll('.chk').forEach(c => c.onclick = () => { sfx('click'); c.classList.toggle('on'); c.querySelector('i').textContent = c.classList.contains('on') ? '✓' : ''; });
@@ -277,35 +290,29 @@ function s3(){
   };
 }
 
-// ════ 4. 고르기: 거꾸로 된 로봇 확인 — 행복한 얼굴만 (C). 2장 주민 사진 재사용
+// ════ 4. 고르기: 틀린 얼굴 찾기 (12/6 정웅 a). 시스템은 "행복하지 않은 얼굴은 없습니다"라고 우김
 function s4(){
-  hud(30);
-  const c = put(h(`<div class="cap9"><div class="q">다음 중<b>행복한 얼굴</b>을 모두 고르세요</div><div class="grid"></div>
-    <div class="foot"><span style="font-size:12px;color:#999">낙원은 사람인지 확인해요</span><div>확인</div></div></div>`));
+  hud(40);
+  const ROUNDS = [{n:9, odd:[3]}, {n:9, odd:[2,2]}, {n:12, odd:[1,1]}];   // 판이 갈수록 미묘해짐 (x3 텅 빈 눈 → x1 눈물)
+  let r = 0;
+  const c = put(h(`<div class="cap9" style="width:min(430px,94vw)"><div class="q">행복하지 않은 얼굴은<b>없습니다</b><span class="sub" style="font-size:12px;opacity:.85"></span></div><div class="grid"></div></div>`));
   c.classList.add('center'); c.style.setProperty('--t','translate(-50%,-50%)');
-  let round = 0;
   const deal = () => {
-    const g = c.querySelector('.grid'); g.innerHTML = '';
-    const sad = round ? 4 : 2;   // 두 번째부터 어두운 얼굴이 늘어남
-    const tiles = Array.from({length:9}, (_, k) => ({r: RES[k % 5], lv: k < sad ? 1 + (k % 3) : 0})).sort(() => Math.random() - .5);
-    tiles.forEach(t => {
+    const R = ROUNDS[r], g = c.querySelector('.grid');
+    g.innerHTML = ''; g.style.gridTemplateColumns = `repeat(${R.n > 9 ? 4 : 3},1fr)`;
+    c.querySelector('.sub').textContent = `(${r+1}/3) 혹시 이상한 얼굴이 보이면 눌러 주세요`;
+    let odd = R.odd.length;
+    Array.from({length:R.n}, (_, k) => ({t: RES[k % 5], lv: R.odd[k] || 0})).sort(() => Math.random() - .5).forEach(t => {
       const d = document.createElement('div');
-      d.style.backgroundImage = `url(${IMG}ch2-res-${t.r}${t.lv ? '-x' + t.lv : ''}.png)`;
-      d.dataset.ok = t.lv ? 0 : 1;
+      d.style.backgroundImage = `url(${IMG}ch2-res-${t.t}${t.lv ? '-x' + t.lv : ''}.png)`;
       d.onclick = () => {
-        sfx('click');
-        if(d.dataset.ok === '0'){ toast('다시 시도해 주세요'); round++; return deal(); }
-        d.classList.toggle('sel');
+        if(d.classList.contains('got')) return;
+        if(!t.lv){ sfx('bad'); toast('모두 행복한 얼굴이에요 😊 (-3초)'); tLeft = Math.max(tLeft - 3, 1); $('#time').textContent = tLeft; return; }
+        sfx('click'); d.classList.add('got');
+        if(--odd === 0){ r++; if(r >= ROUNDS.length) return setTimeout(flip, 400); setTimeout(deal, 500); }
       };
       g.appendChild(d);
     });
-  };
-  c.querySelector('.foot div').onclick = () => {
-    const all = [...c.querySelectorAll('.grid div')];
-    const good = all.every(d => d.classList.contains('sel') === (d.dataset.ok === '1'));
-    if(!good){ sfx('bad'); toast('다시 시도해 주세요'); return; }
-    if(round === 0){ round = 1; toast('한 번 더 확인할게요'); return deal(); }   // 꼭 한 번은 더
-    flip();
   };
   deal();
 }
@@ -320,69 +327,116 @@ function flip(){
   }, 70);
 }
 
-// ════ 5. 닫기: 창 폭포 (B). 진짜 X / 닫으면 둘 / 도망가는 X
 const rnd = n => Math.floor(Math.random() * Math.max(n, 1));
-/** 옛 OS 경고창 하나 */
-function win(x, y, kind){
-  const w = h(`<div class="win ${Math.random()<.3?'glitch':''}"><div class="tb"><span>낙원 서비스 - 경고</span><s>✕</s></div>
-    <div class="wb"><span class="ic">⚠️</span><span>이용 종료 중 행복이 손실될 수 있습니다.<br>계속하시겠습니까?</span></div>
-    <div class="bt"><u class="keep">머물기</u></div></div>`);
-  w.style.left = x + 'px'; w.style.top = y + 'px';
-  const xb = w.querySelector('s');
-  w.querySelector('.keep').onclick = () => fail();
-  xb.onclick = () => { w.remove(); sfx('click'); if(kind === 'fake'){ spawn(2); stage.classList.add('shake'); setTimeout(()=>stage.classList.remove('shake'),400); } left(); };
-  if(kind === 'flee') xb.onpointerenter = () => { if(Math.random() < .7){ w.style.left = rnd(innerWidth-310)+'px'; w.style.top = rnd(innerHeight-200)+'px'; } };
-  return put(w);
-}
-/** 창 n개 더 */
-function spawn(n){ for(let k = 0; k < n; k++){ const r = Math.random(); win(rnd(innerWidth-310), rnd(innerHeight-220), r < .35 ? 'fake' : r < .65 ? 'flee' : 'real'); } left(); }
-/** 남은 창 수, 다 닫으면 통과 */
-function left(){ const n = stage.children.length; $('#step').textContent = `이용 종료 절차 5/7 · 남은 창 ${n}`; if(n === 0 && cur === 4) pass(); }
+
+// ════ 5. 닫기: 두더지 잡기 (12/6 a). 진짜 = 제목 '종료 확인' 창. 갈수록 가짜가 진짜를 닮아 감
 function s5(){
-  hud(35); spawn(7);
-  setTimeout(() => { if(cur !== 4) return; $('#fill').style.width = '42%'; toast('절차가 업데이트되었습니다'); setTimeout(() => $('#fill').style.width = '71%', 1300); }, 5000);  // 막대가 뒤로 감
+  hud(40);
+  const NEED = 10; let got = 0;
+  const board = put(h(`<div class="moles">${'<div class="slot"></div>'.repeat(9)}</div>`));
+  board.classList.add('center'); board.style.setProperty('--t','translate(-50%,-50%)');
+  const slots = [...board.children];
+  const info = () => $('#step').textContent = `이용 종료 절차 5/7 · 닫은 종료 창 ${got}/${NEED}`;
+  info();
+  // 규칙 먼저 보여 줌 (지난 시안 결함: 진짜를 구별할 표시가 없었음)
+  const rule = h(`<div class="win" style="left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;width:280px"><div class="tb end"><span>종료 확인</span><s>✕</s></div>
+    <div class="wb"><span class="ic">🔨</span><span>제목이 <b>'종료 확인'</b>인 창만 누르세요.<br>다른 창을 누르면 혜택을 확인한 걸로 처리됩니다.</span></div></div>`);
+  board.appendChild(rule);
+  loops.push(setTimeout(() => { rule.remove(); loops.push(setInterval(pop, 520)); }, 2600));
+  /** 빈 구멍 하나에 창을 띄운다 */
+  function pop(){
+    const empty = slots.filter(s => !s.firstChild); if(!empty.length) return;
+    const s = empty[rnd(empty.length)], real = Math.random() < .45;
+    // 가짜 단계: 파란 '혜택 안내' → 같은 빨간 줄 '혜택 안내' → 닮은 글자 '종료 화인'
+    const fakeTitle = got < 7 ? '혜택 안내' : ['종료 화인','종료 확안','종묘 확인'][rnd(3)];
+    const endCls = real || got >= 4 ? 'end' : '';
+    const w = h(`<div class="win mole"><div class="tb ${endCls}"><span>${real ? '종료 확인' : fakeTitle}</span><s>✕</s></div><div class="wb"><span class="ic">${real ? '⚠️' : '🎁'}</span><span>${real ? '종료를 계속할까요?' : '지금 머물면 선물이!'}</span></div></div>`);
+    s.appendChild(w); sfx('pop');
+    const t = setTimeout(() => w.remove(), Math.max(1300 - got * 60, 750));
+    w.onpointerdown = () => {
+      clearTimeout(t); w.remove();
+      if(real){ got++; sfx('click'); info(); if(got >= NEED) pass(); }
+      else { got = Math.max(got - 1, 0); info(); sfx('bad'); toast('혜택을 확인하셨어요! 😊 (-1)'); stage.classList.add('shake'); setTimeout(() => stage.classList.remove('shake'), 400); }
+    };
+  }
 }
 
-// ════ 6. 짚기: 약관 속 앞뒤 안 맞는 두 조항 (C, 역전재판 감각)
+// ════ 6. 짚기: 바뀌는 약관 (12/6 a). 읽는 동안 조항이 슬쩍 바뀜 → 바뀐 조항을 짚기
 function s6(){
-  hud(40);
+  hud(50);
   const T = ['제1조 (목적) 낙원은 이용자의 행복을 가장 먼저 생각합니다.',
     '제2조 (이용) 이용자는 원하는 만큼 체험관을 이용할 수 있습니다.',
     '제3조 (종료) 이용자는 언제든지 자유롭게 이용을 종료할 수 있습니다.',
     '제4조 (기록) 낙원은 더 나은 행복을 위해 이용자의 이야기를 기억합니다.',
     '제5조 (안전) 낙원 안에서는 누구도 아프지 않습니다.',
     '제6조 (변경) 낙원은 이용자의 행복을 위해 약관을 바꿀 수 있습니다.',
-    '제7조 (보호) 이용자의 행복을 지키기 위해, 종료는 관리자가 승인한 경우에만 이루어집니다.',
-    '제8조 (문의) 문의는 마을지기에게 해 주세요.'];
-  const W = [2, 6];   // 서로 안 맞는 두 조항
-  const w = put(h(`<div class="win" style="width:min(420px,92vw)"><div class="tb"><span>서비스 이용 약관.txt</span><s>✕</s></div>
-    <div class="wb" style="padding-bottom:0">서로 맞지 않는 두 조항을 고르세요.</div>
-    <div class="terms">${T.map((t,i)=>`<p data-i="${i}">${t}</p>`).join('')}${'<p style="color:#bbb">(이하 생략)</p>'.repeat(3)}</div></div>`));
+    '제7조 (문의) 문의는 마을지기에게 해 주세요.'];
+  // 바뀌는 순서: 점점 나를 가두는 쪽으로 (문구는 임시)
+  const CH = [[2, '제3조 (종료) 이용자는 언제든지 자유롭게 이용 종료를 신청할 수 있습니다.'],
+              [4, '제5조 (안전) 낙원 안에서는 누구도 아프다고 느끼지 않습니다.'],
+              [2, '제3조 (종료) 종료 신청은 이용자의 행복을 위해 관리자가 승인한 경우에만 처리됩니다.']];
+  let k = 0, live = -1;
+  const w = put(h(`<div class="win" style="width:min(440px,94vw)"><div class="tb"><span>서비스 이용 약관.txt</span><s>✕</s></div>
+    <div class="wb" style="padding-bottom:0">약관이 바뀌면 바로 짚어 주세요. (3번)<br><small>※ 낙원은 약관을 바꿀 수 있습니다 (제6조)</small></div>
+    <div class="terms" style="height:auto">${T.map((t,i)=>`<p data-i="${i}">${t}</p>`).join('')}</div></div>`));
   w.style.left = '50%'; w.style.top = '50%'; w.style.transform = 'translate(-50%,-50%)'; w.style.setProperty('--t','translate(-50%,-50%)');
   w.querySelector('s').onclick = () => fail('약관에 동의하신 것으로 처리했어요');
-  const hit = new Set();
-  w.querySelectorAll('.terms p[data-i]').forEach(p => p.onclick = () => {
-    const i = +p.dataset.i;
-    if(!W.includes(i)){ sfx('bad'); toast('그 조항은 아무 문제 없어요 😊 (-5초)'); tLeft = Math.max(tLeft - 5, 1); $('#time').textContent = tLeft; return; }
-    sfx('click'); p.classList.add('hit'); hit.add(i);
-    if(hit.size === 2) pass();
+  const ps = [...w.querySelectorAll('.terms p')];
+  /** 다음 조항을 슬쩍 바꾼다 (한 순간 깜빡) */
+  const change = () => {
+    const [i, txt] = CH[k], p = ps[i];
+    p.style.opacity = .35; setTimeout(() => { p.textContent = txt; p.style.opacity = 1; }, 90);
+    live = i;
+  };
+  loops.push(setTimeout(change, 4000));
+  ps.forEach((p, i) => p.onclick = () => {
+    if(i !== live){ sfx('bad'); toast('그 조항은 그대로예요 😊 (-5초)'); tLeft = Math.max(tLeft - 5, 1); $('#time').textContent = tLeft; return; }
+    sfx('click'); p.classList.add('hit'); live = -1; k++;
+    setTimeout(() => p.classList.remove('hit'), 700);
+    if(k >= CH.length) return pass();
+    loops.push(setTimeout(change, 2500 + rnd(2500)));
   });
 }
 
-// ════ 7. 잡기: 도망가는 확인 버튼 (A). 폰에서도 되게: 누르면 세 번은 도망감
+// ════ 7. 잡기: 야바위 (12/6 b). 예·아니요·나중에가 뒤집혀 섞임 → '예'를 고르기
 function s7(){
-  hud(25);
-  const w = put(h(`<div class="win"><div class="tb"><span>낙원 서비스</span><s>✕</s></div>
-    <div class="wb"><span class="ic">❓</span><span>정말로 낙원을 떠나시겠습니까?<br>떠나면 지금의 행복은 돌아오지 않습니다.</span></div>
-    <div class="bt"><u class="yes">예</u><u class="no">아니요</u></div></div>`));
-  w.style.left = (innerWidth/2 - 150) + 'px'; w.style.top = (innerHeight/2 - 120) + 'px';
-  const yes = w.querySelector('.yes'), no = w.querySelector('.no');
-  let dodge = 0, grow = 1;
-  const jump = () => { w.style.left = rnd(innerWidth-310)+'px'; w.style.top = rnd(innerHeight-220)+'px'; grow += .25; no.style.transform = `scale(${grow})`; sfx('pop'); };
-  yes.onpointerenter = e => { if(e.pointerType === 'mouse' && dodge < 3){ dodge++; jump(); } };
-  yes.onpointerdown = e => { if(dodge < 3){ e.preventDefault(); dodge++; jump(); } else pass(); };
-  no.onclick = () => fail();
+  hud(40);
+  const LAB = ['예', '아니요', '나중에'], X = [20, 125, 230];
+  const w = put(h(`<div class="win" style="width:340px"><div class="tb"><span>낙원 서비스</span><s>✕</s></div>
+    <div class="wb"><span class="ic">❓</span><span class="msg">정말로 낙원을 떠나시겠습니까?</span></div>
+    <div class="cups">${LAB.map(l=>`<u>${l}</u>`).join('')}</div></div>`));
+  w.style.left = (innerWidth/2 - 170) + 'px'; w.style.top = (innerHeight/2 - 140) + 'px';
   w.querySelector('s').onclick = () => fail('창을 닫으셔서 머무르기로 했어요');
+  const cups = [...w.querySelectorAll('.cups u')];
+  let pos = [0, 1, 2], round = 0, ready = false;
+  const place = () => cups.forEach((c, i) => c.style.left = X[pos[i]] + 'px');
+  /** 한 판: 보여 주고 → 가리고 → 섞기 */
+  const play = () => {
+    ready = false; pos = [0, 1, 2]; place();
+    cups.forEach((c, i) => { c.textContent = LAB[i]; c.classList.remove('hide'); });
+    w.querySelector('.msg').textContent = round ? '다시 한번 확인할게요. 잘 보세요.' : "'예'를 잘 보세요.";
+    loops.push(setTimeout(() => {
+      cups.forEach(c => { c.textContent = '?'; c.classList.add('hide'); });
+      const n = round ? 9 : 5, gap = round ? 300 : 450; let m = 0;
+      cups.forEach(c => c.style.transitionDuration = (gap * .8) + 'ms');
+      const iv = setInterval(() => {
+        const a = rnd(3); let b = rnd(3); if(a === b) b = (b + 1) % 3;
+        const ia = pos.indexOf(a), ib = pos.indexOf(b); [pos[ia], pos[ib]] = [b, a]; place(); sfx('click');
+        if(++m >= n){ clearInterval(iv); ready = true; w.querySelector('.msg').textContent = "'예'는 어디 있을까요?"; }
+      }, gap);
+      loops.push(iv);
+    }, 1300));
+  };
+  cups.forEach((c, i) => c.onclick = () => {
+    if(!ready) return;
+    ready = false;
+    cups.forEach((x, j) => { x.textContent = LAB[j]; x.classList.remove('hide'); });
+    if(i !== 0) return fail(`'${LAB[i]}'을(를) 고르셨어요! 계속 머무를게요 😊`);
+    round++; sfx('ok');
+    if(round >= 2) return pass();
+    loops.push(setTimeout(play, 900));
+  });
+  play();
 }
 
 const STEPS = [s1, s2, s3, s4, s5, s6, s7];
