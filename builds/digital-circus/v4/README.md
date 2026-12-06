@@ -231,12 +231,17 @@ v3 첫 판 후기 → 서사 깊이 파기(`../design/v3-why-chain.md`) → 말�
 | 기획 항목 | 맡은 코드 (`v4/ch2.html`) |
 |---|---|
 | 2d-1 지하 끝 출구 | `EXIT_SIGN`(우리 자리 뒤에 켜짐) · `underTick()` 끝 → `goOut()` |
-| 2d-2 돌아보면 '서커스 입구' | `OUT` 장면의 문·표지(안쪽 '출구' / 바깥 '서커스 입구') · `EV.look_back` |
+| 2d-2 돌아보면 문이 닫힘 (12/6 바뀜: '서커스 입구' 글자 뺌) | `SHUT`(계단 오두막 그림, `HUT_OPEN` → `HUT_SHUT`) · `EV.look_back` · 길가 비상구 표지(화살표 = 천막 쪽) |
 | 2d-3 불빛 따라 천막 | `LAMPS`(안내 뒤 차례로 켜짐) · `waltzOn()` · `outTick()`(길 안에서만) |
 | 2d-4 우리 둘의 티켓 | 티켓 받침 · `#tix` · `EV.ticket` |
 | 2d-5 환영 방송 · 단장 | `EV.tent_light` · `RINGM` · `EV.ringmaster_show` / `ringmaster_gone` |
 | 2d-6 끝 카드 | `outTick()` → `finish()` (끝 카드 글자 '2장 끝') |
+| 지하 안내문 (17판 체험 뒤) | `UG_NOTE`(바닥 종이) · `underTick()`의 `ug_note` (밟거나 문 앞에 오면 읽힘) · 비밀 대본 `ug_note` |
+| 밖 뒷배경 | `OUT` 안 원통 `bg` (원본 + 좌우 뒤집은 그림을 캔버스로 이어 붙여 끊김 없이 한 바퀴) |
 
 - 시작 화면 '지하 끝부터 (17판)' = 우리 자리 바로 앞. 주소 `?skip=exit`.
 - 그림: `img/ch2-tent.png` · `ch2-ringmaster.png` · `ch2-tickets.png` (힉스필드, 배경 지움).
-- 확인 못 한 것: 3D에서 직접 돌려 보지 못함(문법 검사만). 밖 밝기, 표지판 글꼴, 단장 크기.
+- 그림 추가 (12/6 체험 뒤): `ch2-exit-sign.png`(비상구, 글자 없음) · `ch2-ug-door.png`(지하 철문) · `ch2-hut-open.png` / `ch2-hut-shut.png`(밖 계단 오두막) · `ch2-out-bg.png`(밤 유원지) · `ch2-haru-true.png`(15판 본래 실체 얼굴, 하루 그림 참조 편집).
+- 체험 뒤 고친 것 (12/6): 지하 끝 분홍 빛 뺌 · 단장 크게·앞으로·말할 때 그쪽 봄(`say()`) · 티켓 문구(`#tix`) · 밖에서 말 걸기·사진 막음(`nearTarget()`·`subject()`, 들판 하루가 같은 좌표에 남아 있어서 걸리던 버그) · 사진은 지금 장소를 찍음(`shoot()`).
+- 15판 쪽 (12/6): 본래 실체(`???`)가 말할 때 하루를 봄(`say()`) · `haru_wake`에서 하루를 눈앞 3m에 세우고 `HARU_TRUE`, `haru_back`에서 원래 그림.
+- 확인 못 한 것: 3D에서 직접 돌려 보지 못함(문법 검사만). 밖 밝기, 배경 되풀이, 문 닫힘 연출.
