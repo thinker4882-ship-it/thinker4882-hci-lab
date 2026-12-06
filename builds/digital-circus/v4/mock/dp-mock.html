@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2장 다크 패턴 시안 (단계 1 · 단계 3)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap">
+<!-- 98.css (MIT, jdan/98.css): 옛 OS 창을 CSS만으로 그리려고 씀 -->
+<link rel="stylesheet" href="https://unpkg.com/98.css@0.1.21/dist/98.css">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;user-select:none}
+  /* 배경 = 들판 대신 휴양지 그림을 흐리게 (시안용) */
+  #bg{position:fixed;inset:0;background:url(../img/ch2-flower.png) center/cover;filter:blur(3px) saturate(1.1);transform:scale(1.05)}
+  #hud{position:fixed;top:0;left:0;right:0;padding:10px 16px;background:rgba(255,255,255,.85);font-family:'Gowun Dodum',sans-serif;color:#33424f;display:flex;gap:16px;align-items:center;z-index:9999}
+  #bar{flex:1;height:10px;background:#dfe9f2;border-radius:5px;overflow:hidden}
+  #bar i{display:block;height:100%;background:linear-gradient(90deg,#8fd3ff,#ffb3d1);transition:width .6s}
+  #time{font-variant-numeric:tabular-nums;font-weight:bold;min-width:44px;text-align:right}
+  #tabs{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;gap:8px;font-family:'Gowun Dodum',sans-serif}
+  #tabs div{background:#fff;padding:8px 14px;border-radius:14px;cursor:pointer;box-shadow:0 2px 8px #0003}
+  #stage{position:fixed;inset:44px 0 0 0}
+
+  /* 낙원 서비스 앱 팝업 (밝고 둥근) */
+  .app{position:absolute;width:340px;background:#fff;border-radius:26px;box-shadow:0 14px 40px rgba(40,90,140,.35);font-family:'Gowun Dodum',sans-serif;color:#33424f;overflow:hidden;text-align:center}
+  .app .head{background:linear-gradient(120deg,#9ee0ff,#ffc6df);padding:10px 14px;font-size:13px;color:#fff;display:flex;justify-content:space-between;align-items:center}
+  .app .x{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.6);color:#6a7d8c;display:grid;place-items:center;cursor:pointer;font-size:13px}
+  .app .pic{margin:14px 18px 0;height:120px;border:2px dashed #bcd3e4;border-radius:16px;display:grid;place-items:center;color:#9ab;font-size:13px;background:#f6fbff}
+  .app h3{margin:14px 18px 4px;font-size:19px}
+  .app p{margin:0 18px 12px;font-size:14px;line-height:1.5;color:#5b6b78}
+  .app .big{margin:6px 18px 8px;padding:14px;border-radius:16px;background:linear-gradient(120deg,#5ec4ff,#ff8fbd);color:#fff;font-size:17px;cursor:pointer}
+  .app .tiny{margin:0 0 14px;font-size:11px;color:#c3ccd3;cursor:pointer}
+  .app .tiny:hover{text-decoration:underline}
+  /* 깨지기 시작한 앱 팝업 */
+  .app.crack{filter:hue-rotate(-20deg) contrast(1.1)}
+  .app.crack .head{background:linear-gradient(120deg,#9ee0ff,#ffc6df 60%,#000080 61%)}
+  .window{position:absolute;width:300px}
+  .window.glitch{animation:jit .18s steps(2) infinite}
+  @keyframes jit{50%{transform:translate(2px,-1px)}}
+  #toast{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#33424f;color:#fff;padding:8px 16px;border-radius:12px;font-family:'Gowun Dodum',sans-serif;display:none;z-index:9999}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="hud"><span id="step">이용 종료 절차 1/5</span><div id="bar"><i id="fill" style="width:20%"></i></div><span id="time">25</span></div>
+<div id="stage"></div>
+<div id="toast"></div>
+<div id="tabs"><div onclick="step1()">단계 1 · 유혹 창</div><div onclick="step3()">단계 3 · 창 폭포</div></div>
+
+<script>
+// 시안 전용: 생김새·손맛만 보려는 것. 문구는 임시, 실제 문구는 비밀 대본에서 씀.
+const $ = s => document.querySelector(s), stage = $('#stage');
+let timer = null;
+
+/** 위 진행 막대·타이머를 맞춘다 */
+function hud(n, sec, onEnd){
+  $('#step').textContent = `이용 종료 절차 ${n}/5`;
+  $('#fill').style.width = (n*20) + '%';
+  clearInterval(timer);
+  let t = sec; $('#time').textContent = t;
+  timer = setInterval(() => { t--; $('#time').textContent = t; if(t <= 0){ clearInterval(timer); onEnd(); } }, 1000);
+}
+
+/** 화면 가운데 짧은 알림 */
+function toast(msg){ const e = $('#toast'); e.textContent = msg; e.style.display = 'block'; clearTimeout(e._t); e._t = setTimeout(() => e.style.display = 'none', 1600); }
+
+/** 실패 = 처음 상태로 (12/6 정웅) */
+function fail(){ toast('행복을 계속 선택하셨어요! 처음으로 돌아갑니다'); setTimeout(step1, 900); }
+
+/** 앱 팝업 하나를 만든다 */
+function appPop(o){
+  const d = document.createElement('div');
+  d.className = 'app' + (o.crack ? ' crack' : '');
+  d.style.left = o.x + 'px'; d.style.top = o.y + 'px';
+  d.innerHTML = `<div class="head"><span>🌼 낙원 서비스</span><span class="x">✕</span></div>
+    <div class="pic">그림 자리 (힉스필드)</div><h3>${o.title}</h3><p>${o.body}</p>
+    <div class="big">${o.keep}</div><div class="tiny">${o.leave}</div>`;
+  stage.appendChild(d); return d;
+}
+
+// ── 단계 1: 유혹 창 (E). 크게 = 유지(실패), 작은 회색 = 거절(다음)
+const OFFERS = [
+  {title:'잠깐만요! 떠나시면 사라져요', body:'모아 두신 행복 포인트 12,400P가<br>지금 바로 소멸돼요.', keep:'포인트 지키고 계속하기', leave:'포인트는 필요 없어요'},
+  {title:'두 분만을 위한 선물', body:'오늘만 프리미엄 체험관을<br>무료로 열어 드릴게요.', keep:'선물 받기 🎁', leave:'저는 선물이 싫어요'},
+  {title:'정말 혼자 정하실 건가요?', body:'함께 오신 분은 아직<br>더 머물고 싶어 하세요.', keep:'함께 더 있기', leave:'그래도 나갈래요 (권장하지 않음)'},
+];
+/** 단계 1 시작 */
+function step1(){
+  stage.innerHTML = ''; let i = 0;
+  hud(1, 25, fail);
+  const next = () => {
+    stage.innerHTML = '';
+    if(i >= OFFERS.length){ clearInterval(timer); toast('단계 1 통과 → (시안은 여기까지, 탭에서 단계 3)'); return; }
+    const d = appPop({...OFFERS[i], x: innerWidth/2 - 170, y: 40});
+    d.querySelector('.big').onclick = fail;
+    d.querySelector('.x').onclick = () => toast('닫으시면 혜택이 유지돼요 😊');  // X는 거절이 아님
+    d.querySelector('.tiny').onclick = () => { i++; next(); };
+  };
+  next();
+}
+
+// ── 단계 3: 창 폭포 (B). 앱 팝업과 옛 OS 창이 섞여 깨짐
+/** 옛 OS 창 하나 (kind: real 진짜 X / fake 닫으면 둘 / flee 도망가는 X) */
+function osWin(x, y, kind){
+  const w = document.createElement('div');
+  w.className = 'window' + (Math.random() < .3 ? ' glitch' : '');
+  w.style.left = x + 'px'; w.style.top = y + 'px';
+  w.innerHTML = `<div class="title-bar"><div class="title-bar-text">낙원 서비스 - 경고</div>
+    <div class="title-bar-controls"><button aria-label="Close"></button></div></div>
+    <div class="window-body"><p>⚠ 이용 종료 중 행복이 손실될 수 있습니다.<br>계속하시겠습니까?</p>
+    <section class="field-row" style="justify-content:flex-end"><button class="keep">예, 머물기</button></section></div>`;
+  const xb = w.querySelector('[aria-label=Close]');
+  w.querySelector('.keep').onclick = fail;
+  if(kind === 'real') xb.onclick = () => { w.remove(); left(); };
+  if(kind === 'fake') xb.onclick = () => { w.remove(); spawn(2); left(); };
+  if(kind === 'flee') xb.onmouseenter = () => { w.style.left = rnd(innerWidth-300)+'px'; w.style.top = rnd(innerHeight-200)+'px'; };
+  if(kind === 'flee') xb.onclick = () => { w.remove(); left(); };   // 빠르면 잡힘
+  stage.appendChild(w);
+}
+const rnd = n => Math.floor(Math.random() * Math.max(n, 1));
+/** 창을 n개 더 띄운다 */
+function spawn(n){
+  for(let k = 0; k < n; k++){
+    const x = rnd(innerWidth - 340), y = rnd(innerHeight - 330), r = Math.random();
+    if(r < .25){
+      const d = appPop({crack:true, x, y, title:'떠나지 마세요', body:'아직 못 본 체험이 많아요.', keep:'더 둘러보기', leave:'닫기'});
+      d.querySelector('.big').onclick = fail;
+      d.querySelector('.tiny').onclick = () => { d.remove(); left(); };
+      d.querySelector('.x').onclick = () => { d.remove(); spawn(2); left(); };  // 둥근 X는 늘어남
+    } else osWin(x, y, r < .55 ? 'fake' : r < .8 ? 'flee' : 'real');
+  }
+  left();
+}
+/** 남은 창 수 표시, 다 닫으면 통과 */
+function left(){
+  const n = stage.children.length;
+  $('#step').textContent = `이용 종료 절차 3/5 · 남은 창 ${n}`;
+  if(n === 0){ clearInterval(timer); toast('단계 3 통과'); }
+}
+/** 단계 3 시작 (막대가 잠깐 뒤로 가는 것도 여기서) */
+function step3(){
+  stage.innerHTML = '';
+  hud(3, 30, fail);
+  setTimeout(() => { $('#fill').style.width = '40%'; toast('절차가 업데이트되었습니다'); setTimeout(() => $('#fill').style.width = '60%', 1200); }, 4000);
+  spawn(7);
+}
+
+step1();
+</script>
+</body>
+</html>
