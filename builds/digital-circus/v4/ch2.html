@@ -205,7 +205,7 @@
 <div id="room"><img class="bg" id="roomBg" alt=""><img class="who" id="roomYuri" src="img/ch2-yuri-0.png" alt="" style="left:63%;bottom:5%;height:42%"><img class="who" id="roomHaru" src="img/ch2-haru-0.png" alt="" style="left:10%;bottom:0;height:72%"></div>
 <div class="ui" id="note">📒 0</div>
 <div id="exp"><img id="expImg" alt=""><div class="bar"><i id="expBar"></i></div><button id="expOut">나가기</button></div>
-<div id="start"><div><h1>꿈의 들판</h1><p>낙원 서비스 · 2장 (15판)</p><p>눌러서 시작 (소리가 나요)</p><p style="font-size:14px">WASD·방향키 이동 · 끌어서 둘러보기 · E 말 걸기 · C 카메라 · F/스페이스 찍기</p><button id="jump" style="font:inherit;margin-top:14px;padding:6px 16px;border-radius:16px;border:2px solid #9cd8c8;background:#f3fffb;color:#2f5b78">방 사진 다음부터 하기</button> <button id="jump15" style="font:inherit;margin-top:14px;padding:6px 16px;border-radius:16px;border:2px solid #f0a8c0;background:#fff5f8;color:#2f5b78">대면 끝 다음부터 (15판)</button></div></div>
+<div id="start"><div><h1>꿈의 들판</h1><p>낙원 서비스 · 2장 (16판)</p><p>눌러서 시작 (소리가 나요)</p><p style="font-size:14px">WASD·방향키 이동 · 끌어서 둘러보기 · E 말 걸기 · C 카메라 · F/스페이스 찍기</p><button id="jump" style="font:inherit;margin-top:14px;padding:6px 16px;border-radius:16px;border:2px solid #9cd8c8;background:#f3fffb;color:#2f5b78">방 사진 다음부터 하기</button> <button id="jump15" style="font:inherit;margin-top:14px;padding:6px 16px;border-radius:16px;border:2px solid #f0a8c0;background:#fff5f8;color:#2f5b78">대면 끝 다음부터 (15판)</button> <button id="jump16" style="font:inherit;margin-top:14px;padding:6px 16px;border-radius:16px;border:2px solid #c0a8f0;background:#f8f5ff;color:#2f5b78">추격부터 (16판)</button> <button id="jump16u" style="font:inherit;margin-top:14px;padding:6px 16px;border-radius:16px;border:2px solid #888;background:#f4f4f4;color:#2f5b78">지하부터 (16판)</button></div></div>
 <div id="end"><div>여기까지<br><span style="font-size:.6em;opacity:.7">다음은 다음 판에서</span></div></div>
 <div id="dp"><div id="dphud"><span id="dpstep"></span><div id="dpbar"><i id="dpfill"></i></div><span id="dptime"></span></div><div id="dpstage"></div><div id="dptoast"></div><div id="dpflash"></div></div>
 <div id="loaderr"></div>
@@ -294,6 +294,7 @@ const PATH_W = 2.6;
 { const white = new THREE.MeshLambertMaterial({color: 0xffffff}), posts = [], rails = [], L = path.getLength(), step = 1.3;
   for(let d = 4; d < L - 1; d += step){ const t = d / L, p = path.getPointAt(t), tg = path.getTangentAt(t), side = new THREE.Vector3(-tg.z, 0, tg.x).normalize();
     if(Math.hypot(p.x, p.z) < 12) continue;   // 광장 안은 비움
+    if(Math.hypot(p.x + 5, p.z + 26) < 2.6 || Math.hypot(p.x - 7, p.z + 58) < 2.6) continue;   // 16판 옆길이 갈라지고 만나는 곳은 틔움
     for(const s of [-1, 1]){ const q = p.clone().addScaledVector(side, s * (PATH_W / 2 + .5)); q.y = hgt(q.x, q.z); posts.push(q); rails.push({q, tg}); } }
   const pm = new THREE.InstancedMesh(new THREE.BoxGeometry(.14, 1, .14), white, posts.length), rm = new THREE.InstancedMesh(new THREE.BoxGeometry(.06, .1, step), white, rails.length * 2), o = new THREE.Object3D();
   posts.forEach((q, i) => { o.position.set(q.x, q.y + .5, q.z); o.rotation.set(0, 0, 0); o.updateMatrix(); pm.setMatrixAt(i, o.matrix); });
@@ -429,7 +430,8 @@ function move(dt){
   const turn = (keys.a || keys.arrowleft || keys.pad_l ? 1 : 0) - (keys.d || keys.arrowright || keys.pad_r ? 1 : 0);
   me.yaw += turn * dt * 1.8;
   if((keys[' '] && !camOn || keys.pad_j) && me.jy === 0) me.vy = 5.5;   // 점프
-  const sp = 6.5 * f * dt; me.x -= Math.sin(me.yaw) * sp; me.z -= Math.cos(me.yaw) * sp;
+  const sp = 6.5 * f * dt, ox = me.x, oz = me.z; me.x -= Math.sin(me.yaw) * sp; me.z -= Math.cos(me.yaw) * sp;
+  if(S.chase && !inLane(me.x, me.z)){ if(inLane(me.x, oz)) me.z = oz; else if(inLane(ox, me.z)) me.x = ox; else { me.x = ox; me.z = oz; } }   // 16판 추격: 울타리 밖으로 못 나감
   const d = Math.hypot(me.x, me.z); if(d > 150){ me.x *= 150 / d; me.z *= 150 / d; }
 }
 
@@ -641,6 +643,7 @@ async function onPhoto(id, v){
 }
 /** 가까이 있는 말 걸 대상 */
 function nearTarget(){
+  if(S.chase || S.under) return null;
   const at = (v, r) => Math.hypot(v.x - me.x, v.z - me.z) < r;
   const y = PEOPLE.yuri.mesh.position;
   if(S.step === 'evidence'){
@@ -662,6 +665,7 @@ function nearTarget(){
   return null;
 }
 async function act(){
+  if(S.chase && !talking) return push();
   if(talking || mode !== 'field') return; const t = nearTarget(); if(!t) return;
   if(t === 'resort' && S.done.has('resort_out')){ const d = DOORS.reduce((a, b) => Math.hypot(a.pos.x - me.x, a.pos.z - me.z) < Math.hypot(b.pos.x - me.x, b.pos.z - me.z) ? a : b);
     S.visits = (S.visits || 1) + 1; SFX.door(); await experience(d.id, Math.max(40, 100 - (S.visits - 1) * 20)); return; }
@@ -698,7 +702,7 @@ async function collapse(){
   await knot('collapse'); talking = true; hint(''); const hide = () => { $('btns').style.visibility = $('pad').style.visibility = 'hidden'; $('gauge').style.display = 'none'; }; hide(); $('note').style.display = 'none'; $('photo').classList.remove('show');
   S.warp = 1; await darkPattern(async () => { await knot('dp_flip'); talking = true; hide(); });   // 4→5단계에서 화면이 뒤집히는 순간 서아 한 줄
   $('gl').style.filter = 'saturate(.5) hue-rotate(-25deg) contrast(1.2)'; talking = false;
-  await knot('haru_free'); finish();
+  await knot('haru_free'); chase();   // 16판으로 이어짐
 }
 /** 둘째 판 끝 */
 async function finish(){
@@ -1047,6 +1051,183 @@ const STEPS = [s1, s2, s3, s4, s5, s6, s7];
 $q('#dp').style.display = 'block'; go(Q.has('dp') ? +Q.get('dp') - 1 : 0);
 }); }
 
+/* ───────── 16판: 추격 → 지하 (왜 표 2c-1~2c-8) ─────────
+   추격 = 정해진 길 + 숨기 + 갈림길 (정웅 선택). 길 밖은 못 나감(울타리). 주민은 '마지막으로 본 곳'을 쫓음 (game-ai 스킬).
+   대사는 비밀 대본 chase_* / under_*. 지하 그림은 12/6 힉스필드(ch2-ug-*.png, 배경 지움). */
+const BRANCH = new THREE.CatmullRomCurve3([[-5, 0, -26], [6, 0, -32], [13, 0, -42], [11, 0, -52], [7, 0, -58]].map(a => new THREE.Vector3(...a)));   // 옆길: 큰길이 막히면 돌아가는 흙길
+const HIDE = new THREE.Vector3(17, 0, -43);   // 옆길 가 덤불 (숨는 곳)
+const STAGE_BACK = new THREE.Vector3();        // 무대 뒤 철문 (아래 블록에서 정함)
+const PTS = path.getSpacedPoints(400), BPTS = BRANCH.getSpacedPoints(160);
+// 옆길 바닥 (큰길보다 어두운 흙색, 울타리 없음)
+{ const N = 160, pos = [], idx = [], W = 2.2;
+  for(let i = 0; i <= N; i++){ const t = i / N, p = BRANCH.getPointAt(t), tg = BRANCH.getTangentAt(t), side = new THREE.Vector3(-tg.z, 0, tg.x).normalize();
+    for(const s of [-1, 1]){ const q = p.clone().addScaledVector(side, s * W / 2); pos.push(q.x, hgt(q.x, q.z) + .05, q.z); }
+    if(i < N){ const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({color: 0xb08a5e, side: THREE.DoubleSide})); m.receiveShadow = true; scene.add(m); }
+// 덤불: 큰 잎 뭉치를 둥글게, 옆길 쪽만 트여 있음
+{ const leaf = new THREE.MeshLambertMaterial({color: 0x3f9a3a}), y = hgt(HIDE.x, HIDE.z);
+  for(let k = 0; k < 9; k++){ const a = Math.PI * .35 + k / 8 * Math.PI * 1.3; const b = new THREE.Mesh(new THREE.IcosahedronGeometry(1 + (k % 3) * .25, 1), leaf);
+    b.position.set(HIDE.x + Math.cos(a) * 1.9, y + .9, HIDE.z + Math.sin(a) * 1.9); b.castShadow = true; scene.add(b); } }
+// 무대 뒤 철문
+{ STAGE_BACK.copy(STAGE).addScaledVector(STAGE_DIR, -8.4); STAGE_BACK.y = hgt(STAGE_BACK.x, STAGE_BACK.z);
+  const d = new THREE.Mesh(new THREE.BoxGeometry(1.6, 2.4, .15), new THREE.MeshLambertMaterial({color: 0x5a5f66})); d.position.set(STAGE_BACK.x, STAGE_BACK.y + 1.2, STAGE_BACK.z);
+  d.lookAt(STAGE_BACK.x - STAGE_DIR.x, STAGE_BACK.y + 1.2, STAGE_BACK.z - STAGE_DIR.z); scene.add(d);
+  STAGE_BACK.addScaledVector(STAGE_DIR, -1.2); }   // 문 앞 1.2m가 닿는 곳
+
+/** 두 점 목록 중 하나라도 r 안에 있는지 */
+const nearPts = (pts, x, z, r) => pts.some(p => (p.x - x) ** 2 + (p.z - z) ** 2 < r * r);
+/** 추격 중 걸을 수 있는 곳: 광장 · 큰길 · 옆길 · 덤불 · 무대 둘레 */
+function inLane(x, z){ return Math.hypot(x, z) < 13 || nearPts(PTS, x, z, 1.5) || nearPts(BPTS, x, z, 1.4) || Math.hypot(x - HIDE.x, z - HIDE.z) < 2.6 || Math.hypot(x - STAGE.x, z - STAGE.z) < 10.5; }
+/** 주민 얼굴 그림 (JUMP로 건너뛰면 아직 안 불러왔을 수 있음) */
+function loadFaces(){ for(const ty of new Set(RTYPE)) if(!FACES[ty]) FACES[ty] = [null, 1, 2, 3].map(lv => lv && tex(`img/ch2-res-${ty}-x${lv}.png`)); }
+
+// 쫓는 주민 12명을 미리 만들어 숨겨 둠 (필요할 때 꺼내 씀)
+const CH = [];
+for(let i = 0; i < 12; i++){ const type = ['boy', 'grandma', 'baker', 'youth', 'grandpa'][i % 5], p = person('cz' + i, `img/ch2-res-${type}.png`, 0, -200, 1.4 + (i % 3) * .08);
+  p.type = type; p.mesh.visible = p.sh.visible = false; CH.push({p, on: false}); }
+/** 주민 하나 꺼내기: kind = chase(쫓음) / wall(길을 막고 천천히 다가옴) / front(앞에서 걸어옴) */
+function spawn(kind, x, z, route){
+  const c = CH.find(c => !c.on); if(!c) return; Object.assign(c, {on: true, kind, stun: 0, seen: {x: me.x, z: me.z}, route, ri: 0, lost: 0});
+  c.p.mesh.material.map = FACES[c.p.type][2 + (CH.indexOf(c) % 2)]; c.p.mesh.visible = c.p.sh.visible = true; c.p.place(x, z); return c; }
+function clearCH(){ CH.forEach(c => { c.on = false; c.p.mesh.visible = c.p.sh.visible = false; c.p.place(0, -200); }); }
+
+// 갈림길·되돌아갈 곳 (붙잡히면 마지막 곳부터)
+const CP = [null, new THREE.Vector3(-5.5, 0, -23), new THREE.Vector3(7, 0, -57.5)];
+const C = {stage: 0, hidden: false, caught: false, pushCool: 0, music: null};
+/** 단계 k의 주민 배치 (처음 들어올 때와 붙잡혀 돌아올 때 같은 배치) */
+function setupStage(k){
+  clearCH(); C.stage = k; C.front = false;
+  if(k === 0){
+    [[-2, 0], [2, 1], [0, -2]].forEach(([a, b]) => spawn('chase', me.x + a + Math.sin(me.yaw) * 9, me.z + b + Math.cos(me.yaw) * 9)); }   // 등 뒤 9m
+  if(k === 1){ [[-1, -8], [1.5, -7], [-.5, -5]].forEach(([x, z]) => spawn('chase', x, z)); [[-3.2, -37], [-1.8, -38], [-.4, -37.5], [-2.5, -39.5], [-1, -40]].forEach(([x, z]) => spawn('wall', x, z)); }
+  if(k === 2){ [[12, -47], [13, -45], [11.5, -49]].forEach(([x, z]) => spawn('chase', x, z)); [[33.5, -66.4], [34.5, -65.6]].forEach(([x, z]) => spawn('wall', x, z)); }
+}
+/** 축제 노래: 밝은 장조가 되풀이 (지하에 들어가면 뚝 끊김 = 침묵의 대비) */
+function festival(on){
+  clearInterval(C.music); C.music = null; if(!on) return;
+  const N = [523, 659, 784, 659, 880, 784, 659, 587]; let i = 0;
+  C.music = setInterval(() => { tone(N[i % 8], .22, 'triangle', .035); if(i % 2 === 0) tone(N[i % 8] / 2, .3, 'sine', .03); i++; }, 230);
+}
+/** 16판 시작: 하루가 길을 알려 준 직후 */
+async function chase(){
+  loadFaces(); RES.forEach(id => PEOPLE[id].mesh.visible = PEOPLE[id].sh.visible = false); PEOPLE.haru.mesh.visible = PEOPLE.haru.sh.visible = false; PEOPLE.yuri.mesh.visible = PEOPLE.yuri.sh.visible = false;
+  $('btns').style.display = 'grid'; $('bCam').style.display = 'none'; $('gauge').style.display = 'none';
+  CP[0] = new THREE.Vector3(me.x, 0, me.z); setupStage(0);
+  await knot('chase_start'); S.chase = true; festival(true); hint('무대 뒤로! (E·💬 밀치기)');
+}
+/** 붙잡힘 → 마지막 갈림길로 */
+async function caught(){
+  if(C.caught) return; C.caught = true; S.chase = false; tone(150, .5, 'square', .06);
+  await knot('chase_caught'); const p = CP[C.stage]; me.x = p.x; me.z = p.z;
+  const nx = C.stage === 0 ? PTS[60] : C.stage === 1 ? BPTS[30] : PTS[290]; me.yaw = Math.atan2(-(nx.x - me.x), -(nx.z - me.z));   // 갈 쪽을 보게
+  setupStage(C.stage); C.caught = false; S.chase = true;
+}
+/** 밀치기: 가까운 주민을 길 옆으로 밀어내고 잠깐 멈추게 */
+function push(){
+  if(C.pushCool > 0) return; const c = CH.filter(c => c.on).sort((a, b) => a.p.mesh.position.distanceTo(cam.position) - b.p.mesh.position.distanceTo(cam.position))[0];
+  if(!c || Math.hypot(c.p.mesh.position.x - me.x, c.p.mesh.position.z - me.z) > 2.4) return;
+  const m = c.p.mesh.position, fx = -Math.sin(me.yaw), fz = -Math.cos(me.yaw), sx = -fz, sz = fx, side = ((m.x - me.x) * sx + (m.z - me.z) * sz) >= 0 ? 1 : -1;
+  c.p.place(m.x + sx * side * 2.6 + fx * .8, m.z + sz * side * 2.6 + fz * .8); c.stun = 2.5; C.pushCool = .8; tone(260, .15, 'square', .05);
+}
+/** 매 프레임: 주민 움직임 · 숨기 · 갈림길 신호 */
+function chaseTick(dt){
+  if(!S.chase || talking) return;
+  C.pushCool -= dt; const was = C.hidden; C.hidden = Math.hypot(me.x - HIDE.x, me.z - HIDE.z) < 1.5;
+  if(C.hidden !== was) hint(C.hidden ? '🌿 덤불 속 (가만히...)' : '무대 뒤로! (E·💬 밀치기)');
+  let near = false;
+  for(const c of CH){ if(!c.on) continue; const m = c.p.mesh.position, d = Math.hypot(me.x - m.x, me.z - m.z);
+    if(c.stun > 0){ c.stun -= dt; continue; }
+    let tx = me.x, tz = me.z, sp = 0;
+    if(c.kind === 'wall'){ sp = d < 12 ? 1.3 : 0; }
+    else if(c.kind === 'front'){   // 옆길을 거꾸로 걸어옴. 숨지 않은 나를 보면 쫓음
+      const q = c.route[c.ri]; tx = q.x; tz = q.z; sp = 2.8; if(Math.hypot(q.x - m.x, q.z - m.z) < .4) c.ri++;
+      if(c.ri >= c.route.length){ c.on = false; c.p.mesh.visible = c.p.sh.visible = false; continue; }
+      if(!C.hidden && d < 7) c.kind = 'chase'; }
+    else {   // chase: 보이면 그 자리를, 숨으면 마지막 본 곳 근처에서 두리번
+      if(C.hidden){ if(!c.lost){ c.lost = 6; c.seen = {x: m.x + (m.x - me.x) * .6, z: m.z + (m.z - me.z) * .6}; } }   // 숨는 걸 놓침 → 뒤로 물러나 헤맴
+      else if(c.lost > 0){ c.lost -= dt; if(d < 9) c.lost = 0; }
+      else c.seen = {x: me.x, z: me.z};
+      tx = c.seen.x; tz = c.seen.z; sp = c.lost ? 2 : (d > 14 ? 7.2 : 5.2); if(Math.hypot(tx - m.x, tz - m.z) < .5) sp = 0; }
+    const L = Math.hypot(tx - m.x, tz - m.z) || 1, k = Math.min(1, sp * dt / L);
+    c.p.place(m.x + (tx - m.x) * k + (Math.random() - .5) * .03, m.z + (tz - m.z) * k);
+    if(d < 2.4) near = true;
+    if(d < 1.05 && !C.hidden) return caught();
+  }
+  $('prompt').style.display = near ? 'block' : 'none'; if(near) $('prompt').textContent = 'E · 💬  밀치기';
+  // 갈림길 신호 (나의 위치로)
+  const at = (x, z, r) => Math.hypot(me.x - x, me.z - z) < r;
+  if(C.stage === 0 && at(-6, -20, 5)){ C.stage = 1; [[-3.2, -37], [-1.8, -38], [-.4, -37.5], [-2.5, -39.5], [-1, -40]].forEach(([x, z]) => spawn('wall', x, z)); knot('chase_block'); }
+  else if(C.stage === 1 && !C.front && at(6, -32, 3.5)){ C.front = true; const r = BPTS.slice(0, 120).reverse(); [0, 6, 12].forEach(o => { const c = spawn('front', r[o].x, r[o].z, r); if(c) c.ri = o; }); knot('chase_front'); }
+  else if(C.stage === 1 && at(7, -57.5, 3)){ C.stage = 2; [[12, -47], [13, -45]].forEach(([x, z]) => spawn('chase', x, z)); [[33.5, -66.4], [34.5, -65.6]].forEach(([x, z]) => spawn('wall', x, z)); knot('chase_more'); }
+  else if(C.stage === 2 && at(STAGE_BACK.x, STAGE_BACK.z, 2)){ S.chase = false; $('prompt').style.display = 'none'; doorScene(); }
+}
+EV.chase_faces = () => { glitch(600); };
+EV.chase_on = () => {};
+EV.chase_stop = () => { CH.forEach(c => { if(c.on){ c.kind = 'wall'; c.stun = 99; } }); festival(false); };   // 문 앞에서 다들 멈춤
+/** 철문 → 지하로 */
+async function doorScene(){
+  hint(''); me.yaw = Math.atan2(-STAGE_DIR.x, -STAGE_DIR.z);   // 주민들 쪽(무대 앞)을 돌아봄
+  await knot('chase_door'); talking = true;
+  const blk = document.createElement('div'); blk.style.cssText = 'position:absolute;inset:0;background:#000;z-index:7;opacity:0;transition:opacity 1.2s;pointer-events:none'; $('rot').appendChild(blk);
+  await sleep(30); blk.style.opacity = 1; tone(110, 1.2, 'sawtooth', .04); await sleep(1500);
+  goUnder(); blk.style.transition = 'opacity 2.5s'; blk.style.opacity = 0; await sleep(2600); blk.remove();
+  talking = false; await knot('under_in'); hint('');
+}
+
+/* ── 지하: 침묵 · 기기를 쓴 사람들 · 끝없는 반복 · 흘러가는 선 · 우리 자리 ── */
+const UG = new THREE.Scene(); UG.background = new THREE.Color(0x040406); UG.fog = new THREE.Fog(0x040406, 3, 20);
+const UGP = [], BEADS = [], UGL = [];
+{ const LEN = 64, W = 9, H = 4, wall = new THREE.MeshLambertMaterial({color: 0x3a3c42}), floorM = new THREE.MeshLambertMaterial({color: 0x24262b});
+  const f = new THREE.Mesh(new THREE.PlaneGeometry(W, LEN), floorM); f.rotation.x = -Math.PI / 2; f.position.z = -LEN / 2 + 3; UG.add(f);
+  const ce = f.clone(); ce.rotation.x = Math.PI / 2; ce.position.y = H; UG.add(ce);
+  for(const s of [-1, 1]){ const w = new THREE.Mesh(new THREE.PlaneGeometry(LEN, H), wall); w.rotation.y = -s * Math.PI / 2; w.position.set(s * W / 2, H / 2, -LEN / 2 + 3); UG.add(w); }
+  const end = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshLambertMaterial({color: 0x2a1e26, emissive: 0x1a0610})); end.position.set(0, H / 2, -LEN + 3); UG.add(end);
+  UG.add(new THREE.AmbientLight(0x50586a, .35));
+  for(let z = -2; z > -60; z -= 11){ const l = new THREE.PointLight(0xffd9a8, .9, 13, 2); l.position.set(0, 3.6, z); UG.add(l); UGL.push(l);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(.08, 6, 4), new THREE.MeshBasicMaterial({color: 0xffe6c0})); bulb.position.copy(l.position); UG.add(bulb); }
+  // 천장 관: 선이 모여 안쪽(끝 벽)으로 흘러감
+  const pipeM = new THREE.MeshLambertMaterial({color: 0x15161a});
+  for(const s of [-1, 1]){ const p = new THREE.Mesh(new THREE.CylinderGeometry(.12, .12, LEN), pipeM); p.rotation.x = Math.PI / 2; p.position.set(s * 3.1, 3.85, -LEN / 2 + 3); UG.add(p); }
+  // 사람들: 양쪽 벽을 따라 의자에 앉아 기기를 쓴 채
+  const ugTex = [0, 1, 2, 3].map(i => tex(`img/ch2-ug-${i}.png`)), beadM = new THREE.MeshBasicMaterial({color: 0xff9ad0});
+  for(let k = 0; k < 11; k++) for(const s of [-1, 1]){
+    const i = (k * 2 + (s > 0 ? 1 : 0)) % 4, h = 1.9, z = -5 - k * 4.8 - (s > 0 ? 2.4 : 0), x = s * 3.1;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(h * .672, h), new THREE.MeshLambertMaterial({map: ugTex[i], transparent: true, alphaTest: .5, side: THREE.DoubleSide}));
+    m.geometry.translate(0, h / 2, 0); m.position.set(x, 0, z); if(s > 0) m.scale.x = -1; UG.add(m); UGP.push({m, ph: Math.random(), x, z});
+    const cab = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, 3.85 - h), pipeM); cab.position.set(x, h + (3.85 - h) / 2, z); UG.add(cab);
+    const b = new THREE.Mesh(new THREE.SphereGeometry(.06, 6, 4), beadM); UG.add(b); BEADS.push({b, x, z, u: Math.random(), h}); }
+  // 길 끝: 우리 둘의 자리
+  const seats = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 2.8 * 688 / 1024), new THREE.MeshLambertMaterial({map: tex('img/ch2-ug-seats.png'), transparent: true, alphaTest: .5}));
+  seats.geometry.translate(0, 2.8 * 688 / 1024 / 2, 0); seats.position.set(0, 0, -57.5); UG.add(seats);
+  const sl = new THREE.PointLight(0xffb0d0, 1.4, 7, 2); sl.position.set(0, 3.2, -56); UG.add(sl); }
+let ugHum = null;
+/** 지하로: 축제 소리를 끊고 낮은 기계음 + 숨소리 + 기기에서 새는 같은 짧은 노래(되풀이) */
+function goUnder(){
+  S.under = true; S.chase = false; festival(false); clearCH(); mode = 'field';
+  $('gl').style.filter = ''; $('gl').style.transform = ''; me.x = 0; me.z = 1; me.yaw = 0; me.pitch = -.05; hint('');
+  if(AC && !ugHum){ const o = AC.createOscillator(), lp = AC.createBiquadFilter(), g = AC.createGain(); o.type = 'sawtooth'; o.frequency.value = 50; lp.type = 'lowpass'; lp.frequency.value = 180; g.gain.value = .045; o.connect(lp).connect(g).connect(AC.destination); o.start(); ugHum = {o, g}; }
+  C.beat = setInterval(() => {   // 1.6초마다 모두 한꺼번에 움찔 + 같은 세 음 (끝없는 반복)
+    UGP.forEach(p => p.kick = 1); const d = Math.min(1, Math.max(.15, 1 - Math.abs(me.z + 25) / 40));
+    [988, 1319, 1568].forEach((f, i) => tone(f, .12, 'sine', .008 * d, i * .07)); }, 1600);
+  C.breath = setInterval(() => { if(!AC) return; const n = AC.createBufferSource(), b = AC.createBuffer(1, AC.sampleRate * 1.2, AC.sampleRate), dd = b.getChannelData(0);
+    for(let i = 0; i < dd.length; i++) dd[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / dd.length) * .5;
+    const bp = AC.createBiquadFilter(), g = AC.createGain(); bp.type = 'bandpass'; bp.frequency.value = 500 + Math.random() * 300; g.gain.value = .05; n.buffer = b; n.connect(bp).connect(g).connect(AC.destination); n.start(); }, 2700);
+}
+/** 매 프레임: 지하 (사람들 움찔·선 따라 흐르는 빛·불빛 깜빡·길 끝 신호) */
+function underTick(dt, t){
+  me.x = Math.max(-2.2, Math.min(2.2, me.x)); me.z = Math.max(-56, Math.min(1.5, me.z));
+  UGP.forEach(p => { p.kick = Math.max(0, (p.kick || 0) - dt * 5); p.m.rotation.y = Math.atan2(cam.position.x - p.x, cam.position.z - p.z);
+    p.m.position.x = p.x + (Math.random() - .5) * .02 + p.kick * .05; p.m.scale.y = 1 + p.kick * .03; });
+  BEADS.forEach(b => { b.u += dt * .45; if(b.u > 1) b.u -= 1; const up = Math.min(1, b.u * 2), along = Math.max(0, b.u * 2 - 1);   // 위로 올라가 관을 따라 안쪽으로
+    b.b.position.set(b.x, b.h + (3.85 - b.h) * up, b.z - along * 12); });
+  UGL.forEach((l, i) => l.intensity = .9 * (Math.random() < .015 ? .2 : 1) * (i === 3 && Math.sin(t * 9) > .6 ? .4 : 1));
+  if(talking) return;
+  if(!S.done.has('under_look') && me.z < -22) knot('under_look');
+  else if(S.done.has('under_look') && !S.done.has('under_seats') && me.z < -52){ knot('under_seats').then(() => { clearInterval(C.beat); clearInterval(C.breath); if(ugHum){ ugHum.g.gain.linearRampToValueAtTime(0, AC.currentTime + 2); } finish(); }); }
+}
+EV.seats = () => { tone(1568, .8, 'sine', .02); };
+
 /* ───────── 15판 하루 일그러짐 (12/6 정웅 '더 일그러지고 세계가 진짜 오류 난 느낌') ───────── */
 /** 세계 오류 켜기 (S.warp 2 = 화면 찢김·주민 얼굴 깜빡, 1 = 절차 중 잠잠). 하루 자체 일그러짐은 정신 사나워서 뺌 (12/6 정웅) */
 function warpOn(){ S.warp = 2; }
@@ -1081,10 +1262,12 @@ function loop(now){
   tickX(dt);
   if(S.freeze && !S.ended){ const h = PEOPLE.haru; h.mesh.position.x += (Math.random() - .5) * .04; }   // 하루가 굳으며 떨림
   if(S.warp) warpTick();
+  chaseTick(dt); if(S.under) underTick(dt, t);
   if(camOn) document.querySelector('#vf .ring').classList.toggle('lock', !!subject());
   const nt = !talking && mode === 'field' ? nearTarget() : null; const pr = $('prompt');
-  pr.style.display = nt ? 'block' : 'none'; if(nt) pr.textContent = ({resort: 'E · 💬  문 열기', stage: 'E · 💬  무대에 오르기', bench: 'E · 💬  앉기', room: 'E · 💬  들어가기', room2: 'E · 💬  들어가기'})[nt] || 'E · 💬  말 걸기';
-  renderer.render(scene, cam); requestAnimationFrame(loop);
+  if(!S.chase) pr.style.display = nt ? 'block' : 'none'; if(nt) pr.textContent = ({resort: 'E · 💬  문 열기', stage: 'E · 💬  무대에 오르기', bench: 'E · 💬  앉기', room: 'E · 💬  들어가기', room2: 'E · 💬  들어가기'})[nt] || 'E · 💬  말 걸기';
+  if(S.under) cam.position.y = 1.6 + me.jy;
+  renderer.render(S.under ? UG : scene, cam); requestAnimationFrame(loop);
 }
 
 /* ───────── 시작 ───────── */
@@ -1102,7 +1285,7 @@ const ready = load().catch(e => { $('loaderr').textContent = '불러오기 실�
 fit(); requestAnimationFrame(loop);
 if(Q.has('auto')) setTimeout(() => $('start').dispatchEvent(new PointerEvent('pointerup')), 300);
 let JUMP = false; $('jump').addEventListener('pointerup', () => JUMP = true);
-let JUMP15 = false; $('jump15').addEventListener('pointerup', () => JUMP15 = true);   // 원격 체험용: 아티팩트에선 ?skip이 안 넘어감   // 버튼이 먼저 받고, 시작 화면 처리로 이어짐
+let JUMP15 = false, JUMP16 = 0; $('jump15').addEventListener('pointerup', () => JUMP15 = true); $('jump16').addEventListener('pointerup', () => JUMP16 = 1); $('jump16u').addEventListener('pointerup', () => JUMP16 = 2);   // 원격 체험용: 아티팩트에선 ?skip이 안 넘어감   // 버튼이 먼저 받고, 시작 화면 처리로 이어짐
 /** 건너뛸 때 쓸 방 사진: roomShot과 같은 배치(방 그림 + 오른쪽 구석 유리)를 캔버스에 그림 */
 async function roomPhoto(){
   const ld = f => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = f; });
@@ -1114,6 +1297,8 @@ async function roomPhoto(){
 $('start').addEventListener('pointerup', async () => {
   initAudio(); $('start').style.display = 'none'; await ready; if(!story) return;
   if(Q.get('skip') === 'evidence' || JUMP){ gotCam = true; $('btns').style.display = 'grid'; EV.sunset(); ['stay', 'season', 'days'].forEach(addClue); ['haru', 'yuri', 'boy', 'grandma'].forEach(id => S.shot.add(id)); S.ok = 6; S.done.add('bench'); S.maskUrl = await roomPhoto(); await leaveRoom(); return; }   // 방 사진 다음부터 (원격 체험용 버튼·주소 둘 다)
+  if(JUMP16 || Q.get('skip') === 'chase' || Q.get('skip') === 'under'){ EV.sunset(); S.step = 'evidence'; EV.world_break(); me.x = 0; me.z = 1; me.yaw = 0;   // 확인용: 16판부터
+    if(JUMP16 === 2 || Q.get('skip') === 'under'){ goUnder(); return knot('under_in'); } return chase(); }
   if(Q.get('skip') === 'collapse' || JUMP15){ EV.sunset(); S.step = 'evidence'; PEOPLE.haru.place(me.x - Math.sin(me.yaw) * 3, me.z - Math.cos(me.yaw) * 3); return collapse(); }   // 확인용: 대면 끝 다음부터 (?dp=N 이면 N단계부터)
   if(Q.get('skip') === 'roam'){ gotCam = true; $('btns').style.display = 'grid'; S.step = 'roam'; return; }   // 확인용
   me.yaw = 0; await knot('arrive'); S.step = 'shoot_haru'; hint('📷 카메라를 들고(C) 하루를 찍어 보자 (F)');
