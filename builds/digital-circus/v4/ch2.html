@@ -554,9 +554,9 @@ const EV = {
   show_x(){ const x = S.xs[S.xs.length - 1]; if(x) polaroid(x.url, 'x'); },
   freeze(){ S.freeze = true; }, end3(){ S.win = true; },
   // 15판 (왜 표 2b-1·2b-5)
-  async haru_break(){ S.freeze = true; await glitch(900); },
+  async haru_break(){ S.freeze = true; warpOn(); await glitch(900); },
   world_break(){ $('gl').style.filter = 'saturate(.5) hue-rotate(-25deg) contrast(1.2)'; scene.fog.color.set(0xb0a0c0); HEMI.color.set(0xc0a0b0); glitch(1500); },
-  haru_wake(){ S.freeze = false; glitch(1800); },
+  haru_wake(){ S.freeze = false; warpOff(); glitch(1800); },   // 본래 실체는 일그러짐 없이 또렷하게
   haru_back(){ const fl = $('flash'); fl.style.transition = 'none'; fl.style.opacity = 1; setTimeout(() => { fl.style.transition = 'opacity .8s'; fl.style.opacity = 0; }, 60); SFX.chime(); },
 };
 /** knot 하나 실행 */
@@ -696,7 +696,7 @@ async function experience(id, cap = 100){   // cap: 다시 할수록 게이지�
 /** 15판: 하루 무너짐 → 해지 방어 7단계 → 하루의 본래 실체가 길을 알려 줌 (왜 표 2b-1~2b-5) */
 async function collapse(){
   await knot('collapse'); talking = true; hint(''); const hide = () => { $('btns').style.visibility = $('pad').style.visibility = 'hidden'; $('gauge').style.display = 'none'; }; hide(); $('note').style.display = 'none'; $('photo').classList.remove('show');
-  await darkPattern(async () => { await knot('dp_flip'); talking = true; hide(); });   // 4→5단계에서 화면이 뒤집히는 순간 서아 한 줄
+  S.warp = 1; await darkPattern(async () => { await knot('dp_flip'); talking = true; hide(); });   // 4→5단계에서 화면이 뒤집히는 순간 서아 한 줄
   $('gl').style.filter = 'saturate(.5) hue-rotate(-25deg) contrast(1.2)'; talking = false;
   await knot('haru_free'); finish();
 }
@@ -1016,14 +1016,16 @@ function s7(){
   const play = () => {
     ready = false; pos = [0, 1, 2]; place();
     cups.forEach((c, i) => { c.textContent = LAB[i]; c.classList.remove('hide'); });
-    w.querySelector('.msg').textContent = round ? '다시 한번 확인할게요. 잘 보세요.' : "'예'를 잘 보세요.";
+    w.querySelector('.msg').textContent = ["'예'를 잘 보세요.", '다시 한번 확인할게요. 잘 보세요.', '마지막 확인이에요. 아주 잘 보세요.'][round];
     loops.push(setTimeout(() => {
       cups.forEach(c => { c.textContent = '?'; c.classList.add('hide'); });
-      const n = round ? 9 : 5, gap = round ? 300 : 450; let m = 0;
+      const n = [5, 9, 14][round], gap = [450, 300, 210][round]; let m = 0;
       cups.forEach(c => c.style.transitionDuration = (gap * .8) + 'ms');
       const iv = setInterval(() => {
         const a = rnd(3); let b = rnd(3); if(a === b) b = (b + 1) % 3;
         const ia = pos.indexOf(a), ib = pos.indexOf(b); [pos[ia], pos[ib]] = [b, a]; place(); sfx('click');
+        // 셋째 판: 섞는 중에 엉뚱한 컵에 '예'가 잠깐 비침 (거짓 힌트)
+        if(round === 2 && m === n - 4){ const liar = cups[1 + rnd(2)]; liar.textContent = '예'; loops.push(setTimeout(() => liar.textContent = '?', 260)); }
         if(++m >= n){ clearInterval(iv); ready = true; w.querySelector('.msg').textContent = "'예'는 어디 있을까요?"; }
       }, gap);
       loops.push(iv);
@@ -1035,7 +1037,7 @@ function s7(){
     cups.forEach((x, j) => { x.textContent = LAB[j]; x.classList.remove('hide'); });
     if(i !== 0) return fail(`'${LAB[i]}'을(를) 고르셨어요! 계속 머무를게요 😊`);
     round++; sfx('ok');
-    if(round >= 2) return pass();
+    if(round >= 3) return pass();
     loops.push(setTimeout(play, 900));
   });
   play();
@@ -1044,6 +1046,33 @@ function s7(){
 const STEPS = [s1, s2, s3, s4, s5, s6, s7];
 $q('#dp').style.display = 'block'; go(Q.has('dp') ? +Q.get('dp') - 1 : 0);
 }); }
+
+/* ───────── 15판 하루 일그러짐 (12/6 정웅 '더 일그러지고 세계가 진짜 오류 난 느낌') ───────── */
+let ghosts = [];
+/** 하루에게 빨강·청록 잔상을 붙이고 일그러짐 시작 (S.warp 2 = 세게, 1 = 절차 중 약하게) */
+function warpOn(){
+  const h = PEOPLE.haru;
+  ghosts = [0xff2050, 0x20ffe0].map(c => { const g = new THREE.Mesh(h.mesh.geometry, new THREE.MeshBasicMaterial({map: h.t0, color: c, transparent: true, opacity: .45, alphaTest: .3, depthWrite: false})); scene.add(g); return g; });
+  S.warp = 2;
+}
+/** 일그러짐 끄고 원래대로 */
+function warpOff(){
+  ghosts.forEach(g => scene.remove(g)); ghosts = []; S.warp = 0;
+  const h = PEOPLE.haru; h.mesh.scale.set(1, 1, 1); h.t0.offset.set(0, 0); $('gl').style.transform = '';
+  for(const p of Object.values(PEOPLE)) if(p.type) p.mesh.material.map = p.photo[p.stage] || p.t0;
+}
+/** 매 프레임: 하루가 늘었다 줄었다·그림이 어긋남, 세게일 땐 화면 찢김·주민 얼굴 깜빡 */
+function warpTick(t){
+  const h = PEOPLE.haru, k = S.warp, R = Math.random, spike = R() < .08 * k;
+  h.mesh.scale.set(1 + (spike ? (R() - .5) * .8 : Math.sin(t * 23) * .04 * k), 1 + (spike ? (R() - .5) * .6 : Math.sin(t * 17) * .05 * k), 1);
+  h.t0.offset.set(spike ? (R() - .5) * .15 : 0, spike ? (R() - .5) * .08 : 0);
+  ghosts.forEach((g, i) => { g.position.copy(h.mesh.position); g.position.x += (i ? 1 : -1) * (.05 + R() * .12 * k); g.rotation.y = h.mesh.rotation.y; g.scale.copy(h.mesh.scale); });
+  if(k < 2) return;
+  $('gl').style.transform = R() < .1 ? `translate(${(R() - .5) * 24}px,${(R() - .5) * 6}px) skewX(${(R() - .5) * 6}deg)` : '';
+  cam.rotation.z = (R() - .5) * .03;
+  if(R() < .04){ const rs = Object.values(PEOPLE).filter(p => p.type && p.mesh.visible), p = rs[Math.floor(R() * rs.length)];
+    if(p && FACES[p.type]){ p.mesh.material.map = FACES[p.type][3]; setTimeout(() => { if(S.warp) p.mesh.material.map = p.photo[p.stage] || p.t0; }, 150); } }
+}
 
 /* ───────── 그리기 루프 ───────── */
 let last = performance.now();
@@ -1060,6 +1089,7 @@ function loop(now){
   if(S.happy > 0 && mode === 'field'){ S.happy = Math.max(0, S.happy - dt * 1.2); } $('gauge').firstChild.style.width = S.happy + '%';
   tickX(dt);
   if(S.freeze && !S.ended){ const h = PEOPLE.haru; h.mesh.position.x += (Math.random() - .5) * .04; }   // 하루가 굳으며 떨림
+  if(S.warp) warpTick(t);
   if(camOn) document.querySelector('#vf .ring').classList.toggle('lock', !!subject());
   const nt = !talking && mode === 'field' ? nearTarget() : null; const pr = $('prompt');
   pr.style.display = nt ? 'block' : 'none'; if(nt) pr.textContent = ({resort: 'E · 💬  문 열기', stage: 'E · 💬  무대에 오르기', bench: 'E · 💬  앉기', room: 'E · 💬  들어가기', room2: 'E · 💬  들어가기'})[nt] || 'E · 💬  말 걸기';
