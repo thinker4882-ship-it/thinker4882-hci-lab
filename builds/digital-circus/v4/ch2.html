@@ -1281,9 +1281,11 @@ let TENT, RINGM, TENT_L, SHUT, HUT_OPEN, HUT_SHUT;
   const pole = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 2.4), fm); pole.position.set(-2.5, 1.2, -6); OUT.add(pole);
   const ex = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .62), new THREE.MeshBasicMaterial({map: tex('img/ch2-exit-sign.png'), transparent: true, alphaTest: .4})); ex.position.set(-2.42, 2.3, -6); ex.rotation.y = Math.PI / 2; OUT.add(ex);   // 화살표 = 천막 쪽
   // 뒷배경: 밤 유원지 (천막 뒤 허허벌판 대신, 12/6 정웅)
-  const bc = document.createElement('canvas'), bt = new THREE.CanvasTexture(bc); bt.encoding = THREE.sRGBEncoding; bt.wrapS = THREE.RepeatWrapping; bt.repeat.x = -2;
-  { const im = new Image(); im.onload = () => { bc.width = im.width * 2; bc.height = im.height; const x = bc.getContext('2d'); x.drawImage(im, 0, 0); x.translate(im.width * 2, 0); x.scale(-1, 1); x.drawImage(im, 0, 0); bt.needsUpdate = true; }; im.src = 'img/ch2-out-bg.png'; }
-  const bg = new THREE.Mesh(new THREE.CylinderGeometry(50, 50, 34, 64, 1, true), new THREE.MeshBasicMaterial({map: bt, side: THREE.BackSide, fog: false, color: 0x9a9ab0}));   // 한 바퀴 = 그림·뒤집은 그림 ×2
+  const bc = document.createElement('canvas'), bt = new THREE.CanvasTexture(bc); bt.encoding = THREE.sRGBEncoding; bt.wrapS = THREE.RepeatWrapping; bt.repeat.x = -1;
+  // 12/11 정웅: 같은 풍경 되풀이가 눈에 띔 → 서로 다른 유원지 그림 4장을 한 바퀴로 이어 붙임 (네 장 모두 양 끝이 나무라 이음매가 나무끼리 만남)
+  Promise.all(['', '2', '3', '4'].map(n => new Promise(r => { const im = new Image(); im.onload = () => r(im); im.src = `img/ch2-out-bg${n}.png`; }))).then(ims => {
+    bc.width = ims[0].width * 4; bc.height = ims[0].height; const x = bc.getContext('2d'); ims.forEach((im, i) => x.drawImage(im, i * im.width, 0)); bt.needsUpdate = true; });
+  const bg = new THREE.Mesh(new THREE.CylinderGeometry(50, 50, 34, 64, 1, true), new THREE.MeshBasicMaterial({map: bt, side: THREE.BackSide, fog: false, color: 0x9a9ab0}));   // 한 바퀴 = 서로 다른 그림 4장
   bg.position.set(0, 9, -8); OUT.add(bg);
   // 길가 등: 처음엔 꺼져 있다가 안내 뒤 천막 쪽으로 차례로 켜짐
   for(let k = 0; k < 7; k++) for(const s of [-1, 1]){ const zz = -2 - k * 4.2, post = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 1.6), fm); post.position.set(s * 2, .8, zz); OUT.add(post);
