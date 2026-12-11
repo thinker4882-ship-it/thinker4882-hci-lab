@@ -184,7 +184,11 @@ const aceil = (c, r) => { const ch = acell(c, r), b = ACH[ch]; return ch === '.'
     geo.applyMatrix4(new THREE.Matrix4().makeRotationX(rx)); geo.applyMatrix4(new THREE.Matrix4().makeRotationY(ry)); geo.translate(x, y, z);
     (GB[key] = GB[key] || []).push(geo); };
   const DIRS = [[0, -1, 0], [0, 1, Math.PI], [-1, 0, Math.PI / 2], [1, 0, -Math.PI / 2]];   // [옆 칸 방향, 그쪽 벽이 나를 보는 각도]
-  const LP = [], posterMat = std({map: tex('img/ch3-poster-tent.png'), roughness: .6}), frameMat = std({color: 0x18151c, roughness: .4});
+  const LP = [], frameMat = std({color: 0x18151c, roughness: .4, metalness: .3});
+  // 빛나는 포스터 광고판 (힉스필드 3장, 글자 없음)
+  const posterMats = ['tent', 'pool', 'mask'].map(n => { const t = tex(`img/ch3-poster-${n}.png`); return new THREE.MeshBasicMaterial({map: t, color: 0xd8d0c8}); });
+  const doorMat = std({map: tex('img/ch3-door-zebra.png'), roughness: .6}), redMat = std({color: 0xa3262e, roughness: .7});
+  const DOORS = [];   // [x, z, ry] 상영관 문 자리 (아래에서 번호 붙임)
   let posters = 0;
   for(let r = 0; r < AR; r++) for(let c = 0; c < AW; c++){ if(!afloor(c, r)) continue;
     const x = acx(c), z = acz(r), h = aceil(c, r), ch = acell(c, r);
@@ -201,24 +205,34 @@ const aceil = (c, r) => { const ch = acell(c, r), b = ACH[ch]; return ch === '.'
         if('.od'.includes(ch) && k < .28){                                   // 벽에서 튀어나온 기둥 혹 → 벽이 들쭉날쭉
           gput('wall' + dk, new THREE.BoxGeometry(.7, h, .4), wx - dc * .2, h / 2, wz - dr * .2, ry, 0, .35, h / 2);
           BLOCK.push(dc ? [wx - dc * .2 - .2, wz - .35, wx - dc * .2 + .2, wz + .35] : [wx - .35, wz - dr * .2 - .2, wx + .35, wz - dr * .2 + .2]);
-        } else if('.o'.includes(ch) && k > .88 && posters < 10){             // 빛바랜 포스터
-          posters++; const px = wx - dc * .03, pz = wz - dr * .03;
-          box(A, dc ? .04 : 1.0, 1.42, dc ? 1.0 : .04, frameMat, px, 1.5, pz); plane(A, .86, 1.28, posterMat, wx - dc * .055, 1.5, wz - dr * .055, ry);
+        } else if(ch === '.' && k > .5 && k < .66){                         // 복도 벽의 상영관 문 (영화관처럼 문이 늘어섬)
+          DOORS.push([wx - dc * .02, wz - dr * .02, ry]);
+          if(hh(c, r * 5) < .4) plane(A, .9, h, redMat, wx - dc * .015 + Math.cos(ry) * -1.0, h / 2, wz - dr * .015 - Math.sin(ry) * -1.0, ry);   // 문 옆 붉은 벽 (참조 사진)
+        } else if('.o'.includes(ch) && k > .8 && posters < 14){             // 빛나는 포스터 광고판
+          const px = wx - dc * .05, pz = wz - dr * .05; box(A, dc ? .1 : 1.06, 1.5, dc ? 1.06 : .1, frameMat, px, 1.5, pz);
+          plane(A, .9, 1.34, posterMats[posters++ % 3], wx - dc * .105, 1.5, wz - dr * .105, ry);
+          gput('pool', new THREE.PlaneGeometry(1.6, 1.2), wx - dc * .6, .04, wz - dr * .6, ry, -Math.PI / 2);   // 광고판 빛이 바닥에
+        }
+        // 벽 위에서 비스듬히 튀어나온 판 (참조 사진: 천장 쪽 보라 판이 층층이 어긋남)
+        if('.o'.includes(ch) && hh(c * 5 + dc, r * 7 + dr + 3) < .34){
+          const L0 = -1 - hh(c, r + dc) * .3, L1 = 1 + hh(r, c + dr) * .3, d0 = .5 + hh(c + dr, r) * .9, d1 = .5 + hh(r + dc, c) * .9;
+          const sh = new THREE.Shape(); sh.moveTo(L0, 0); sh.lineTo(L1, 0); sh.lineTo(L1 - .2, d1); sh.lineTo(L0 + .3, d0); sh.lineTo(L0, 0);
+          const g = new THREE.ExtrudeGeometry(sh, {depth: .22 + hh(c, r) * .2, bevelEnabled: false}); g.rotateX(Math.PI / 2); g.rotateX((hh(c + 3, r) - .4) * .3);
+          gput('sofit', g, wx - dc * .01, h - .25 - hh(c + 2, r + dr) * (ch === 'o' ? 1.2 : .35), wz - dr * .01, ry, 0, .5, .5);
         }
       } else if(dc > 0 || dr > 0){                                           // 이웃 칸과 천장 높이가 다르면 단차 면
         const h2 = aceil(c + dc, r + dr);
         if(Math.abs(h2 - h) > .01) gput('wall', new THREE.PlaneGeometry(2, Math.abs(h2 - h)), wx, (h + h2) / 2, wz, h > h2 ? ry : ry + Math.PI, 0, 1, Math.abs(h2 - h) / 2);
       }
     }
-    // 천장에서 비스듬히 내려온 판 (참조 사진의 층층이 어긋난 보라 판)
-    if((ch === 'o' && hh(c, r + 7) < .55) || (ch === '.' && hh(c + 5, r) < .35)){
-      const g = new THREE.BoxGeometry(2.2 + hh(c, r) * 1.4, .32, 1.3 + hh(r, c)); g.rotateX((hh(c + 1, r) - .5) * .32); g.rotateZ((hh(c, r + 1) - .5) * .4);
-      gput('sofit', g, x + (hh(c, r + 3) - .5) * .8, h - .45 - hh(c + 2, r) * (ch === 'o' ? 1.4 : .45), z, hh(r, c + 9) < .5 ? 0 : Math.PI / 2);
-    }
-    if(ch === 'P'){ gput('wall', new THREE.BoxGeometry(.9, h, .9), x, h / 2, z, 0, 0, .45, h / 2); BLOCK.push([x - .45, z - .45, x + .45, z + .45]); }
+    if(ch === 'P'){ gput('wall', new THREE.BoxGeometry(.9, h, .9), x, h / 2, z, 0, 0, .45, h / 2); BLOCK.push([x - .45, z - .45, x + .45, z + .45]);
+      // 기둥 머리: 삐뚤빼뚤한 다각형 판
+      const sh = new THREE.Shape(); for(let i = 0; i < 6; i++){ const a = i / 6 * Math.PI * 2, rr = 1.1 + hh(c + i, r) * .8; i ? sh.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : sh.moveTo(rr, 0); }
+      const g = new THREE.ExtrudeGeometry(sh, {depth: .35, bevelEnabled: false}); g.rotateX(Math.PI / 2); g.rotateZ((hh(c, r) - .5) * .2);
+      gput('sofit', g, x, h - .9 - hh(r, c) * .6, z, hh(c, r + 1) * 3, 0, .5, .5); }
     // 다운라이트 + 바닥에 고인 빛 (불 꺼진 곳 d 는 없음)
     if(ch === 'S' || (ch !== 'd' && ch !== 'P' && hh(c + 9, r + 4) < (ch === 'o' ? .32 : .5))){
-      gput('lamp', new THREE.CircleGeometry(.2, 16), x, h - .01, z, 0, Math.PI / 2); gput('halo', new THREE.PlaneGeometry(1.6, 1.6), x, h - .02, z, 0, Math.PI / 2);   // 등 둘레 빛무리
+      gput('lamp', new THREE.CircleGeometry(.11, 14), x, h - .01, z, 0, Math.PI / 2); gput('ring', new THREE.RingGeometry(.11, .17, 14), x, h - .012, z, 0, Math.PI / 2); gput('halo', new THREE.PlaneGeometry(1.1, 1.1), x, h - .02, z, 0, Math.PI / 2);   // 등 둘레 빛무리
       gput('pool', new THREE.PlaneGeometry(3.6, 3.6), x, .04, z, 0, -Math.PI / 2); LP.push([x, h - .3, z, ch === 'S']);
     }
   }
@@ -234,12 +248,12 @@ const aceil = (c, r) => { const ch = acell(c, r), b = ACH[ch]; return ch === '.'
   aoTex.wrapS = aoTex.wrapT = poolTex.wrapS = poolTex.wrapT = THREE.ClampToEdgeWrapping;
   const AMAT = {
     wall: std({map: tex('img/ch3-wall-purple.png')}),
-    ceil: std({map: tex('img/ch3-ceil-popcorn.png'), roughness: 1}),
+    ceil: std({map: tex('img/ch3-ceil-popcorn.png'), roughness: 1, emissive: 0x2a2430}),
     wallD: std({map: tex('img/ch3-wall-purple.png'), color: 0x2a2636}), ceilD: std({map: tex('img/ch3-ceil-popcorn.png'), color: 0x302c38, roughness: 1}),
     dark: new THREE.MeshBasicMaterial({color: 0x000000, transparent: true, opacity: .6, depthWrite: false}),
-    sofit: std({map: tex('img/ch3-wall-purple.png'), color: 0xd2c2ee}),
+    sofit: std({map: tex('img/ch3-wall-purple.png'), side: THREE.DoubleSide}),
     base: std({color: 0x1d1922}),
-    lamp: glow(0xfff1d0),
+    lamp: glow(0xfff6e0), ring: std({color: 0x6a6670, metalness: .6, roughness: .35}),
     ao: new THREE.MeshBasicMaterial({map: aoTex, color: 0x000000, transparent: true, depthWrite: false}),
     pool: new THREE.MeshBasicMaterial({map: poolTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending}),
     halo: new THREE.MeshBasicMaterial({map: poolTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: 0xffffff, fog: false})};
@@ -263,13 +277,28 @@ const aceil = (c, r) => { const ch = acell(c, r), b = ACH[ch]; return ch === '.'
   runner([[10, 3], [6, 3], [2, 3], [1, 5], [1, 8], [1, 11], [5, 11], [10, 11]], 2);
   runner([[10, 11], [14, 11], [18, 11], [19, 9], [18, 7], [18, 5], [19, 3], [14, 3], [10, 3]], 3);
 
-  // 상영관 문 (힉스필드 그림) + 번호 표지
-  const doorMat = std({map: tex('img/ch3-door-zebra.png'), roughness: .6});
-  let dn = 7;
+  // 상영관 문 (힉스필드 그림) + 번호 표지 + 문틀
   for(let r = 0; r < AR; r++) for(let c = 0; c < AW; c++){ if(acell(c, r) !== 'n') continue;
-    const [dc, dr, ry] = DIRS.find(([a, b]) => !afloor(c + a, r + b)), x = acx(c) + dc * .98, z = acz(r) + dr * .98, n = String(dn++);
-    plane(A, 1.2, 2.25, doorMat, x, 1.125, z, ry);
-    const nt = plane(A, .32, .32, new THREE.MeshBasicMaterial({map: sign(n)}), x + Math.cos(ry) * .85, 2.45, z - Math.sin(ry) * .85, ry); ASIGN.push([nt, n]); }
+    const [dc, dr, ry] = DIRS.find(([a, b]) => !afloor(c + a, r + b)); DOORS.unshift([acx(c) + dc * .98, acz(r) + dr * .98, ry]); }
+  DOORS.forEach(([x, z, ry], i) => { const n = String(1 + i), nx = Math.sin(ry), nz = Math.cos(ry);
+    box(A, nx ? .06 : 1.36, 2.38, nx ? 1.36 : .06, frameMat, x, 1.19, z);
+    plane(A, 1.2, 2.25, doorMat, x + nx * .035, 1.125, z + nz * .035, ry);
+    const nt = plane(A, .32, .32, new THREE.MeshBasicMaterial({map: sign(n)}), x + Math.cos(ry) * .9 + nx * .01, 2.45, z - Math.sin(ry) * .9 + nz * .01, ry); ASIGN.push([nt, n]); });
+  // 로비: 버려진 매점 (힉스필드 그림) + 빛나는 메뉴판 + 줄 서는 기둥과 붉은 줄
+  { const cx = acx(12.5), wz = acz(5) - 1, cz = wz + 1.5;
+    box(A, 5, 1.05, .8, std({color: 0x1b1420, roughness: .3, metalness: .2}), cx, .525, cz);
+    plane(A, 5, 1.05, std({map: tex('img/ch3-concession.png'), roughness: .35}), cx, .525, cz + .41);
+    box(A, 5.1, .06, .9, std({color: 0xb8b0c0, metalness: .8, roughness: .25}), cx, 1.08, cz);
+    box(A, 4.3, 2.4, .12, frameMat, cx, 2.9, wz + .07);
+    plane(A, 4.1, 2.3, new THREE.MeshBasicMaterial({map: tex('img/ch3-menu.png')}), cx, 2.9, wz + .14);
+    { const l = new THREE.PointLight(0xffe0b0, 1.2, 9, 2); l.position.set(cx, 3.6, cz + 1); A.add(l); }   // 매점 위 빛
+    BLOCK.push([cx - 2.5, wz, cx + 2.5, cz + .4]);
+    const post = std({color: 0xc9b26a, metalness: .85, roughness: .3}), rope = std({color: 0x8a1420, roughness: .6});
+    const px = [acx(8.3), acx(9.4), acx(10.5), acx(11.6)], pz = acz(7) + .2;
+    px.forEach(x => { box(A, .06, .95, .06, post, x, .475, pz); const b = new THREE.Mesh(new THREE.SphereGeometry(.06, 10, 8), post); b.position.set(x, .97, pz); A.add(b); box(A, .3, .03, .3, post, x, .015, pz); BLOCK.push([x - .1, pz - .1, x + .1, pz + .1]); });
+    for(let i = 0; i < px.length - 1; i++){ const a = new THREE.Vector3(px[i], .9, pz), b = new THREE.Vector3(px[i + 1], .9, pz), m = a.clone().lerp(b, .5); m.y = .68;
+      A.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, m, b), 12, .022, 6), rope)); }
+  }
   // 매달린 바위 같은 표지판
   const signHalo = new THREE.MeshBasicMaterial({map: ctex(128, 128, (x, w, h) => { const g = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(220,255,90,.35)'); g.addColorStop(1, 'rgba(220,255,90,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); }), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending});   // 노란 글씨가 번져 보이게
   const rock = std({map: tex('img/ch3-ceil-popcorn.png'), color: 0x9a93a3, roughness: 1});
