@@ -84,3 +84,4 @@
   - 9장 간소화판 시안: `carousel/ramen-slide9-simple.html`(1등과 다른 재료 4가지만 크게. 통째로 = 4개 중 4개 따라 함, 절반만 = 4개 중 2개, 나머지는 '내 방식'으로 흐리게. 비교 칸 32개 → 12개).
 - v4.3 (12/5): 본편 9장을 간소화판(다른 재료 4가지 카드)으로 바꿈. 판별 지도의 8장 칸 `drawCells()`는 9장 카드 `drawCards()`(`DIFF`, data-take)로 바뀜. 시안 파일 두 개(icons, simple)는 비교용으로 남겨 둠.
 - 계정 정체성 시작 (12/12): 쓰레드·인스타는 정체성 하나·형식만 다름, 방향 '읽다 질문 → 탐구해 설명하거나 구현', 프로필은 범용으로 두고 실험하며 좁히기. 프로필 참고 9개 분석 → style-guide 4-3. vendor/im-not-ai(AI 한글 티 규칙, MIT) 받아 둠(git 제외).
+- 이름 정함 (12/12): curio(큐리오), 아이디 curio.dig. 브랜딩 참고(brand-building-skills, MIT) 요약 → style-guide 4-4.
