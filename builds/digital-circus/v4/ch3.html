@@ -48,7 +48,7 @@
   <button class="ui" id="jbtn">점프</button>
   <div id="start">
     <h1>3장 시제품 · 리미널 공간</h1>
-    <p>공간 셋을 문으로 오가 봐. 추격·물건·대사는 아직 없어. (23판: 밤 거리 미로 · 점프 · 무료 3D 모델)</p>
+    <p>공간 셋을 문으로 오가 봐. 추격·물건·대사는 아직 없어. (24판: 밝은 밤 거리 · 점프 · 무료 3D 모델)</p>
     <button class="go" id="go">들어가기</button>
     <div class="row"><button data-jump="A">텅 빈 상업 공간</button><button data-jump="B">실내에 들어온 바깥</button><button data-jump="C">커진 아이 공간</button></div>
   </div>
@@ -358,7 +358,7 @@ const BMAP = [
   const GB = {};
   const put = (key, geo, x, y, z, ry = 0) => { geo.applyMatrix4(new THREE.Matrix4().makeRotationY(ry)); geo.translate(x, y, z); (GB[key] = GB[key] || []).push(geo); };
   const DIRS = [[0, -1, 0], [0, 1, Math.PI], [-1, 0, Math.PI / 2], [1, 0, -Math.PI / 2]];
-  const KINDS = ['shut', 'lit', 'tall', 'lit', 'shut'];   // 불 켜진 가게 다섯에 둘 → 빛이 고르게 깔림
+  const KINDS = ['lit', 'shut', 'lit', 'tall', 'lit'];   // 24판: 불 켜진 가게 다섯에 셋 — 아무도 없는데 불은 다 켜져 있음(리미널)
   const lit = [], lamps = [], props = {air: [], bin: [], wall: [], hole: [], lamp: []};
   let door = null;
   for(let r = 0; r < BR; r++) for(let c = 0; c < BW; c++){ if(!bfloor(c, r)) continue;
@@ -387,7 +387,7 @@ const BMAP = [
   const MW = BW * CS, MD = BR * CS, mz = bcz((BR - 1) / 2);
   { const rp = [MW / 2.5, MD / 2.5], n = tex('img/ph/cobble04_nor.jpg', ...rp), ro = tex('img/ph/cobble04_rough.jpg', ...rp); n.encoding = ro.encoding = THREE.LinearEncoding;
     plane(B, MW, MD, std({map: tex('img/ph/cobble04_diff.jpg', ...rp), normalMap: n, roughnessMap: ro, color: 0x9a9aa8}), bcx((BW - 1) / 2), 0, mz, 0, -Math.PI / 2); }   // 23판: Poly Haven 돌바닥(CC0), 요철이 빛에 반응
-  plane(B, MW, MD, new THREE.MeshBasicMaterial({map: SKYT, color: 0x9aa4c8, fog: false}), bcx((BW - 1) / 2), H, mz, 0, Math.PI / 2);
+  plane(B, MW, MD, new THREE.MeshBasicMaterial({map: SKYT, color: 0xc4cced, fog: false}), bcx((BW - 1) / 2), H, mz, 0, Math.PI / 2);
   for(let r = 1; r < BR; r += 2){ put('rig', new THREE.BoxGeometry(MW, .25, .25), bcx((BW - 1) / 2), H - .4, bcz(r) - CS / 2);
     for(let c = 1; c < BW; c += 2) put('rig', new THREE.CylinderGeometry(.18, .24, .45, 8), bcx(c), H - .75, bcz(r) - CS / 2); }   // 매달린 조명 깡통 (꺼져 있음)
   // 가로등: 쇠기둥 + 둥근 등 둘, 진짜 빛은 몇 개만 (그림자도 굽기)
@@ -402,16 +402,17 @@ const BMAP = [
   poolTex.wrapS = poolTex.wrapT = THREE.ClampToEdgeWrapping;
   const fac = (n, e) => std({map: tex(`img/ch3-facade-${n}.png`), roughness: .85, vertexColors: true, ...(e ? {emissive: 0xffffff, emissiveMap: tex(`img/ch3-facade-${n}.png`), emissiveIntensity: e} : {})});
   const BMAT = {'f-shut': fac('shut'), 'f-tall': fac('tall'), 'f-lit': fac('lit', .35),   // 불 켜진 가게는 그림이 스스로 빛남
-    band: std({color: 0x14151c, roughness: 1}), stone: std({color: 0x34312d, roughness: .9}), iron, awn: std({color: 0x4a2a2a, roughness: .7}),
-    rig: std({color: 0x1a1b20, metalness: .5, roughness: .5}), globe: glow(0xfff0c8),
+    band: new THREE.MeshBasicMaterial({color: 0x161a2c}), stone: std({color: 0x34312d, roughness: .9}), iron, awn: std({color: 0x4a2a2a, roughness: .7}),
+    rig: std({color: 0x15161c, emissive: 0x141a30, metalness: .5, roughness: .5}) /* 조명 틀: 아주 살짝만 빛남 (세게 하면 납작한 막대로 보임) */, globe: glow(0xfff0c8),
     pool: new THREE.MeshBasicMaterial({map: poolTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending})};
   for(const k in GB){ const m = new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(GB[k]), BMAT[k]); B.add(m); }
   // 무료 3D 모델 놓기 (Poly Haven CC0: 가로등·벽 등·실외기·쓰레기통·맨홀). 다 불러온 뒤 그림자 다시 굽기
   loadProps(B, props);
   // 마네킹: 들어온 곳에서 먼 불 켜진 진열창 앞
   { const far = lit.filter(([x, z]) => Math.hypot(x - bcx(3), z) > 13 && !(door && Math.hypot(200 + x - door[0], z - door[1]) < 3)); const [x, z, ry] = far[Math.floor(far.length / 2)] || lit[0]; mannequin(B, x, z, ry); }
+  { const d = new THREE.DirectionalLight(0xa8b8ee, .55); d.position.set(4, 20, 6); B.add(d); B.add(d.target); }   // 위에서 고르게 내리는 푸른 무대빛 (그림자 없음)
   const sc = BMAP[BR - 1].indexOf('S');
-  B.userData = {name: '실내에 들어온 바깥', spawn: [200 + bcx(sc), 0, 0], door: [door[0], door[1], 'C'], fog: [0x0a0c18, 6, 30], amb: [0x5a6694, .6], tone: 1.25};   // tone = 영화 같은 색 처리(ACES) 밝기
+  B.userData = {name: '실내에 들어온 바깥', spawn: [200 + bcx(sc), 0, 0], door: [door[0], door[1], 'C'], fog: [0x323c62, 10, 48], amb: [0x9aa8d8, 1.05], tone: 1.45};   // 24판: 검은 어둠 → 무대 조명 비친 듯 푸르스름하고 고른 밤빛 + 옅은 남색 연무 (tone = ACES 밝기)
 }
 
 /* ───────── C. 커진 아이 공간: 거대한 블록 놀이방 (서커스 줄무늬 벽) ───────── */
