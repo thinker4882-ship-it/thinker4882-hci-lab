@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<!-- v4.4 (12/12): v4.3(ramen-manpyeong.html)에 계정 이름만 얹은 판. 첫 장 아래 서명, 본문 위 왼쪽 curio.dig, 마지막 장 로고 -->
+<title>라면 대전 캐러셀 — ① 흰 바탕 만평형 v4</title>
+<!-- 글꼴: Pretendard (OFL). 한국어 본문 가독성이 좋아 만평형 짧은 줄에 맞음 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  /* style-guide 4-1 ①: 흰 바탕, 가운데 정렬 짧은 줄, 음슴체, 핵심 밑줄, 펀치라인 빨강, 장 끝 넘김 한 줄.
+     강조색은 빨강 하나. ?s=N 이면 N장만(PNG용).
+     v3 (12/5 정웅 피드백): 흐름 B(논문에서 막힘 → 직접 만듦 → 결과 → 논문 설명으로 풀이), 말풍선 모양 고침,
+     게임 실제 화면, 힉스필드 지형 그림 + 코드로 점, '통째로 vs 절반만' 비교 장.
+     v4: 6장 왜(두 칸 흐름), 7장 중간 정리, 8장 사람 실험 vs 게임 속 수련회 팀, 11장 이긴 셋을 다시 엮기, 12장 고정 댓글 안내 */
+  :root { --ink: #111; --sub: #555; --red: #d62f28; --line: #111; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #ddd; font-family: Pretendard, "Malgun Gothic", sans-serif; color: var(--ink); }
+  .slide { width: 1080px; height: 1350px; margin: 0 auto 40px; background: #fff; position: relative; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 40px; padding: 100px 80px; text-align: center; }
+  body.one .slide { margin: 0; }
+  p { font-size: 42px; line-height: 1.5; word-break: keep-all; letter-spacing: -0.02em; }
+  b { font-weight: 800; }
+  u { text-decoration-thickness: 3px; text-underline-offset: 10px; }
+  .red { color: var(--red); font-weight: 800; }
+  .sub { color: var(--sub); font-size: 30px; }
+  .big { font-size: 74px; font-weight: 900; line-height: 1.25; letter-spacing: -0.04em; }
+  mark { background: linear-gradient(transparent 52%, #ffe14d 52%); color: inherit; }
+
+  /* 그림 */
+  .pics { display: flex; gap: 22px; justify-content: center; }
+  .pic { position: relative; width: 400px; }
+  .pic img { display: block; width: 400px; height: 400px; object-fit: cover; border: 3px solid var(--line); }
+  .pic .label { margin-top: 16px; font-size: 32px; font-weight: 800; line-height: 1.35; word-break: keep-all; }
+  .pic .label small { display: block; font-size: 27px; font-weight: 500; color: var(--sub); }
+
+  /* 말풍선: 흰 타원 + 얇은 먹선 + 뾰족한 꼬리 (참고: ekke.now). 모양은 drawBubbles()가 SVG로 그린다 */
+  .bubble { position: absolute; z-index: 2; padding: 26px 40px 30px; font-size: 30px; font-weight: 600; line-height: 1.3; white-space: nowrap; }
+  .bubble > span { position: relative; z-index: 1; }
+  .bubble > svg { position: absolute; left: 0; top: 0; overflow: visible; }
+
+  /* 게임 화면 잘라 보여 주기 */
+  .shot { position: relative; overflow: hidden; border: 3px solid var(--line); }
+  .shot img { position: absolute; display: block; }
+  .shot .hl { position: absolute; border: 5px solid var(--red); border-radius: 10px; }
+  .cap { font-size: 26px; color: var(--sub); margin-top: -22px; }
+
+  /* 2장: 논문 카드 */
+  .paper { width: 860px; border: 3px solid var(--line); padding: 38px 46px; text-align: left; box-shadow: 12px 12px 0 #111; }
+  .paper .j { font-size: 24px; color: var(--sub); letter-spacing: .02em; }
+  .paper .t { font-size: 34px; font-weight: 800; line-height: 1.3; margin: 10px 0 6px; font-family: Georgia, "Times New Roman", serif; letter-spacing: 0; }
+  .paper .a { font-size: 26px; color: var(--sub); }
+  .paper hr { border: 0; border-top: 2px solid #ddd; margin: 26px 0; }
+  .paper p { font-size: 38px; }
+
+  /* 3장 팀 설명 */
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; width: 940px; text-align: left; }
+  .two p { font-size: 31px; line-height: 1.45; }
+  .two b { font-size: 36px; display: block; margin-bottom: 4px; }
+  .who { display: flex; gap: 20px; align-items: flex-start; }
+  .who img { width: 150px; height: 150px; object-fit: cover; border: 3px solid var(--line); flex: none; }
+
+  /* 6장 왜: 두 칸 흐름 */
+  .flow { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: 920px; text-align: left; }
+  .flow div { border-top: 5px solid #999; padding-top: 14px; }
+  .flow div.c { border-color: #111; }
+  .flow p { font-size: 29px; line-height: 1.45; }
+  .flow b { font-size: 32px; }
+
+  /* 7장 중간 정리: 화살표 흐름 */
+  .chain { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .chain p { font-size: 40px; font-weight: 700; width: 760px; padding: 22px 0; border: 3px solid var(--line); background: #f4f4f4; }
+  .chain p:last-of-type { background: #111; color: #fff; }
+  .chain i { font-style: normal; font-size: 40px; color: #999; line-height: 1; }
+
+  /* 8장 사람 실험 vs 게임 */
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; width: 940px; text-align: left; }
+  .pair .paper { width: auto; padding: 26px 28px; box-shadow: 8px 8px 0 #111; }
+  .pair .paper .t { font-size: 25px; }
+  .pair .paper p { font-size: 29px; line-height: 1.4; }
+  .pair .game { border: 3px solid var(--line); padding: 26px 28px; display: flex; flex-direction: column; gap: 12px; }
+  .pair .game img { width: 100%; height: 160px; object-fit: cover; border: 3px solid var(--line); }
+  .pair .game p { font-size: 29px; line-height: 1.4; }
+  .pair .head { font-size: 24px; color: var(--sub); letter-spacing: .02em; }
+
+  /* 11장 엮기: 늦추는 방법 3가지 */
+  .ways { width: 920px; border-collapse: collapse; text-align: left; }
+  .ways td { font-size: 31px; padding: 20px 14px; border-bottom: 2px solid #ddd; vertical-align: middle; }
+  .ways td:first-child { font-weight: 800; width: 250px; }
+  .ways td:last-child { color: var(--red); font-weight: 800; width: 200px; text-align: right; }
+
+  /* 4장 */
+  .nums { display: flex; gap: 90px; align-items: flex-end; }
+  .nums div { font-size: 34px; font-weight: 700; color: var(--sub); }
+  .nums b { display: block; font-size: 170px; line-height: 1; font-weight: 900; color: var(--ink); letter-spacing: -0.04em; }
+  .nums .lose b { color: #bbb; }
+
+  /* 5·6장: 지형 그림(힉스필드) 위에 글자·점을 얹음 */
+  .land { position: relative; }
+  .land img { display: block; width: 100%; }
+  .land .pin { position: absolute; transform: translate(-50%, -100%); font-size: 27px; font-weight: 800; white-space: nowrap;
+    background: #fff; border: 3px solid var(--line); padding: 6px 14px; }
+  .land .pin::after { content: ""; position: absolute; left: 50%; bottom: -16px; width: 3px; height: 13px; background: var(--line); }
+  .land .pin.top { background: var(--red); color: #fff; border-color: var(--red); }
+  .land .pin.top::after { background: var(--red); }
+  .land .dot { position: absolute; width: 22px; height: 22px; border-radius: 50%; background: var(--red); border: 3px solid #fff;
+    box-shadow: 0 0 0 2px #111; transform: translate(-50%, -50%); }
+  .lands { display: flex; gap: 20px; }
+  .lands figure { margin: 0; width: 450px; }
+  .lands .land { border: 3px solid var(--line); }
+  .lands figcaption { margin-top: 12px; font-size: 32px; font-weight: 800; }
+  .lands figcaption small { display: block; font-size: 26px; font-weight: 600; color: var(--sub); }
+
+  /* 9장: 통째로 vs 절반만 — 1등과 다른 재료 4가지만 카드로 (재료 아이콘은 윈도우 기본 이모지 글꼴) */
+  .cards { display: flex; gap: 18px; justify-content: center; }
+  .card { width: 170px; border: 3px solid var(--ink); border-radius: 16px; padding: 16px 0 12px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .card em { font-style: normal; font-size: 72px; line-height: 1.1; font-family: "Segoe UI Emoji", "Apple Color Emoji", sans-serif; }
+  .card small { font-size: 28px; font-weight: 800; }
+  .card .act { font-size: 24px; font-weight: 800; color: #fff; background: var(--ink); border-radius: 8px; padding: 2px 12px; margin-top: 4px; }
+  .box .cards { justify-content: flex-start; gap: 14px; }
+  .box .card { width: 150px; padding: 10px 0 8px; }
+  .box .card em { font-size: 52px; }
+  .box .card small { font-size: 24px; }
+  .box .card .act { font-size: 21px; }
+  .card.took { border-color: var(--red); outline: 4px solid var(--red); }
+  .card.took .act { background: var(--red); }
+  .card.kept { border: 3px dashed #bbb; }
+  .card.kept em { filter: grayscale(1); opacity: .3; }
+  .card.kept small { color: #aaa; }
+  .card.kept .act { background: #fff; color: #888; border: 2px solid #bbb; }
+  .vs { display: flex; flex-direction: column; gap: 26px; width: 920px; }
+  .box { border: 4px solid #999; padding: 26px 32px 28px; text-align: left; display: flex; flex-direction: column; gap: 16px; }
+  .box.yes { border-color: var(--red); }
+  .box h3 { font-size: 32px; font-weight: 800; }
+  .box h3 small { font-size: 25px; font-weight: 600; color: var(--sub); margin-left: 10px; }
+  .box p { font-size: 31px; line-height: 1.4; }
+
+  /* 9장 */
+  .bars { width: 840px; display: flex; flex-direction: column; gap: 26px; text-align: left; }
+  .bar { display: grid; grid-template-columns: 270px 1fr 110px; align-items: center; gap: 20px; font-size: 34px; font-weight: 700; }
+  .bar .t { height: 54px; background: #eee; }
+  .bar .f { height: 100%; background: #bbb; }
+  .bar.win .f { background: var(--red); }
+  .bar .v { font-size: 44px; font-weight: 900; text-align: right; }
+
+  /* 계정 이름 (12/12, identity/index.html 시안 2판) */
+  .mark-top { position: absolute; left: 64px; top: 48px; font-size: 26px; font-weight: 800; color: #999; letter-spacing: -0.01em; }
+  .mark-top i, .mark-sig i, .mark-end i { font-style: normal; color: var(--red); }
+  .mark-sig { position: absolute; left: 0; right: 0; bottom: 44px; display: flex; justify-content: center; align-items: center; gap: 14px; font-size: 30px; font-weight: 800; color: #555; }
+  .mark-sig img { width: 52px; height: 52px; border-radius: 50%; }
+  .mark-end { display: flex; align-items: center; gap: 22px; font-size: 52px; font-weight: 800; letter-spacing: -0.02em; margin-top: 10px; }
+  .mark-end img { width: 110px; height: 110px; border-radius: 50%; }
+</style>
+</head>
+<body>
+
+<!-- 1. 표지: 궁금증만 연다 (답은 숨김). 그림마다 말풍선 하나 -->
+<section class="slide">
+  <p class="big">정보 공유가 빠른 팀 vs<br>느린 팀, 200판 붙여 봤음</p>
+  <div class="pics" style="margin-top:30px">
+    <div class="pic"><img src="../../../docs/04-ramen-battle/assets/team-b.jpg" alt="단톡방 팀"><div class="bubble" data-tail="right" style="left:-36px;top:-64px"><span>좋은 건 바로 다 공유!</span></div><div class="label">단톡방 팀<small>좋은 답은 즉시 전원 공유</small></div></div>
+    <div class="pic"><img src="../../../docs/04-ramen-battle/assets/team-c.jpg" alt="골목 팀"><div class="bubble" data-tail="left" style="right:-30px;top:-64px"><span>우린 옆집하고만…</span></div><div class="label">골목 팀<small>옆 사람하고만 이야기</small></div></div>
+  </div>
+  <p>당연히 왼쪽이 이길 줄 알았는데<br><span class="red">결과가 이상했음.</span></p>
+</section>
+
+<!-- 2. 왜 만들었나: 논문 한 줄에서 막힘 (흐름 B) -->
+<section class="slide">
+  <p>협력에 관한 고전 논문을 읽다가<br><b>이 문장에서 막혔음.</b></p>
+  <div class="paper">
+    <div class="j">Administrative Science Quarterly · 2007</div>
+    <div class="t">The Network Structure of Exploration and Exploitation</div>
+    <div class="a">Lazer &amp; Friedman</div>
+    <hr>
+    <p><mark><b>정보를 잘 퍼뜨리는 집단일수록<br>단기 성과는 좋지만, 장기 성과는 낮다.</b></mark></p>
+  </div>
+  <p>정보가 빨리 돌면 무조건 좋은 거 아님?<br>감이 안 와서 <span class="red">직접 게임으로 만들어 봄.</span></p>
+</section>
+
+<!-- 3. 만든 게임 + 두 팀 소개 (실제 경기 화면) -->
+<section class="slide">
+  <p><b>최고의 라면 레시피를 찾는 대회.</b><br>팀마다 60명, 다른 건 <u>정보를 나누는 방식</u>뿐.</p>
+  <!-- 경기 화면(2200×2600 캡처)에서 다섯 줄 부분만, 단톡방·골목 줄에 빨간 테 -->
+  <div class="shot" style="width:940px;height:370px">
+    <img src="assets/game-race.png" alt="라면 대전 경기 화면" style="width:978px;left:-20px;top:-20px">
+    <div class="hl" style="left:4px;right:4px;top:134px;height:52px"></div>
+    <div class="hl" style="left:4px;right:4px;top:195px;height:52px"></div>
+  </div>
+  <div class="cap">실제 게임 화면 · 다섯 팀 중 오늘은 빨간 테 두 팀만</div>
+  <div class="two">
+    <div class="who"><img src="../../../docs/04-ramen-battle/assets/team-b.jpg" alt=""><p><b>단톡방 팀</b>60명이 한 단톡방.<br>더 맛있는 레시피가<br>나오면 전원이 바로<br>따라 함.</p></div>
+    <div class="who"><img src="../../../docs/04-ramen-battle/assets/team-c.jpg" alt=""><p><b>골목 팀</b>가게 60곳이 한 줄.<br>바로 양옆 가게하고만<br>레시피를 주고받음.</p></div>
+  </div>
+  <p>누가 봐도 단톡방 팀이 이길 것 같음.<br><span class="red">근데 200번 돌려 보니…</span></p>
+</section>
+
+<!-- 4. 결과: 큰 숫자 대비 + 곡선 (지형 200개 결과) -->
+<section class="slide">
+  <p><b>200판 중 우승 횟수</b></p>
+  <div class="nums">
+    <div>골목 팀<b>129</b></div>
+    <div class="lose">단톡방 팀<b>25</b></div>
+  </div>
+  <svg id="chart" width="840" height="420" viewBox="0 0 840 420"></svg>
+  <p>처음엔 앞서던 단톡방 팀이<br><span class="red">판이 길어질수록 역전당함.</span> 논문 말 그대로.</p>
+</section>
+
+<!-- 5. 논문의 설명을 지도로: 목표 = 제일 높은 봉우리 -->
+<section class="slide">
+  <p>왜 그럴까? 논문 설명을 지도로 그려 보면 이럼.</p>
+  <div class="land" style="width:900px">
+    <img src="assets/land.png" alt="봉우리가 여러 개인 지형">
+    <div class="pin top" style="left:74.7%;top:8%">제일 맛있는 레시피</div>
+    <div class="pin" style="left:22.5%;top:27%">꽤 맛있음</div>
+    <div class="pin" style="left:22.7%;top:58%">그럭저럭</div>
+  </div>
+  <p><b>레시피 찾기 = 제일 높은 봉우리 찾기.</b><br>근데 선수들한텐 지도가 없음.<br><u>자기 발밑 높이(맛 점수)만 앎.</u></p>
+</section>
+
+<!-- 6. 왜: 같은 지형 위에 두 팀 + 두 칸 흐름 (점은 설명용 배치, r20 남은 레시피 수는 실제 값) -->
+<section class="slide" style="gap:32px">
+  <p>20라운드쯤 두 팀이 어디 있었는지 그려 보면</p>
+  <div class="lands">
+    <figure><div class="land" id="landB"><img src="assets/land.png" alt=""></div><figcaption>단톡방 팀<small>남은 레시피 1종</small></figcaption></figure>
+    <figure><div class="land" id="landC"><img src="assets/land.png" alt=""></div><figcaption>골목 팀<small>남은 레시피 7종</small></figcaption></figure>
+  </div>
+  <div class="flow">
+    <div><p><b>단톡방 팀</b><br>1등이 나오자마자 60명이 다 따라 함.<br>→ <u>각자 탐색할 시간이 없음.</u><br>→ 다 같이 작은 봉우리에서 멈춤.</p></div>
+    <div class="c"><p><b>골목 팀</b><br>소문이 한 집씩 천천히 퍼지는 동안<br>각자 자기 근처를 더 파 봄.<br>→ 여러 봉우리를 동시에 탐색.<br>→ 더 높은 봉우리를 찾으면 그게 퍼짐.</p></div>
+  </div>
+  <p class="red">이게 논문이 말한 '갇힌다'였음.</p>
+</section>
+
+<!-- 7. 중간 정리: 인간 사례 전에 한 번 묶기 -->
+<section class="slide">
+  <p class="sub">여기까지 정리하면</p>
+  <div class="chain">
+    <p>정보가 빨리 돎</p><i>↓</i>
+    <p>다 같은 답으로 금방 모임</p><i>↓</i>
+    <p>다른 봉우리를 찾을 사람이 사라짐</p>
+  </div>
+  <p class="big" style="font-size:62px">공유가 빠를수록 좋은 게 아니라,<br><span class="red">각자 탐색할 시간</span>이 필요했음.</p>
+  <p>그럼 공유를 줄여야 하나?<br><span class="red">근데 사람 실험은 좀 달랐음…</span></p>
+</section>
+
+<!-- 8. 반전: 같은 '가끔 모임'인데 사람 실험은 좋고, 게임 속 수련회 팀은 갇힘 -->
+<section class="slide" style="gap:34px">
+  <p><b>같은 '가끔 다 같이 모이기'인데</b><br>결과가 반대였음.</p>
+  <div class="pair">
+    <div class="paper">
+      <div class="j">PNAS · 2018</div>
+      <div class="t">How intermittent breaks in interaction improve collective intelligence</div>
+      <div class="a">Bernstein, Shore &amp; Lazer</div>
+      <hr>
+      <p class="head" style="font-size:24px">실제 사람, 3명씩 한 팀</p>
+      <p><mark><b>가끔만 서로 답을 본 팀</b></mark>이<br>평균은 늘 연결된 팀만큼,<br>최고 답은 혼자 푼 팀만큼 자주 찾음.</p>
+    </div>
+    <div class="game">
+      <div class="head">게임 속 수련회 팀</div>
+      <p><b>단톡방은 있는데,<br>5라운드에 한 번만 열어 보는 팀.</b></p>
+      <img src="../../../docs/04-ramen-battle/assets/team-e.jpg" alt="수련회 팀">
+      <p>→ <b>200판 중 12승.</b><br>단톡방을 여는 순간<br>다 같은 레시피가 됨.<br>결국 단톡방 팀처럼 갇힘.</p>
+    </div>
+  </div>
+  <p>왜 다를까? 게임 속 선수는 <span class="red">1등 답을 통째로 베낌.</span><br>사람은 남의 답을 보고 <u>얼마나 가져올지 스스로 정함.</u></p>
+</section>
+
+<!-- 9. 통째로 vs 절반만: 1등과 다른 재료 4가지만 (비교 칸 32개 → 12개, yomagazine 비교형 참고) -->
+<section class="slide" style="gap:22px;padding-top:60px;padding-bottom:60px">
+  <p><b>1등 라면을 봤을 때, 어떻게 따라 하나</b></p>
+  <p style="font-size:34px">1등 라면은 내 라면이랑 <b>딱 4가지</b>가 다름<br><span class="sub">나머지 재료는 똑같음</span></p>
+  <div class="cards" id="diff"></div>
+  <div class="vs">
+    <div class="box">
+      <h3>통째로 <small>게임 속 선수 (논문 시뮬레이션도 같음)</small></h3>
+      <div class="cards" data-take="1111"></div>
+      <p><b>4개 중 4개</b> 다 따라 함 → 1등과 똑같은 라면.<br>다 이러면 <b>모두 같은 라면 한 종류만 남음.</b></p>
+    </div>
+    <div class="box yes">
+      <h3>절반만 <small>사람처럼: 참고는 하되 그대로 다 따라 하진 않음</small></h3>
+      <div class="cards" data-take="1001"></div>
+      <p><b>4개 중 2개</b>만 따라 해 봄. 나머지는 내 방식대로.<br>→ <span class="red">내 라면 조각이 남아서, 공유해도 서로 조금씩 다름.</span></p>
+    </div>
+  </div>
+  <p style="font-size:36px">그래서 단톡방 팀을 '절반만' 따라 하게 바꿔 봄. <span class="red">결과는…</span></p>
+</section>
+
+<!-- 10. 결과: 평균 점수 막대 + 남은 레시피 (80라운드, 지형 200개) -->
+<section class="slide">
+  <p><b>80라운드 평균 점수</b> <span class="sub">(1이 최고, 지형 200개 평균)</span></p>
+  <div class="bars">
+    <div class="bar"><span>단톡방 팀</span><div class="t"><div class="f" style="width:53%"></div></div><span class="v">.53</span></div>
+    <div class="bar"><span>골목 팀</span><div class="t"><div class="f" style="width:76%"></div></div><span class="v">.76</span></div>
+    <div class="bar win"><span>단톡방·절반만</span><div class="t"><div class="f" style="width:78%"></div></div><span class="v red">.78</span></div>
+  </div>
+  <p>절반만 따라 하니 80라운드에도<br><u>서로 다른 레시피가 4종 남아 있었음.</u> <span class="sub">(원래는 1종)</span></p>
+  <p class="red">여전히 단톡방인데, 1등이 됨.</p>
+</section>
+
+<!-- 11. 다시 엮기: 이긴 셋의 공통점 = 퍼지는 속도를 늦춤 -->
+<section class="slide">
+  <p class="sub">이긴 쪽을 다시 보면</p>
+  <table class="ways">
+    <tr><td>골목 팀</td><td>옆집하고만 주고받음</td><td>덜 연결</td></tr>
+    <tr><td>사람 실험</td><td>가끔만 서로 답을 봄</td><td>덜 자주</td></tr>
+    <tr><td>단톡방·절반만</td><td>1등 답을 일부만 가져옴</td><td>덜 베낌</td></tr>
+  </table>
+  <p>방법은 다른데 하는 일은 같음.<br><b>좋은 답이 퍼지는 속도를 늦춰서,</b><br><u>각자 탐색할 시간과 다양성을 남겨 둠.</u></p>
+  <p class="big" style="font-size:60px">공유를 끊는 게 아니라<br><span class="red">탐색과 공유의 균형</span>이었음.</p>
+</section>
+
+<!-- 12. 마지막: 게임 메인 화면 + 고정 댓글 안내 (계정 서명·팔로우 유도는 브랜딩 정한 뒤) -->
+<section class="slide">
+  <div class="shot" style="width:900px;height:606px">
+    <img src="assets/game-title.png" alt="특급 라면 대전 메인 화면" style="width:939px;left:-19px;top:-18px">
+  </div>
+  <p><b>직접 해 보기</b><br>스위치를 눌러 레시피를 바꾸고, 우승 팀을 예상하고,<br>80라운드 경기를 중계로 봄.</p>
+  <p class="red">게임 링크는 고정 댓글에.</p>
+</section>
+
+<script>
+/** 계정 이름 얹기: 첫 장 아래 서명, 본문 위 왼쪽, 마지막 장 로고. keepOne보다 먼저 */
+function addMarks() {
+  const w = '<span>curio<i>.</i>dig</span>', s = [...document.querySelectorAll('.slide')], last = s.length - 1;
+  s.forEach((el, i) => el.insertAdjacentHTML('beforeend',
+    i === 0 ? `<div class="mark-sig"><img src="assets/logo-c.png" alt="">${w}</div>` :
+    i === last ? `<div class="mark-end"><img src="assets/logo-c.png" alt="">${w}</div>` :
+    `<div class="mark-top">${w}</div>`));
+}
+
+/** ?s=N 이면 N장만 남긴다(PNG 뽑기용). */
+function keepOne() {
+  const n = +new URLSearchParams(location.search).get('s'); if (!n) return;
+  document.body.classList.add('one');
+  document.querySelectorAll('.slide').forEach((s, i) => { if (i + 1 !== n) s.remove(); });
+}
+
+/** 4장 곡선: deep-check.js 평균 점수(r5/10/20/40/80). 위쪽 이름표가 잘리지 않게 여백 둠. */
+function drawChart() {
+  const svg = document.getElementById('chart'); if (!svg) return;
+  const R = [5, 10, 20, 40, 80], B = [.43, .52, .53, .53, .53], C = [.24, .40, .58, .71, .76];
+  const x = r => 40 + Math.log(r / 5) / Math.log(16) * 760, y = v => 380 - v * 380;
+  const line = (d, c, w) => `<polyline fill="none" stroke="${c}" stroke-width="${w}" points="${R.map((r, i) => x(r) + ',' + y(d[i])).join(' ')}"/>`;
+  svg.innerHTML = `<line x1="30" y1="380" x2="810" y2="380" stroke="#111" stroke-width="3"/>` +
+    line(B, '#bbb', 8) + line(C, '#111', 10) +
+    `<text x="800" y="${y(.53) + 46}" font-size="30" font-weight="700" fill="#999" text-anchor="end">단톡방 팀</text>` +
+    `<text x="800" y="${y(.76) - 24}" font-size="30" font-weight="800" fill="#111" text-anchor="end">골목 팀</text>` +
+    `<text x="40" y="410" font-size="26" fill="#777">5라운드</text><text x="800" y="410" font-size="26" fill="#777" text-anchor="end">80라운드</text>`;
+}
+
+/** 말풍선: 글자 크기에 맞춰 타원 + 꼬리를 SVG로. 꼬리 먹선 → 타원 → 꼬리 흰 속 순서로 그려 이음매 선을 지운다. */
+function drawBubbles() {
+  document.querySelectorAll('.bubble').forEach(b => {
+    const w = b.offsetWidth, h = b.offsetHeight, rx = w / 2, ry = h / 2, left = b.dataset.tail === 'left';
+    const bx = left ? w * .30 : w * .62, tip = left ? [w * .18, h + 34] : [w * .78, h + 34]; // 꼬리 밑동 가운데, 끝점
+    const tail = `M${bx - 22},${h - 10} L${tip[0]},${tip[1]} L${bx + 22},${h - 8}`;
+    b.insertAdjacentHTML('afterbegin', `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+      <path d="${tail}" fill="none" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
+      <ellipse cx="${rx}" cy="${ry}" rx="${rx - 2}" ry="${ry - 2}" fill="#fff" stroke="#111" stroke-width="3"/>
+      <path d="${tail} Z" fill="#fff"/></svg>`);
+  });
+}
+
+/** 9장 재료 카드: 1등과 다른 4가지. data-take(1=따라 함, 0=내 방식 유지)로 상자 속 카드를 그린다. */
+const DIFF = [['🧀', '치즈', '+ 넣기', '따라 넣음'], ['🍄', '버섯', '+ 넣기', '따라 넣음'], ['🥟', '만두', '+ 넣기', '따라 넣음'], ['🌶️', '고추', '− 빼기', '따라 뺌']];
+function drawCards() {
+  const card = ([e, n, a], cls = '', act = a) => `<div class="card ${cls}"><em>${e}</em><small>${n}</small><span class="act">${act}</span></div>`;
+  const top = document.getElementById('diff'); if (top) top.innerHTML = DIFF.map(d => card(d)).join('');
+  document.querySelectorAll('[data-take]').forEach(el => {
+    el.innerHTML = DIFF.map((d, i) => el.dataset.take[i] === '1' ? card(d, 'took', d[3]) : card(d, 'kept', '내 방식')).join('');
+  });
+}
+
+/* 6장 점(선수): 지형 그림 안 위치(%) — 봉우리 꼭대기는 그림 기준 큰 산(74.7,6) 왼산(22.5,29) 앞왼산(22.7,60) 앞오른언덕(64.5,70).
+   단톡방 = 앞왼쪽 작은 봉우리에 전원, 골목 = 여러 봉우리에 흩어짐. 설명용 배치(실제 기록 아님). */
+const DOTS = {
+  landB: [[20,64],[23,62],[26,65],[22,68],[25,69],[19,69],[28,68],[21,72],[24,74],[27,72]],
+  landC: [[21,66],[25,70],[22,33],[26,38],[18,40],[72,14],[76,20],[70,24],[79,28],[63,73],[67,76],[47,55]],
+};
+/** 지형 그림 위에 점을 찍는다. */
+function drawDots() {
+  for (const [id, pts] of Object.entries(DOTS)) {
+    const el = document.getElementById(id); if (!el) continue;
+    el.insertAdjacentHTML('beforeend', pts.map(([x, y]) => `<i class="dot" style="left:${x}%;top:${y}%"></i>`).join(''));
+  }
+}
+
+document.fonts.ready.then(() => { drawChart(); drawBubbles(); drawCards(); drawDots(); addMarks(); keepOne(); });
+</script>
+</body>
+</html>

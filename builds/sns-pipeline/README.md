@@ -88,3 +88,4 @@
 - 프로필 한 벌 정함 (12/12): 큐리오 | 읽고 묻고 파고들기 / "그거 왜 그런지 궁금하지 않아?" / books • AI • emergence. 로고·표지 참고 skill 3개 받아 둠(git 제외) → style-guide 4-5.
 - 프로필 확정·로고 시안 2판 (12/12): 이름 칸 CURIO | 큐리오. 로고 후보 ① 파낸 c / ④ 글자 curio., 장마다 이름(첫 장 서명·본문 머리·끝 장 로고). 시안 identity/index.html.
 - 로고 ①·④ PNG 뽑음 (12/12): identity/out/ (프로필 1080 정사각형 두 개, 글자 서명 검정·흰색 투명 바탕). identity/export.html?k=... 를 Edge 헤드리스로 찍음. 본문 머리는 curio.dig만.
+- 캐러셀 v4.4 이름 얹기 (12/12): carousel/ramen-curio.html(v4.3 복사본 + addMarks) → out/ramen-curio-01~12.png. 첫 장 서명, 본문 위 왼쪽 curio.dig, 끝 장 로고. v4.3 원본은 그대로. 9장은 머리글이 제목 줄과 같은 높이라 조금 붐빔.
