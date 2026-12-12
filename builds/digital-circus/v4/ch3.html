@@ -48,7 +48,7 @@
   <button class="ui" id="jbtn">점프</button>
   <div id="start">
     <h1>3장 시제품 · 리미널 공간</h1>
-    <p>공간 셋을 문으로 오가 봐. 추격·물건·대사는 아직 없어. (31판: 쇼핑몰 높고 휜 복도)</p>
+    <p>공간 셋을 문으로 오가 봐. 추격·물건·대사는 아직 없어. (32판: 쇼핑몰 · 천장에 박힌 에스컬레이터 · 물웅덩이)</p>
     <button class="go" id="go">들어가기</button>
     <div class="row"><button data-jump="A">텅 빈 상업 공간</button><button data-jump="B">실내에 들어온 바깥</button><button data-jump="C">커진 아이 공간</button><button data-jump="D">초록 방 (참조 11)</button><button data-jump="E">텅 빈 쇼핑몰 (참조 12)</button></div>
   </div>
@@ -548,6 +548,24 @@ const E = new THREE.Group(); E.position.x = 800; scene.add(E);
   [Rin + .7, Rout - .7].forEach(r => { for(let f = f0 + .05; f < f1; f += 2.4 / r){ const [x, z] = P(r, f); const m = new THREE.Mesh(dl, dm); m.rotation.x = Math.PI / 2; m.position.set(x, SB - .005, z); E.add(m); } });   // 차양 밑 등
   for(let i = 0, f = f0 + .08; f < f1 - .05; f += .22, i++){ const [x, z] = P(Rm, f); const l = new THREE.PointLight(0xffe6c0, 1.4, 16, 2); l.position.set(x, H - .6, z);
     if(i < 3){ l.castShadow = true; l.shadow.mapSize.set(512, 512); l.shadow.bias = -.004; l.shadow.camera.far = 16; } E.add(l); }
+  // 기묘한 것 (12/12 정웅: '있으면 안 될 곳에 있음') ① 복도 한가운데서 시작해 천장에 박혀 끝나는 에스컬레이터
+  { const f = Math.PI + .78, [x, z] = P(Rm, f), g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = Math.PI - f; E.add(g);
+    const N = 36, RISE = .2, RUN = .346, A = Math.PI / 6, LEN = N * RUN / Math.cos(A);
+    const steel = std({color: 0x9a9c9e, metalness: .8, roughness: .35}), dark = std({color: 0x2a2b2e, metalness: .5, roughness: .5});
+    const sg = []; for(let i = 0; i < N; i++){ const b = new THREE.BoxGeometry(1.0, RISE, RUN); b.translate(0, i * RISE + RISE / 2, -i * RUN - RUN / 2); sg.push(b); }
+    const st = new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(sg), steel); st.castShadow = true; g.add(st);
+    const slab = (w, h, d, m, ox, oy) => { const s = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); s.rotation.x = A; s.position.set(ox, oy + Math.sin(A) * d / 2, -Math.cos(A) * d / 2); g.add(s); return s; };
+    slab(1.5, .7, LEN, dark, 0, -.25).castShadow = true;                                                       // 몸통
+    const gl = std({color: 0xaabbbb, transparent: true, opacity: .25, roughness: .1, metalness: .2});
+    [-.6, .6].forEach(ox => { slab(.03, .9, LEN, gl, ox, .55); slab(.08, .07, LEN, std({color: 0x111111, roughness: .4}), ox, 1.02); });   // 유리 난간 + 검은 손잡이
+    box(g, 1.5, .03, 1.2, steel, 0, .015, .6);                                                                // 바닥 발판
+    for(let d = -.6; d < N * RUN; d += .7){ const lx = -Math.sin(Math.PI - f) * d, lz = -Math.cos(Math.PI - f) * d; BLOCK.push([800 + x + lx - .8, z + lz - .8, 800 + x + lx + .8, z + lz + .8]); }
+  }
+  // ② 복도 한가운데 고인 물: 울퉁불퉁한 물웅덩이가 높은 천장과 기둥을 비춤
+  { const sh = new THREE.Shape(); for(let i = 0; i <= 40; i++){ const t = i / 40 * Math.PI * 2, r = 1 + .18 * Math.sin(t * 3 + 1) + .1 * Math.sin(t * 7); const px = Math.cos(t) * r * 2.4, py = Math.sin(t) * r * 1.5; i ? sh.lineTo(px, py) : sh.moveTo(px, py); }
+    const pud = new THREE.Reflector(new THREE.ShapeGeometry(sh), {color: 0x6a6660, textureWidth: 512, textureHeight: 512, clipBias: .003});
+    const [x, z] = P(Rm + .8, Math.PI + .32); pud.position.set(x, .006, z); pud.rotation.x = -Math.PI / 2; pud.rotation.z = .6; E.add(pud); }
+
   const [sx, sz] = P(Rm, f0 + .04), [ex, ez] = P(Rm, f1 - .03);
   E.userData = {name: '텅 빈 쇼핑몰', spawn: [800 + sx, 0, sz], door: [800 + ex, ez, 'A'], fog: [0x18140f, 8, 48], amb: [0xc8b89c, .42], tone: 1.1, css: 'saturate(.85) contrast(.95)'};
 }
