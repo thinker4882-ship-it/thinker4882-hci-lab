@@ -48,7 +48,7 @@
   <button class="ui" id="jbtn">점프</button>
   <div id="start">
     <h1>3장 시제품 · 리미널 공간</h1>
-    <p>공간 셋을 문으로 오가 봐. 추격·물건·대사는 아직 없어. (21판: 밤 거리 미로 · 점프)</p>
+    <p>공간 셋을 문으로 오가 봐. 추격·물건·대사는 아직 없어. (22판: 밤 거리 미로 · 점프)</p>
     <button class="go" id="go">들어가기</button>
     <div class="row"><button data-jump="A">텅 빈 상업 공간</button><button data-jump="B">실내에 들어온 바깥</button><button data-jump="C">커진 아이 공간</button></div>
   </div>
@@ -330,7 +330,7 @@ const BMAP = [
   '#.###.#.#',
   '#.....#.#',
   '###S#####'];
-{ const BW = BMAP[0].length, BR = BMAP.length, CS = 6, FH = 9, H = 11;   // 칸 크기 · 건물 앞면 높이 · 그린 하늘 높이
+{ const BW = BMAP[0].length, BR = BMAP.length, CS = 4.5, FH = 6.75, H = 7.8, k = FH / 9;   // 칸 크기 · 건물 앞면 높이 · 그린 하늘 높이 (21판 후기: 천장이 너무 높음 → 2층 높이·좁은 길로)
   const bcx = c => (c - (BW - 1) / 2 + .5) * CS, bcz = r => (r - (BR - 1)) * CS;   // 칸 → B 안 좌표 (들어온 칸 = z 0)
   const bcell = (c, r) => (BMAP[r] || '')[c] || '#', bfloor = (c, r) => bcell(c, r) !== '#';
   bStand = (x, z) => [[-.3, -.3], [.3, -.3], [-.3, .3], [.3, .3]].every(([dx, dz]) =>
@@ -339,7 +339,7 @@ const BMAP = [
   const GB = {};
   const put = (key, geo, x, y, z, ry = 0) => { geo.applyMatrix4(new THREE.Matrix4().makeRotationY(ry)); geo.translate(x, y, z); (GB[key] = GB[key] || []).push(geo); };
   const DIRS = [[0, -1, 0], [0, 1, Math.PI], [-1, 0, Math.PI / 2], [1, 0, -Math.PI / 2]];
-  const KINDS = ['shut', 'tall', 'lit', 'shut', 'tall'];   // 불 켜진 가게는 다섯에 하나꼴
+  const KINDS = ['shut', 'lit', 'tall', 'lit', 'shut'];   // 불 켜진 가게 다섯에 둘 → 빛이 고르게 깔림
   const lit = [], lamps = [];
   let door = null;
   for(let r = 0; r < BR; r++) for(let c = 0; c < BW; c++){ if(!bfloor(c, r)) continue;
@@ -355,11 +355,10 @@ const BMAP = [
         put('f-' + kind, g, wx, FH / 2, wz, ry); }
       put('band', new THREE.PlaneGeometry(CS, H - FH + .02), wx, FH + (H - FH) / 2, wz, ry);            // 앞면 위 어두운 띠 = 하늘 그림이 끝나는 천장 테두리
       put('stone', new THREE.BoxGeometry(CS, .35, .6), wx - dc * .3, FH, wz - dr * .3, ry);            // 처마
-      put('stone', new THREE.BoxGeometry(.3, FH, .25), wx - dc * .17 + Math.cos(ry) * CS / 2, FH / 2, wz - dr * .17 - Math.sin(ry) * CS / 2, ry);   // 건물 사이 기둥
-      if(kind === 'shut') put('iron', new THREE.BoxGeometry(4.6, .1, .7), wx - dc * .35, 4.15, wz - dr * .35, ry);   // 발코니 바닥 (그림 속 난간 밑)
-      if(kind === 'tall'){ put('stone', new THREE.BoxGeometry(CS, .14, .3), wx - dc * .15, 3.0, wz - dr * .15, ry); put('stone', new THREE.BoxGeometry(CS, .14, .3), wx - dc * .15, 6.0, wz - dr * .15, ry); }   // 층 띠
-      if(kind === 'lit'){ put('pool', new THREE.PlaneGeometry(4.4, 3.2), wx - dc * 1.6, .03, wz - dr * 1.6, ry);   // 진열창 빛이 바닥에
-        put('awn', new THREE.BoxGeometry(4.4, .08, 1.1), wx - dc * .55, 3.85, wz - dr * .55, ry); lit.push([wx - dc * 1.2, wz - dr * 1.2, ry]); }
+      if(kind === 'shut') put('iron', new THREE.BoxGeometry(4.6 * k, .1, .6), wx - dc * .3, 4.15 * k, wz - dr * .3, ry);   // 발코니 바닥 (그림 속 난간 밑)
+      if(kind === 'tall'){ put('stone', new THREE.BoxGeometry(CS, .12, .25), wx - dc * .12, 3.0 * k, wz - dr * .12, ry); put('stone', new THREE.BoxGeometry(CS, .12, .25), wx - dc * .12, 6.0 * k, wz - dr * .12, ry); }   // 층 띠
+      if(kind === 'lit'){ put('pool', new THREE.PlaneGeometry(4.4 * k, 3.2 * k), wx - dc * 1.2, .03, wz - dr * 1.2, ry);   // 진열창 빛이 바닥에
+        put('awn', new THREE.BoxGeometry(4.4 * k, .08, .9), wx - dc * .45, 3.85 * k, wz - dr * .45, ry); lit.push([wx - dc * 1, wz - dr * 1, ry]); }
       if(isDoor) door = [200 + wx - dc * .8, wz - dr * .8];
     }
     if(bcell(c, r) === '.' && hh(c + 2, r + 9) < .42) lamps.push([x, z]);
@@ -374,10 +373,10 @@ const BMAP = [
     for(let c = 1; c < BW; c += 2) put('rig', new THREE.CylinderGeometry(.18, .24, .45, 8), bcx(c), H - .75, bcz(r) - CS / 2); }   // 매달린 조명 깡통 (꺼져 있음)
   // 가로등: 쇠기둥 + 둥근 등 둘, 진짜 빛은 몇 개만 (그림자도 굽기)
   const iron = std({color: 0x22232a, metalness: .6, roughness: .4});
-  lamps.forEach(([x, z], i) => { const lx = x + 1.6, lz = z + 1.6;
+  lamps.forEach(([x, z], i) => { const lx = x + 1.2, lz = z + 1.2;
     put('iron', new THREE.CylinderGeometry(.07, .1, 3.6, 8), lx, 1.8, lz); put('iron', new THREE.BoxGeometry(.8, .06, .06), lx, 3.5, lz);
     for(const s of [-1, 1]) put('globe', new THREE.SphereGeometry(.17, 12, 8), lx + s * .38, 3.35, lz);
-    put('pool', new THREE.PlaneGeometry(5, 5), lx, .035, lz, 0); BLOCK.push([200 + lx - .2, lz - .2, 200 + lx + .2, lz + .2]);
+    put('pool', new THREE.PlaneGeometry(4, 4), lx, .035, lz, 0); BLOCK.push([200 + lx - .2, lz - .2, 200 + lx + .2, lz + .2]);
     if(i % 2 === 0){ const l = new THREE.PointLight(0xffd9a0, 1.3, 13, 2); l.position.set(lx, 3.1, lz);
       l.castShadow = true; l.shadow.mapSize.set(512, 512); l.shadow.camera.near = .1; l.shadow.camera.far = 13; l.shadow.bias = -.004; B.add(l); } });
   // 바닥에 고인 빛 (A와 같은 그림)
@@ -390,9 +389,9 @@ const BMAP = [
     pool: new THREE.MeshBasicMaterial({map: poolTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending})};
   for(const k in GB){ const m = new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(GB[k]), BMAT[k]); m.castShadow = k === 'stone' || k === 'awn'; B.add(m); }   // 가로등 쇠기둥은 빛을 감싸고 있어서 그림자 안 냄
   // 마네킹: 들어온 곳에서 먼 불 켜진 진열창 앞
-  { const far = lit.filter(([x, z]) => Math.hypot(x - bcx(3), z) > 18 && !(door && Math.hypot(200 + x - door[0], z - door[1]) < 3)); const [x, z, ry] = far[Math.floor(far.length / 2)] || lit[0]; mannequin(B, x, z, ry); }
+  { const far = lit.filter(([x, z]) => Math.hypot(x - bcx(3), z) > 13 && !(door && Math.hypot(200 + x - door[0], z - door[1]) < 3)); const [x, z, ry] = far[Math.floor(far.length / 2)] || lit[0]; mannequin(B, x, z, ry); }
   const sc = BMAP[BR - 1].indexOf('S');
-  B.userData = {name: '실내에 들어온 바깥', spawn: [200 + bcx(sc), 0, 0], door: [door[0], door[1], 'C'], fog: [0x0a0c18, 8, 42], amb: [0x5a6694, .55]};
+  B.userData = {name: '실내에 들어온 바깥', spawn: [200 + bcx(sc), 0, 0], door: [door[0], door[1], 'C'], fog: [0x0a0c18, 6, 30], amb: [0x5a6694, .6], tone: 1.25};   // tone = 영화 같은 색 처리(ACES) 밝기
 }
 
 /* ───────── C. 커진 아이 공간: 거대한 블록 놀이방 (서커스 줄무늬 벽) ───────── */
@@ -470,6 +469,7 @@ function move(dt){
 function nearDoor(){ const d = SPACES[me.at].userData.door; return Math.hypot(me.x - d[0], me.z - d[1]) < 1.6 ? d[2] : null; }
 /** 그 공간으로 들어감 */
 function enter(id){ me.at = id; me.y = me.vy = 0; const u = SPACES[id].userData; [me.x, , me.z] = u.spawn; me.yaw = 0; me.pitch = 0;
+  const tm = u.tone ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping; if(renderer.toneMapping !== tm){ renderer.toneMapping = tm; scene.traverse(o => { if(o.material) o.material.needsUpdate = true; }); } renderer.toneMappingExposure = u.tone || 1;
   scene.fog = new THREE.Fog(...u.fog); renderer.setClearColor(u.fog[0]); hemi.color.set(u.amb[0]); hemi.intensity = u.amb[1];
   for(const k in SPACES) SPACES[k].visible = k === id; renderer.shadowMap.needsUpdate = true; $('where').textContent = u.name + (loop ? ` · ${loop + 1}번째` : ''); }
 async function act(){ const to = nearDoor(); if(!to || busy) return; busy = true; flick();
