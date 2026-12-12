@@ -1,0 +1,3 @@
+models/ 와 img/ph/ 의 3D 모델·재질은 Poly Haven(https://polyhaven.com) 것이며 CC0(퍼블릭 도메인)이다.
+street_lamp_01, street_lamp_02, exterior_aircon_unit, metal_trash_can, water_manhole_cover, cobblestone_floor_04 (1k).
+아티팩트에 올리려고 .gltf+.bin을 .json 하나로 합쳤다(버퍼를 base64로 넣음).
