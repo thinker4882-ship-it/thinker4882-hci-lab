@@ -48,7 +48,7 @@
   <button class="ui" id="jbtn">점프</button>
   <div id="start">
     <h1>3장 시제품 · 리미널 공간</h1>
-    <p>공간 셋을 문으로 오가 봐. 추격·물건·대사는 아직 없어. (32판: 쇼핑몰 · 천장에 박힌 에스컬레이터 · 물웅덩이)</p>
+    <p>공간 셋을 문으로 오가 봐. 추격·물건·대사는 아직 없어. (33판: 쇼핑몰 · 움직이는 에스컬레이터)</p>
     <button class="go" id="go">들어가기</button>
     <div class="row"><button data-jump="A">텅 빈 상업 공간</button><button data-jump="B">실내에 들어온 바깥</button><button data-jump="C">커진 아이 공간</button><button data-jump="D">초록 방 (참조 11)</button><button data-jump="E">텅 빈 쇼핑몰 (참조 12)</button></div>
   </div>
@@ -101,7 +101,7 @@ const glow = (color) => new THREE.MeshBasicMaterial({color});
 const WALK = [], BLOCK = [];
 const inRect = (r, x, z, m = 0) => x > r[0] + m && x < r[2] - m && z > r[1] + m && z < r[3] - m;
 /** 그 자리에 설 수 있나 */
-let aStand = () => false, bStand = () => false, eStand = () => false;   // A·B는 지도 칸으로 따짐 (아래 각 절에서 채움)
+let aStand = () => false, bStand = () => false, eStand = () => false, ESC = null;   // A·B는 지도 칸으로 따짐 (아래 각 절에서 채움)
 const canStand = (x, z) => (me.at === 'A' ? aStand(x, z) : me.at === 'B' ? bStand(x, z) : me.at === 'E' ? eStand(x, z) : WALK.some(r => inRect(r, x, z, .3))) && !BLOCK.some(r => inRect(r, x, z, -.3));
 /** 상자 하나 놓기 */
 function box(grp, w, h, d, mat, x, y, z){ const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); grp.add(m); return m; }
@@ -552,8 +552,12 @@ const E = new THREE.Group(); E.position.x = 800; scene.add(E);
   { const f = Math.PI + .78, [x, z] = P(Rm, f), g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = Math.PI - f; E.add(g);
     const N = 36, RISE = .2, RUN = .346, A = Math.PI / 6, LEN = N * RUN / Math.cos(A);
     const steel = std({color: 0x9a9c9e, metalness: .8, roughness: .35}), dark = std({color: 0x2a2b2e, metalness: .5, roughness: .5});
-    const sg = []; for(let i = 0; i < N; i++){ const b = new THREE.BoxGeometry(1.0, RISE, RUN); b.translate(0, i * RISE + RISE / 2, -i * RUN - RUN / 2); sg.push(b); }
-    const st = new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(sg), steel); st.castShadow = true; g.add(st);
+    // 디딤판 = 힉스필드 그림(홈 파인 알루미늄 + 노란 안전선), 디딤판 앞 수직판 = 어두운 금속. 한 칸씩 계속 올라감(frame의 ESC)
+    const tg = [], rg = []; for(let i = -1; i < N; i++){ const t = new THREE.PlaneGeometry(1.0, RUN); t.rotateX(-Math.PI / 2); t.translate(0, (i + 1) * RISE, -i * RUN - RUN / 2); tg.push(t);
+      const r = new THREE.PlaneGeometry(1.0, RISE); r.translate(0, i * RISE + RISE / 2, -i * RUN); rg.push(r); }
+    ESC = new THREE.Group(); g.add(ESC);
+    const tr = new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(tg), std({map: tex('img/ch3-esc-step.png'), metalness: .6, roughness: .4})); tr.castShadow = true; ESC.add(tr);
+    ESC.add(new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(rg), std({color: 0x3a3c40, metalness: .6, roughness: .5})));
     const slab = (w, h, d, m, ox, oy) => { const s = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); s.rotation.x = A; s.position.set(ox, oy + Math.sin(A) * d / 2, -Math.cos(A) * d / 2); g.add(s); return s; };
     slab(1.5, .7, LEN, dark, 0, -.25).castShadow = true;                                                       // 몸통
     const gl = std({color: 0xaabbbb, transparent: true, opacity: .25, roughness: .1, metalness: .2});
@@ -561,11 +565,6 @@ const E = new THREE.Group(); E.position.x = 800; scene.add(E);
     box(g, 1.5, .03, 1.2, steel, 0, .015, .6);                                                                // 바닥 발판
     for(let d = -.6; d < N * RUN; d += .7){ const lx = -Math.sin(Math.PI - f) * d, lz = -Math.cos(Math.PI - f) * d; BLOCK.push([800 + x + lx - .8, z + lz - .8, 800 + x + lx + .8, z + lz + .8]); }
   }
-  // ② 복도 한가운데 고인 물: 울퉁불퉁한 물웅덩이가 높은 천장과 기둥을 비춤
-  { const sh = new THREE.Shape(); for(let i = 0; i <= 40; i++){ const t = i / 40 * Math.PI * 2, r = 1 + .18 * Math.sin(t * 3 + 1) + .1 * Math.sin(t * 7); const px = Math.cos(t) * r * 2.4, py = Math.sin(t) * r * 1.5; i ? sh.lineTo(px, py) : sh.moveTo(px, py); }
-    const pud = new THREE.Reflector(new THREE.ShapeGeometry(sh), {color: 0x6a6660, textureWidth: 512, textureHeight: 512, clipBias: .003});
-    const [x, z] = P(Rm + .8, Math.PI + .32); pud.position.set(x, .006, z); pud.rotation.x = -Math.PI / 2; pud.rotation.z = .6; E.add(pud); }
-
   const [sx, sz] = P(Rm, f0 + .04), [ex, ez] = P(Rm, f1 - .03);
   E.userData = {name: '텅 빈 쇼핑몰', spawn: [800 + sx, 0, sz], door: [800 + ex, ez, 'A'], fog: [0x18140f, 8, 48], amb: [0xc8b89c, .42], tone: 1.1, css: 'saturate(.85) contrast(.95)'};
 }
@@ -656,6 +655,7 @@ function frame(t){ requestAnimationFrame(frame); const dt = Math.min(.05, (t - l
   cam.rotation.set(0, 0, 0); cam.rotateY(me.yaw); cam.rotateX(me.pitch);
   SKYT.offset.y += dt * .004;   // 그린 하늘이 아주 천천히 흐름
   watchers(dt);
+  if(ESC && me.at === 'E'){ const k = (t * .0005) % 1; ESC.position.set(0, k * .2, -k * .346); }   // 에스컬레이터 디딤판이 천장 속으로 계속 올라감
   for(const f of AFLICK){ const on = Math.sin(t * .0021) + Math.sin(t * .0173) > -.9 || Math.random() < .15; f.l.intensity = on ? f.i : 0; f.m.color.setHex(on ? 0xeaf6ff : 0x2a2a30); }   // 꺼질 듯 깜빡
   const d = !busy && nearDoor(); $('prompt').style.display = d ? 'block' : 'none'; if(d) $('prompt').textContent = 'E · 문 열기';
   renderer.render(scene, cam);
