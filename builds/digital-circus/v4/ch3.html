@@ -48,7 +48,7 @@
   <button class="ui" id="jbtn">점프</button>
   <div id="start">
     <h1>3장 시제품 · 리미널 공간</h1>
-    <p>공간 셋을 문으로 오가 봐. 추격·물건·대사는 아직 없어. (26판: 초록 방 어둡고 칙칙하게 · 소파 자리)</p>
+    <p>공간 셋을 문으로 오가 봐. 추격·물건·대사는 아직 없어. (27판: 초록 방 · 소파 오른쪽 벽 · 검은 창)</p>
     <button class="go" id="go">들어가기</button>
     <div class="row"><button data-jump="A">텅 빈 상업 공간</button><button data-jump="B">실내에 들어온 바깥</button><button data-jump="C">커진 아이 공간</button><button data-jump="D">초록 방 (참조 11)</button></div>
   </div>
@@ -477,6 +477,11 @@ const D = new THREE.Group(); D.position.x = 600; scene.add(D);
   { const dx = -.1, dw = .85, dh = 2.05, fm = std({color: 0x9aa894, roughness: .7});
     plane(D, dw, dh, std({map: tex('img/ch3-motel-door.png'), roughness: .65}), dx, dh / 2, -hl + .02);
     box(D, .06, dh + .06, .05, fm, dx - dw / 2 - .03, dh / 2, -hl + .025); box(D, .06, dh + .06, .05, fm, dx + dw / 2 + .03, dh / 2, -hl + .025); box(D, dw + .12, .06, .05, fm, dx, dh + .03, -hl + .025); }
+  // 검은 창: 바깥이 아무것도 안 보임 (12/12 정웅: 뭐가 튀어나올지 모르는). 안개·빛 안 받는 순수 검정
+  { const bx = 1.15, by = 1.45, bw = .95, bh = 1.15, fm = std({color: 0x9aa894, roughness: .7});
+    plane(D, bw, bh, new THREE.MeshBasicMaterial({color: 0x000000, fog: false}), bx, by, -hl + .006);
+    box(D, bw + .1, .05, .05, fm, bx, by + bh / 2 + .025, -hl + .025); box(D, bw + .16, .04, .14, fm, bx, by - bh / 2 - .02, -hl + .07);
+    box(D, .05, bh, .05, fm, bx - bw / 2 - .025, by, -hl + .025); box(D, .05, bh, .05, fm, bx + bw / 2 + .025, by, -hl + .025); box(D, .03, bh, .03, fm, bx, by, -hl + .02); }
   // 천장 형광등 판 (참조: 앞쪽 가운데 네모 판) + 빛
   { const pt = ctex(128, 64, (x, w, h) => { x.fillStyle = '#e9fbef'; x.fillRect(0, 0, w, h); x.strokeStyle = 'rgba(120,150,130,.55)'; x.lineWidth = 2; for(let i = 1; i < 8; i++){ x.beginPath(); x.moveTo(i * w / 8, 0); x.lineTo(i * w / 8, h); x.stroke(); } for(let j = 1; j < 4; j++){ x.beginPath(); x.moveTo(0, j * h / 4); x.lineTo(w, j * h / 4); x.stroke(); } x.strokeStyle = '#9aa89e'; x.lineWidth = 6; x.strokeRect(0, 0, w, h); });
     box(D, 1.0, .04, .5, new THREE.MeshBasicMaterial({map: pt, color: 0xa8c8b0}), 0, H - .02, .9); }   // 형광등 판: 격자 덮개 (그냥 흰 판은 구멍처럼 보여서)
@@ -495,10 +500,10 @@ const D = new THREE.Group(); D.position.x = 600; scene.add(D);
   // 무료 모델: 초록 소파·책상(협탁)·액자 (Poly Haven CC0), 색을 참조처럼 물들임
   const gl = new THREE.GLTFLoader(), put = (id, x, y, z, ry, s, tint, fn) => gl.load(`models/${id}/${id}.json`, g => { const o = g.scene; o.position.set(x, y, z); o.rotation.y = ry; o.scale.setScalar(s);
     o.traverse(m => { if(!m.isMesh) return; m.castShadow = m.receiveShadow = true; if(tint && !/glass|artwork/.test(m.material.name)) m.material.color.set(tint); if(fn) fn(m); }); D.add(o); renderer.shadowMap.needsUpdate = true; });
-  put('Sofa_01', 1.22, 0, -hl + .42, 0, 1.0, 0x5f9474);   // 문틀과 안 겹치게(12/12 정웅)
-  BLOCK.push([600 + .4, -hl, 600 + 2.0, -hl + .8]);
+  put('Sofa_01', hw - .4, 0, -.2, -Math.PI / 2, 1.1, 0x5f9474);   // 오른쪽 벽에 붙임(12/12 정웅: 조형이 한쪽에 몰려서)
+  BLOCK.push([600 + hw - .85, -1.1, 600 + hw, .7]);
   put('painted_wooden_nightstand', lx, 0, lz, 0, 1, 0x7a5a42);
-  put('hanging_picture_frame_01', 1.22, 1.55, -hl + .01, 0, 1.15, null, m => { const n = m.material.name;
+  put('hanging_picture_frame_01', hw - .01, 1.6, -.2, -Math.PI / 2, 1.15, null, m => { const n = m.material.name;
     if(/glass/.test(n)) m.visible = false;                                                     // 유리판이 그림을 가려서 숨김
     if(/artwork/.test(n)){ const t = tex('img/ch3-motel-art.png'); t.flipY = false; m.material = std({map: t, roughness: .8}); } });
   D.userData = {name: '초록 방', spawn: [600 + .5, 0, 1.9], door: [600 - .1, -hl + .7, 'A'], fog: [0x0d2014, 1.5, 11], amb: [0x7ad49a, .3], tone: .95, css: 'saturate(.8) contrast(.94) sepia(.12)'};
