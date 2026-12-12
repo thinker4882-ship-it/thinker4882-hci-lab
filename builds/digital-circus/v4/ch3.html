@@ -402,7 +402,7 @@ const BMAP = [
   poolTex.wrapS = poolTex.wrapT = THREE.ClampToEdgeWrapping;
   const fac = (n, e) => std({map: tex(`img/ch3-facade-${n}.png`), roughness: .85, vertexColors: true, ...(e ? {emissive: 0xffffff, emissiveMap: tex(`img/ch3-facade-${n}.png`), emissiveIntensity: e} : {})});
   const BMAT = {'f-shut': fac('shut'), 'f-tall': fac('tall'), 'f-lit': fac('lit', .35),   // 불 켜진 가게는 그림이 스스로 빛남
-    band: new THREE.MeshBasicMaterial({color: 0x161a2c}), stone: std({color: 0x34312d, roughness: .9}), iron, awn: std({color: 0x4a2a2a, roughness: .7}),
+    band: new THREE.MeshBasicMaterial({color: 0x07080e, fog: false}), stone: std({color: 0x34312d, roughness: .9}), iron, awn: std({color: 0x4a2a2a, roughness: .7}),
     rig: std({color: 0x15161c, emissive: 0x141a30, metalness: .5, roughness: .5}) /* 조명 틀: 아주 살짝만 빛남 (세게 하면 납작한 막대로 보임) */, globe: glow(0xfff0c8),
     pool: new THREE.MeshBasicMaterial({map: poolTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending})};
   for(const k in GB){ const m = new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(GB[k]), BMAT[k]); B.add(m); }
