@@ -666,6 +666,10 @@ const G = new THREE.Group(); G.position.x = 1200; scene.add(G);
   const pano = tex('img/ch3-sky-equi.png'); pano.wrapS = THREE.ClampToEdgeWrapping;
   const cy = new THREE.Mesh(new THREE.CylinderGeometry(200, 200, 400, 64, 1, true, Math.PI - .35, Math.PI + .7), new THREE.MeshBasicMaterial({map: pano, side: THREE.BackSide, fog: false}));
   cy.position.set(0, -8, -L / 2); G.add(cy);                                                               // 그림 가운데(지평선)가 눈높이보다 살짝 아래, 모서리까지 시야 300m 안
+  // 원통 위아래 구멍 막기 (12/12 정웅: 위·아래 볼 때 뚫림): 위 = 그림 맨 위 하늘색, 아래 = 그림 아래쪽 구름을 잘라 깐 판
+  { const top = new THREE.Mesh(new THREE.CircleGeometry(204, 64), new THREE.MeshBasicMaterial({color: new THREE.Color(0x1b4597).convertSRGBToLinear(), fog: false, side: THREE.DoubleSide})); top.rotation.x = Math.PI / 2; top.position.set(0, 192, -L / 2); G.add(top);
+    const ct = tex('img/ch3-sky-equi.png', 4, 4); ct.repeat.set(1.2, .32); ct.offset.set(0, .02);
+    const bot = new THREE.Mesh(new THREE.CircleGeometry(204, 64), new THREE.MeshBasicMaterial({map: ct, fog: false, color: 0xd8d0e0})); bot.rotation.x = -Math.PI / 2; bot.position.set(0, -207, -L / 2); G.add(bot); }
   // 유리벽: 창살(바닥~천장) + 아래 턱 + 아주 옅은 유리
   const mul = std({color: 0x8a8a90, metalness: .7, roughness: .35});
   for(let z = 0; z >= -L; z -= 2.5){ const m = box(G, .08, H, .08, mul, -hw, H / 2, z); m.castShadow = true; }
