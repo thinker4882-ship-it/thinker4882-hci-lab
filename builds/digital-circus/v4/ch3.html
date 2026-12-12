@@ -63,6 +63,8 @@ const $ = id => document.getElementById(id);
 /* ───────── 렌더러·카메라 ───────── */
 const cv = $('gl'), renderer = new THREE.WebGLRenderer({canvas: cv, antialias: true});
 renderer.outputEncoding = THREE.sRGBEncoding;
+// 20판 다음 (12/12): 진짜 그림자. 공간이 멈춰 있으니 들어갈 때 한 번만 굽고(autoUpdate 끔) 그 뒤엔 다시 안 그림 → 패드에서도 가볍게
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
 let lowres = false;
 /** 화질: 보통 / 옛 게임(저해상도 + 각진 픽셀) */
 function setRes(){ const pr = lowres ? .3 : Math.min(devicePixelRatio, 2); renderer.setPixelRatio(pr); cv.classList.toggle('px', lowres); fit(); }
@@ -238,7 +240,8 @@ const aceil = (c, r) => { const ch = acell(c, r), b = ACH[ch]; return ch === '.'
   }
   // 진짜 빛은 몇 개만 (많으면 패드가 느려짐), 나머지는 바닥에 그린 빛 웅덩이로
   [[10, 6, 4], [10, 9, 4], [10, 2, 2.4]].forEach(([c, r, y]) => LP.push([acx(c), y, acz(r), true]));   // 로비·출구는 늘 밝게
-  LP.filter((p, i) => i % 5 === 0 || p[3]).forEach(([x, y, z]) => { const l = new THREE.PointLight(0xffdcb0, 1.1, 10, 2); l.position.set(x, y, z); A.add(l); });
+  LP.filter((p, i) => i % 5 === 0 || p[3]).forEach(([x, y, z]) => { const l = new THREE.PointLight(0xffdcb0, 1.1, 10, 2); l.position.set(x, y, z);
+    l.castShadow = true; l.shadow.mapSize.set(512, 512); l.shadow.camera.near = .1; l.shadow.camera.far = 10; l.shadow.bias = -.004; l.shadow.radius = 3; A.add(l); });   // 보라 판·기둥이 벽·바닥에 진짜 그림자
   // 불 꺼진 구역: 깜빡이는 형광등 하나
   { const x = acx(3), z = acz(7), m = glow(0xeaf6ff); box(A, .18, .06, 1.3, m, x, 2.95, z); const l = new THREE.PointLight(0xcfe6ff, .8, 7, 2); l.position.set(x, 2.7, z); A.add(l); AFLICK.push({m, l, i: .45}); }
 
@@ -258,7 +261,7 @@ const aceil = (c, r) => { const ch = acell(c, r), b = ACH[ch]; return ch === '.'
     pool: new THREE.MeshBasicMaterial({map: poolTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending}),
     halo: new THREE.MeshBasicMaterial({map: poolTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: 0xffffff, fog: false})};
   const BGU = THREE.BufferGeometryUtils;
-  for(const k in GB){ if(BGU) A.add(new THREE.Mesh(BGU.mergeBufferGeometries(GB[k]), AMAT[k])); else GB[k].forEach(g => A.add(new THREE.Mesh(g, AMAT[k]))); }
+  for(const k in GB){ if(BGU) { const m = new THREE.Mesh(BGU.mergeBufferGeometries(GB[k]), AMAT[k]); m.castShadow = k === 'sofit' || k === 'wall'; A.add(m); } else GB[k].forEach(g => A.add(new THREE.Mesh(g, AMAT[k]))); }
 
   // 바닥: 초록 카펫 전체 + 각지게 굽이치는 보라 카펫 길 (참조 사진)
   const fz = acz((AR - 1) / 2); plane(A, AW * 2, AR * 2, std({map: tex('img/ch3-carpet-green.png', AW / 2, AR / 2)}), 0, 0, fz, 0, -Math.PI / 2);
@@ -284,15 +287,8 @@ const aceil = (c, r) => { const ch = acell(c, r), b = ACH[ch]; return ch === '.'
     box(A, nx ? .06 : 1.36, 2.38, nx ? 1.36 : .06, frameMat, x, 1.19, z);
     plane(A, 1.2, 2.25, doorMat, x + nx * .035, 1.125, z + nz * .035, ry);
     const nt = plane(A, .32, .32, new THREE.MeshBasicMaterial({map: sign(n)}), x + Math.cos(ry) * .9 + nx * .01, 2.45, z - Math.sin(ry) * .9 + nz * .01, ry); ASIGN.push([nt, n]); });
-  // 로비: 버려진 매점 (힉스필드 그림) + 빛나는 메뉴판 + 줄 서는 기둥과 붉은 줄
-  { const cx = acx(12.5), wz = acz(5) - 1, cz = wz + 1.5;
-    box(A, 5, 1.05, .8, std({color: 0x1b1420, roughness: .3, metalness: .2}), cx, .525, cz);
-    plane(A, 5, 1.05, std({map: tex('img/ch3-concession.png'), roughness: .35}), cx, .525, cz + .41);
-    box(A, 5.1, .06, .9, std({color: 0xb8b0c0, metalness: .8, roughness: .25}), cx, 1.08, cz);
-    box(A, 4.3, 2.4, .12, frameMat, cx, 2.9, wz + .07);
-    plane(A, 4.1, 2.3, new THREE.MeshBasicMaterial({map: tex('img/ch3-menu.png')}), cx, 2.9, wz + .14);
-    { const l = new THREE.PointLight(0xffe0b0, 1.2, 9, 2); l.position.set(cx, 3.6, cz + 1); A.add(l); }   // 매점 위 빛
-    BLOCK.push([cx - 2.5, wz, cx + 2.5, cz + .4]);
+  // 로비: 줄 서는 기둥과 붉은 줄만 남김 (12/12 정웅: 매점은 짜침 → 줄 설 사람이 없다는 것만)
+  {
     const post = std({color: 0xc9b26a, metalness: .85, roughness: .3}), rope = std({color: 0x8a1420, roughness: .6});
     const px = [acx(8.3), acx(9.4), acx(10.5), acx(11.6)], pz = acz(7) + .2;
     px.forEach(x => { box(A, .06, .95, .06, post, x, .475, pz); const b = new THREE.Mesh(new THREE.SphereGeometry(.06, 10, 8), post); b.position.set(x, .97, pz); A.add(b); box(A, .3, .03, .3, post, x, .015, pz); BLOCK.push([x - .1, pz - .1, x + .1, pz + .1]); });
@@ -384,6 +380,7 @@ const C = new THREE.Group(); C.position.x = 400; scene.add(C);
 }
 
 const SPACES = {A, B, C};
+A.traverse(o => { if(o.isMesh && o.material.isMeshStandardMaterial) o.receiveShadow = true; });   // 빛 받는 면은 모두 그림자도 받음
 const hemi = new THREE.HemisphereLight(0xffffff, 0x222222, .5); scene.add(hemi);
 
 /* ───────── 나: 1인칭 이동 (2장과 같은 조작) ───────── */
@@ -420,7 +417,7 @@ function nearDoor(){ const d = SPACES[me.at].userData.door; return Math.hypot(me
 /** 그 공간으로 들어감 */
 function enter(id){ me.at = id; const u = SPACES[id].userData; [me.x, , me.z] = u.spawn; me.yaw = 0; me.pitch = 0;
   scene.fog = new THREE.Fog(...u.fog); renderer.setClearColor(u.fog[0]); hemi.color.set(u.amb[0]); hemi.intensity = u.amb[1];
-  for(const k in SPACES) SPACES[k].visible = k === id; $('where').textContent = u.name + (loop ? ` · ${loop + 1}번째` : ''); }
+  for(const k in SPACES) SPACES[k].visible = k === id; renderer.shadowMap.needsUpdate = true; $('where').textContent = u.name + (loop ? ` · ${loop + 1}번째` : ''); }
 async function act(){ const to = nearDoor(); if(!to || busy) return; busy = true; flick();
   $('fade').style.opacity = 1; await sleep(650);
   if(to === 'A') again(); enter(to); await sleep(200); $('fade').style.opacity = 0; busy = false; }
