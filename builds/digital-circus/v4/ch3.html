@@ -48,9 +48,9 @@
   <button class="ui" id="jbtn">점프</button>
   <div id="start">
     <h1>3장 시제품 · 리미널 공간</h1>
-    <p>공간 셋을 문으로 오가 봐. 추격·물건·대사는 아직 없어. (34판: 초록 정원 · 계단으로 2층)</p>
+    <p>공간 셋을 문으로 오가 봐. 추격·물건·대사는 아직 없어. (35판: 구름 위 복도 · 공간마다 소리)</p>
     <button class="go" id="go">들어가기</button>
-    <div class="row"><button data-jump="A">텅 빈 상업 공간</button><button data-jump="B">실내에 들어온 바깥</button><button data-jump="C">커진 아이 공간</button><button data-jump="D">초록 방 (참조 11)</button><button data-jump="E">텅 빈 쇼핑몰 (참조 12)</button><button data-jump="F">초록 정원 (참조 14)</button></div>
+    <div class="row"><button data-jump="A">텅 빈 상업 공간</button><button data-jump="B">실내에 들어온 바깥</button><button data-jump="C">커진 아이 공간</button><button data-jump="D">초록 방 (참조 11)</button><button data-jump="E">텅 빈 쇼핑몰 (참조 12)</button><button data-jump="F">초록 정원 (참조 14)</button><button data-jump="G">구름 위 (참조 5)</button></div>
   </div>
 </div>
 
@@ -509,7 +509,7 @@ const D = new THREE.Group(); D.position.x = 600; scene.add(D);
   put('hanging_picture_frame_01', hw - .01, 1.6, -.2, -Math.PI / 2, 1.15, null, m => { const n = m.material.name;
     if(/glass/.test(n)) m.visible = false;                                                     // 유리판이 그림을 가려서 숨김
     if(/artwork/.test(n)){ const t = tex('img/ch3-motel-art.png'); t.flipY = false; m.material = std({map: t, roughness: .8}); } });
-  D.userData = {name: '초록 방', spawn: [600 + .5, 0, 1.9], door: [600 - .1, -hl + .7, 'A'], fog: [0x0d2014, 1.5, 11], amb: [0x7ad49a, .3], tone: .95, css: 'saturate(.8) contrast(.94) sepia(.12)'};
+  D.userData = {name: '초록 방', spawn: [600 + .5, 0, 1.9], door: [600 - .1, -hl + .7, 'A'], fog: [0x0d2014, 1.5, 11], amb: [0x7ad49a, .3], tone: .95, css: 'saturate(.8) contrast(.94) sepia(.12)', snd: {hum: .02, verb: [.35, .05]}};
 }
 
 /* ───────── E. 텅 빈 쇼핑몰 복도 (참조 12 장면 하나만. 정웅 가설: 백룸 같은, 친숙하면서 낯선, 아무도 없는) ─────────
@@ -566,7 +566,7 @@ const E = new THREE.Group(); E.position.x = 800; scene.add(E);
     for(let d = -.6; d < N * RUN; d += .7){ const lx = -Math.sin(Math.PI - f) * d, lz = -Math.cos(Math.PI - f) * d; BLOCK.push([800 + x + lx - .8, z + lz - .8, 800 + x + lx + .8, z + lz + .8]); }
   }
   const [sx, sz] = P(Rm, f0 + .04), [ex, ez] = P(Rm, f1 - .03);
-  E.userData = {name: '텅 빈 쇼핑몰', spawn: [800 + sx, 0, sz], door: [800 + ex, ez, 'A'], fog: [0x18140f, 8, 48], amb: [0xc8b89c, .42], tone: 1.1, css: 'saturate(.85) contrast(.95)'};
+  E.userData = {name: '텅 빈 쇼핑몰', spawn: [800 + sx, 0, sz], door: [800 + ex, ez, 'G'], fog: [0x18140f, 8, 48], amb: [0xc8b89c, .42], tone: 1.1, css: 'saturate(.85) contrast(.95)', snd: {hum: .02, verb: [2.8, .32]}};
 }
 
 /* ───────── F. 초록 실내 정원 + 비디오 가게 (참조 14 장면 하나만. 정웅 가설: 그 기묘한 분위기의 공간을 돌아다니는 게 흥미로울 듯, 텅 빈 공항을 혼자 걷는 느낌)
@@ -646,11 +646,50 @@ const F = new THREE.Group(); F.position.x = 1000; scene.add(F);
   BL.push([-3.1, -11.5, -2.1, -9.5, 0], [2.1, -11.5, 3.1, -9.5, 0]);
   // 2층 뒤쪽 문 (계단 끝 정면)
   box(F, 1.6, 2.3, .08, std({color: 0x0b1f15, roughness: .5, metalness: .4}), 0, H1 + 1.15, Z1 + .05);
-  F.userData = {name: '초록 정원', spawn: [1000, 0, -1.6], door: [1000, Z1 + .8, 'A', 1], fog: [0x0a1a12, 10, 45], amb: [0x7fcf9c, .34], tone: 1.1, css: 'saturate(.88) contrast(.95)'};
+  F.userData = {name: '초록 정원', spawn: [1000, 0, -1.6], door: [1000, Z1 + .8, 'A', 1], fog: [0x0a1a12, 10, 45], amb: [0x7fcf9c, .34], tone: 1.1, css: 'saturate(.88) contrast(.95)', snd: {hum: .016, verb: [3.2, .34]}};
 }
 
-const SPACES = {A, B, C, D, E, F};
-[A, B, D, E, F].forEach(g => g.traverse(o => { if(o.isMesh && o.material.isMeshStandardMaterial && !o.userData.noShadow) o.receiveShadow = true; }));   // 빛 받는 면은 모두 그림자도 받음
+/* ───────── G. 구름 위 복도 (참조 5. 정웅: 12에서 이어져 어딘가로 갔더니 바깥이 갑자기 구름 위인 기묘한 상황) ─────────
+   쇼핑몰 끝 문 → 여기. 왼쪽 전면 유리 너머 = 구름 바다(위에서 본 구름판 + 저녁 하늘 파노라마), 낮은 해가 창살 그림자를 바닥에 길게 드리움 */
+const G = new THREE.Group(); G.position.x = 1200; scene.add(G);
+{ const hw = 3, L = 60, H = 3.2;
+  WALK.push([1200 - hw, -L, 1200 + hw, 0]);
+  plane(G, 2 * hw, L, std({map: tex('img/ch3-sky-carpet.png', 2 * hw / 2.2, L / 2.2), color: 0xd8d0c8, roughness: 1}), 0, 0, -L / 2, 0, -Math.PI / 2);
+  plane(G, 2 * hw, L, std({color: 0xf0e8de, emissive: 0x4a4038, roughness: .9}), 0, H, -L / 2, 0, Math.PI / 2).userData.noShadow = true;
+  for(let z = -5; z > -L; z -= 10){ const l = new THREE.PointLight(0xfff0dc, .55, 9, 2); l.position.set(.8, H - .4, z); G.add(l); }   // 천장 등빛
+  const wT = () => { const d = tex('img/ph/painted_plaster_wall_diff.jpg', L / 2, H / 2), n = tex('img/ph/painted_plaster_wall_nor.jpg', L / 2, H / 2); n.encoding = THREE.LinearEncoding; return std({map: d, normalMap: n, color: 0xeadccc, roughness: .9}); };
+  plane(G, L, H, wT(), hw, H / 2, -L / 2, -Math.PI / 2);                                                   // 오른쪽 벽
+  plane(G, 2 * hw, H, std({color: 0xeadccc}), 0, H / 2, 0, Math.PI); plane(G, 2 * hw, H, std({color: 0xeadccc}), 0, H / 2, -L, 0);
+  box(G, .1, .5, L, std({color: 0xdcd2c4}), -hw, H - .25, -L / 2);                                          // 유리 위 보
+  // 바깥: 저녁 하늘 파노라마(큰 원통 안쪽) + 발밑 구름 바다(가장자리로 갈수록 투명해져 파노라마 구름과 이어짐). 안개 안 받음
+  const pano = tex('img/ch3-sky-pano.png'); pano.wrapS = THREE.ClampToEdgeWrapping;
+  const cy = new THREE.Mesh(new THREE.CylinderGeometry(240, 240, 200, 64, 1, true, Math.PI - .35, Math.PI + .7), new THREE.MeshBasicMaterial({map: pano, side: THREE.BackSide, fog: false}));
+  cy.position.set(0, -68 + 100, -L / 2); G.add(cy);   // 카메라 시야 끝(300m) 안. 그림의 지평선(아래서 29%)이 눈높이보다 살짝 아래
+  const fade = ctex(256, 256, (x, w, h) => { const g = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, '#fff'); g.addColorStop(.55, '#fff'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, w, h); });
+  const sea = new THREE.Mesh(new THREE.PlaneGeometry(440, 440), new THREE.MeshBasicMaterial({map: tex('img/ch3-sky-cloudsea.png', 9, 9), alphaMap: fade, transparent: true, depthWrite: false, fog: false, color: 0xe8dcdc}));
+  sea.rotation.x = -Math.PI / 2; sea.position.set(-110, -12, -L / 2); G.add(sea);
+  // 유리벽: 창살(바닥~천장) + 아래 턱 + 아주 옅은 유리
+  const mul = std({color: 0x8a8a90, metalness: .7, roughness: .35});
+  for(let z = 0; z >= -L; z -= 2.5){ const m = box(G, .08, H, .08, mul, -hw, H / 2, z); m.castShadow = true; }
+  box(G, .12, .12, L, mul, -hw, .06, -L / 2).castShadow = true;
+  plane(G, L, H, std({color: 0xcfe0ee, transparent: true, opacity: .07, roughness: .05, metalness: .3, depthWrite: false}), -hw, H / 2, -L / 2, Math.PI / 2);
+  // 유리 가까이 굵은 둥근 기둥 (참조 5)
+  const colG = new THREE.CylinderGeometry(.38, .38, H, 32), colM = std({color: 0xece4da, roughness: .6});
+  for(let z = -7; z > -L + 3; z -= 11){ const c = new THREE.Mesh(colG, colM); c.position.set(-1.9, H / 2, z); c.castShadow = true; G.add(c); BLOCK.push([1200 - 2.35, z - .45, 1200 - 1.45, z + .45]); }
+  // 오른쪽 벽의 닫힌 문들 + 천장 매입등
+  for(let z = -9; z > -L + 3; z -= 12) box(G, .06, 2.1, 1.0, std({color: 0x7a5a44, roughness: .6}), hw - .03, 1.05, z);
+  const dl = new THREE.CircleGeometry(.12, 16), dm = new THREE.MeshBasicMaterial({color: 0xfff4e0});
+  for(let z = -2; z > -L; z -= 3){ const m = new THREE.Mesh(dl, dm); m.rotation.x = Math.PI / 2; m.position.set(.8, H - .005, z); G.add(m); }
+  // 낮은 저녁 해: 왼쪽 바깥에서 비스듬히, 창살·기둥 그림자를 바닥에 (한 번만 구움)
+  const sun = new THREE.DirectionalLight(0xffc89a, 1.5); sun.position.set(-40, 14, -L / 2 + 18); sun.target.position.set(0, 0, -L / 2); G.add(sun, sun.target);
+  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, {left: -36, right: 36, top: 12, bottom: -12, near: 1, far: 90}); sun.shadow.bias = -.0008;
+  box(G, 1.6, 2.2, .08, std({color: 0x6a5a50, roughness: .5}), 0, 1.1, -L + .05);                           // 끝 문
+  G.userData = {name: '구름 위', spawn: [1200 + .6, 0, -1.2], door: [1200, -L + .8, 'A'], fog: [0xd8c4bc, 22, 95], amb: [0xd8d4ec, .55], tone: 1.0, css: 'saturate(.92)',
+    snd: {hum: .006, wind: .07, tone: .006, verb: [2.2, .28]}};
+}
+
+const SPACES = {A, B, C, D, E, F, G};
+[A, B, D, E, F, G].forEach(g => g.traverse(o => { if(o.isMesh && o.material.isMeshStandardMaterial && !o.userData.noShadow) o.receiveShadow = true; }));   // 빛 받는 면은 모두 그림자도 받음
 const hemi = new THREE.HemisphereLight(0xffffff, 0x222222, .5); scene.add(hemi);
 
 /* ───────── 나: 1인칭 이동 (2장과 같은 조작) ───────── */
@@ -690,7 +729,7 @@ function nearDoor(){ const d = SPACES[me.at].userData.door; return Math.hypot(me
 /** 그 공간으로 들어감 */
 function enter(id){ me.at = id; me.y = me.vy = me.gy = me.lvl = 0; const u = SPACES[id].userData; [me.x, , me.z] = u.spawn; me.yaw = 0; me.pitch = 0;
   const tm = u.tone ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping; if(renderer.toneMapping !== tm){ renderer.toneMapping = tm; scene.traverse(o => { if(o.material) o.material.needsUpdate = true; }); } renderer.toneMappingExposure = u.tone || 1;
-  scene.fog = new THREE.Fog(...u.fog); renderer.setClearColor(u.fog[0]); hemi.color.set(u.amb[0]); hemi.intensity = u.amb[1]; renderer.domElement.style.filter = u.css || ''; if(u.onEnter) u.onEnter();   // 공간별 색 보정(칙칙한 톤)
+  scene.fog = new THREE.Fog(...u.fog); renderer.setClearColor(u.fog[0]); hemi.color.set(u.amb[0]); hemi.intensity = u.amb[1]; renderer.domElement.style.filter = u.css || ''; if(u.onEnter) u.onEnter(); setSound(u.snd);   // 공간별 색 보정(칙칙한 톤)
   for(const k in SPACES) SPACES[k].visible = k === id; renderer.shadowMap.needsUpdate = true; $('where').textContent = u.name + (loop ? ` · ${loop + 1}번째` : ''); }
 async function act(){ const to = nearDoor(); if(!to || busy) return; busy = true; flick();
   $('fade').style.opacity = 1; await sleep(650);
@@ -703,16 +742,37 @@ function again(){ loop++;
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-/* ───────── 소리: 형광등 웅웅거림 + 발소리 (누른 뒤에만) ───────── */
-let AC = null, hum = null;
+/* ───────── 소리 (누른 뒤에만). 35판: 묶음(bus) = 바탕(웅웅·바람·먼 음) / 효과(발소리·문) → 효과는 공간마다 다른 울림(잔향)을 거침.
+   공간 userData.snd = {hum, wind, tone, verb: [울림 초, 울림 크기]} — 없으면 기본(형광등 웅웅, 짧은 울림) ───────── */
+let AC = null, hum = null, BUS = null;
+/** 울림 소리 모양(임펄스): 잡음이 점점 줄어드는 꼬리 */
+function makeIR(sec){ const n = Math.max(1, AC.sampleRate * sec | 0), b = AC.createBuffer(2, n, AC.sampleRate);
+  for(let c = 0; c < 2; c++){ const d = b.getChannelData(c); for(let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2); } return b; }
 /** 소리 켜기 */
 function audio(){ if(AC) return; AC = new (window.AudioContext || window.webkitAudioContext)();
-  hum = AC.createGain(); hum.gain.value = .025; hum.connect(AC.destination);
-  for(const f of [60, 120, 180]){ const o = AC.createOscillator(); o.frequency.value = f; const g = AC.createGain(); g.gain.value = f === 120 ? 1 : .35; o.connect(g).connect(hum); o.start(); } }
-/** 짧은 잡음 (발소리·문) */
+  const master = AC.createGain(); master.gain.value = .9; master.connect(AC.destination);
+  const sfx = AC.createGain(); sfx.connect(master); const verb = AC.createConvolver(); verb.buffer = makeIR(1.2); const wet = AC.createGain(); wet.gain.value = .15; sfx.connect(verb).connect(wet).connect(master);
+  hum = AC.createGain(); hum.gain.value = .025; hum.connect(master);
+  for(const f of [60, 120, 180]){ const o = AC.createOscillator(); o.frequency.value = f; const g = AC.createGain(); g.gain.value = f === 120 ? 1 : .35; o.connect(g).connect(hum); o.start(); }
+  // 바람: 4초 잡음 반복 → 대역 필터 → 천천히 오르내림(느린 떨림 두 개)
+  const n = AC.sampleRate * 4, wb = AC.createBuffer(1, n, AC.sampleRate), wd = wb.getChannelData(0); for(let i = 0; i < n; i++) wd[i] = Math.random() * 2 - 1;
+  const ws = AC.createBufferSource(); ws.buffer = wb; ws.loop = true; const bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 420; bp.Q.value = .6;
+  const wind = AC.createGain(); wind.gain.value = 0; const gust = AC.createGain(); gust.gain.value = 0; ws.connect(bp).connect(gust).connect(master); ws.start();
+  const depth = AC.createGain(); depth.gain.value = 0; wind.connect(gust.gain); depth.connect(gust.gain);       // 바람 세기 = 바닥값(wind) + 오르내림(depth), 둘 다 같은 세기로 맞춤
+  const one = AC.createConstantSource(); one.connect(wind); one.start();
+  for(const [f, a] of [[.07, .45], [.023, .3]]){ const o = AC.createOscillator(); o.frequency.value = f; const g = AC.createGain(); g.gain.value = a; o.connect(g).connect(depth); o.start(); }
+  // 먼 음: 아주 작게 어긋난 두 음 (구름 위의 비현실감)
+  const tone = AC.createGain(); tone.gain.value = 0; const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; tone.connect(lp).connect(master);
+  for(const f of [196, 293.7, 294.6]){ const o = AC.createOscillator(); o.type = 'triangle'; o.frequency.value = f; o.connect(tone); o.start(); }
+  BUS = {sfx, verb, wet, wind, depth, tone, ir: 1.2}; }
+/** 공간에 맞춰 바탕 소리·울림 바꿈 (천천히 섞임) */
+function setSound(s = {}){ if(!AC) return; const t = AC.currentTime, k = .8;
+  hum.gain.setTargetAtTime(s.hum ?? .025, t, k); BUS.wind.gain.setTargetAtTime(s.wind ?? 0, t, k); BUS.depth.gain.setTargetAtTime(s.wind ?? 0, t, k); BUS.tone.gain.setTargetAtTime(s.tone ?? 0, t, k);
+  const [sec, amt] = s.verb || [1.2, .15]; if(Math.abs(sec - BUS.ir) > .05){ BUS.verb.buffer = makeIR(sec); BUS.ir = sec; } BUS.wet.gain.setTargetAtTime(amt, t, .3); }
+/** 짧은 잡음 (발소리·문) → 효과 묶음(울림 거침) */
 function noise(dur, vol, freq){ if(!AC) return; const n = AC.sampleRate * dur, b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0);
   for(let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3; const s = AC.createBufferSource(); s.buffer = b;
-  const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = freq; const g = AC.createGain(); g.gain.value = vol; s.connect(f).connect(g).connect(AC.destination); s.start(); }
+  const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = freq; const g = AC.createGain(); g.gain.value = vol; s.connect(f).connect(g).connect(BUS.sfx); s.start(); }
 /** 삐걱 (마네킹) */
 function creak(){ noise(.5, .22, 260); setTimeout(() => noise(.25, .12, 520), 120); }
 /** 문 열 때 불빛 깜빡 소리 */
@@ -722,8 +782,8 @@ function flick(){ noise(.25, .25, 1800); setTimeout(() => noise(.12, .2, 900), 1
 function start(id){ audio(); $('start').style.display = 'none'; enter(id); setTimeout(() => { $('fade').style.opacity = 0; busy = false; }, 150); }
 $('go').onclick = () => start('A');
 document.querySelectorAll('[data-jump]').forEach(b => b.onclick = () => start(b.dataset.jump));
-{ const m = location.hash.match(/^#go-([A-F])\^?(?::(-?[\d.]+),(-?[\d.]+),(-?[\d.]+)(?:,(-?[\d.]+))?)?$/);   // 확인용: #go-A 는 바로 그 공간, #go-A:10,7,0 은 A 지도 칸(열,줄)·바라보는 각도까지
-  if(m){ $('fade').style.transition = 'none'; start(m[1]); if(m[2]){ const ox = {A: 0, B: 200, C: 400, D: 600, E: 800, F: 1000}[m[1]]; me.x = m[1] === 'A' ? acx(+m[2]) : ox + +m[2]; me.z = m[1] === 'A' ? acz(+m[3]) : +m[3]; me.yaw = +m[4]; me.pitch = +(m[5] || 0); if(m[1] === 'F'){ me.lvl = location.hash.includes('^') ? 1 : 0; me.gy = fFloor(me.x, me.z, me.lvl) || 0; } } } }   // #go-F^: 는 2층
+{ const m = location.hash.match(/^#go-([A-G])\^?(?::(-?[\d.]+),(-?[\d.]+),(-?[\d.]+)(?:,(-?[\d.]+))?)?$/);   // 확인용: #go-A 는 바로 그 공간, #go-A:10,7,0 은 A 지도 칸(열,줄)·바라보는 각도까지
+  if(m){ $('fade').style.transition = 'none'; start(m[1]); if(m[2]){ const ox = {A: 0, B: 200, C: 400, D: 600, E: 800, F: 1000, G: 1200}[m[1]]; me.x = m[1] === 'A' ? acx(+m[2]) : ox + +m[2]; me.z = m[1] === 'A' ? acz(+m[3]) : +m[3]; me.yaw = +m[4]; me.pitch = +(m[5] || 0); if(m[1] === 'F'){ me.lvl = location.hash.includes('^') ? 1 : 0; me.gy = fFloor(me.x, me.z, me.lvl) || 0; } } } }   // #go-F^: 는 2층
 
 /* ───────── 매 프레임 ───────── */
 let last = performance.now(), stepT = 0;
