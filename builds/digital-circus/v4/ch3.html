@@ -48,9 +48,9 @@
   <button class="ui" id="jbtn">점프</button>
   <div id="start">
     <h1>3장 시제품 · 리미널 공간</h1>
-    <p>공간 셋을 문으로 오가 봐. 추격·물건·대사는 아직 없어. (29판: 초록 방 · 취조실 거울 창)</p>
+    <p>공간 셋을 문으로 오가 봐. 추격·물건·대사는 아직 없어. (30판: 텅 빈 쇼핑몰 추가)</p>
     <button class="go" id="go">들어가기</button>
-    <div class="row"><button data-jump="A">텅 빈 상업 공간</button><button data-jump="B">실내에 들어온 바깥</button><button data-jump="C">커진 아이 공간</button><button data-jump="D">초록 방 (참조 11)</button></div>
+    <div class="row"><button data-jump="A">텅 빈 상업 공간</button><button data-jump="B">실내에 들어온 바깥</button><button data-jump="C">커진 아이 공간</button><button data-jump="D">초록 방 (참조 11)</button><button data-jump="E">텅 빈 쇼핑몰 (참조 12)</button></div>
   </div>
 </div>
 
@@ -512,8 +512,48 @@ const D = new THREE.Group(); D.position.x = 600; scene.add(D);
   D.userData = {name: '초록 방', spawn: [600 + .5, 0, 1.9], door: [600 - .1, -hl + .7, 'A'], fog: [0x0d2014, 1.5, 11], amb: [0x7ad49a, .3], tone: .95, css: 'saturate(.8) contrast(.94) sepia(.12)'};
 }
 
-const SPACES = {A, B, C, D};
-[A, B, D].forEach(g => g.traverse(o => { if(o.isMesh && o.material.isMeshStandardMaterial) o.receiveShadow = true; }));   // 빛 받는 면은 모두 그림자도 받음
+/* ───────── E. 텅 빈 쇼핑몰 복도 (참조 12 장면 하나만. 정웅 가설: 백룸 같은, 친숙하면서 낯선, 아무도 없는) ───────── */
+const E = new THREE.Group(); E.position.x = 800; scene.add(E);
+{ const W = 9, L = 40, H = 3.4, hw = W / 2, z0 = 2, zEnd = z0 - L, BAY = 6.5;
+  WALK.push([800 - hw, zEnd, 800 + hw, z0]);
+  const carpet = tex('img/ch3-mall-carpet.png', W / 2.2, L / 2.2);
+  plane(E, W, L, std({map: carpet, color: 0xb0a8b8, roughness: 1}), 0, 0, z0 - L / 2, 0, -Math.PI / 2);
+  plane(E, W, L, std({color: 0xcfc6b4, roughness: .95}), 0, H, z0 - L / 2, 0, Math.PI / 2).userData.noShadow = true;   // 천장 (기둥 그림자가 천장에 쐐기로 져서 안 받게)
+  const wallT = (len) => { const d = tex('img/ph/painted_plaster_wall_diff.jpg', len / 2, H / 2), n = tex('img/ph/painted_plaster_wall_nor.jpg', len / 2, H / 2); n.encoding = THREE.LinearEncoding; return std({map: d, normalMap: n, color: 0xd2c2a8, roughness: .9}); };
+  plane(E, L, H, wallT(L), -hw, H / 2, z0 - L / 2, Math.PI / 2); plane(E, L, H, wallT(L), hw, H / 2, z0 - L / 2, -Math.PI / 2);
+  plane(E, W, H, wallT(W), 0, H / 2, z0, Math.PI); plane(E, W, H, wallT(W), 0, H / 2, zEnd, 0);
+  // 가게 앞면: 힉스필드 그림에서 유리 앞면만 잘라 씀 (불 꺼진 빈 가게)
+  const st = tex('img/ch3-mall-store.png'); st.repeat.set(.96, .854); st.offset.set(.021, .106);
+  const glass = std({map: st, emissiveMap: st, emissive: 0xffffff, emissiveIntensity: .22, roughness: .22, metalness: .35});   // 빈 가게 안이 희미하게 보이게
+  const bays = []; for(let z = z0 - 3.6; z - BAY / 2 > zEnd + 1; z -= BAY) bays.push(z);
+  const shutters = [];
+  bays.forEach((z, i) => [-1, 1].forEach(s => {
+    if((i + (s > 0 ? 1 : 0)) % 3 === 2) shutters.push([s * (hw - .02), z, s]);                              // 셋 중 하나는 셔터 내린 가게
+    else plane(E, 6, 3, glass, s * (hw - .02), 1.5, z, -s * Math.PI / 2);
+  }));
+  // 둥근 기둥 두 줄 (참조의 굵은 흰 기둥)
+  const colM = std({color: 0xe0dbd0, roughness: .55}), baseM = std({color: 0x6a5a58, roughness: .4});
+  const colG = new THREE.CylinderGeometry(.42, .42, H, 32), baseG = new THREE.CylinderGeometry(.47, .47, .14, 32);
+  bays.forEach(z => [-2.4, 2.4].forEach(x => { const c = new THREE.Mesh(colG, colM); c.position.set(x, H / 2, z - BAY / 2); c.castShadow = true; E.add(c);
+    const b = new THREE.Mesh(baseG, baseM); b.position.set(x, .07, z - BAY / 2); E.add(b); BLOCK.push([800 + x - .5, z - BAY / 2 - .5, 800 + x + .5, z - BAY / 2 + .5]); }));
+  // 천장 매입등: 빛나는 작은 원 + 듬성듬성 진짜 빛
+  const dl = new THREE.CircleGeometry(.13, 20), dm = new THREE.MeshBasicMaterial({color: 0xfff1d6});
+  for(let z = z0 - 1.6; z > zEnd; z -= 3.25) [-3.3, 0, 3.3].forEach(x => { const m = new THREE.Mesh(dl, dm); m.rotation.x = Math.PI / 2; m.position.set(x, H - .005, z); E.add(m); });
+  for(let i = 0, z = z0 - 4.85; z > zEnd + 2; z -= 6.5, i++){ const l = new THREE.PointLight(0xffe6c0, .9, 11, 2); l.position.set(0, H - .3, z);
+    if(i < 3){ l.castShadow = true; l.shadow.mapSize.set(512, 512); l.shadow.bias = -.004; l.shadow.camera.far = 12; } E.add(l); }
+  // 셔터: Poly Haven rollershutter_door(낙서 없는 것)를 가로로 늘림
+  new THREE.GLTFLoader().load('models/rollershutter_door/rollershutter_door.json', g => {
+    const src = g.scene.getObjectByName('rollershutter_door');
+    shutters.forEach(([x, z, s]) => { const o = src.clone(); o.scale.set(5.4, 1.25, 1); o.position.set(x, 0, z); o.rotation.y = -s * Math.PI / 2;
+      o.traverse(m => { if(m.isMesh){ m.receiveShadow = true; m.material = m.material.clone(); m.material.color.set(0x8a8478); } }); E.add(o); });
+    renderer.shadowMap.needsUpdate = true; });
+  // 복도 끝 문 (안개 속)
+  box(E, 1.8, 2.3, .08, std({color: 0x3a3a3c, roughness: .5, metalness: .4}), 0, 1.15, zEnd + .05);
+  E.userData = {name: '텅 빈 쇼핑몰', spawn: [800, 0, z0 - 1], door: [800, zEnd + .8, 'A'], fog: [0x15120f, 5, 32], amb: [0xc8b89c, .38], tone: 1.1, css: 'saturate(.85) contrast(.95)'};
+}
+
+const SPACES = {A, B, C, D, E};
+[A, B, D, E].forEach(g => g.traverse(o => { if(o.isMesh && o.material.isMeshStandardMaterial && !o.userData.noShadow) o.receiveShadow = true; }));   // 빛 받는 면은 모두 그림자도 받음
 const hemi = new THREE.HemisphereLight(0xffffff, 0x222222, .5); scene.add(hemi);
 
 /* ───────── 나: 1인칭 이동 (2장과 같은 조작) ───────── */
@@ -585,8 +625,8 @@ function flick(){ noise(.25, .25, 1800); setTimeout(() => noise(.12, .2, 900), 1
 function start(id){ audio(); $('start').style.display = 'none'; enter(id); setTimeout(() => { $('fade').style.opacity = 0; busy = false; }, 150); }
 $('go').onclick = () => start('A');
 document.querySelectorAll('[data-jump]').forEach(b => b.onclick = () => start(b.dataset.jump));
-{ const m = location.hash.match(/^#go-([ABCD])(?::(-?[\d.]+),(-?[\d.]+),(-?[\d.]+)(?:,(-?[\d.]+))?)?$/);   // 확인용: #go-A 는 바로 그 공간, #go-A:10,7,0 은 A 지도 칸(열,줄)·바라보는 각도까지
-  if(m){ $('fade').style.transition = 'none'; start(m[1]); if(m[2]){ const ox = {A: 0, B: 200, C: 400, D: 600}[m[1]]; me.x = m[1] === 'A' ? acx(+m[2]) : ox + +m[2]; me.z = m[1] === 'A' ? acz(+m[3]) : +m[3]; me.yaw = +m[4]; me.pitch = +(m[5] || 0); } } }
+{ const m = location.hash.match(/^#go-([ABCDE])(?::(-?[\d.]+),(-?[\d.]+),(-?[\d.]+)(?:,(-?[\d.]+))?)?$/);   // 확인용: #go-A 는 바로 그 공간, #go-A:10,7,0 은 A 지도 칸(열,줄)·바라보는 각도까지
+  if(m){ $('fade').style.transition = 'none'; start(m[1]); if(m[2]){ const ox = {A: 0, B: 200, C: 400, D: 600, E: 800}[m[1]]; me.x = m[1] === 'A' ? acx(+m[2]) : ox + +m[2]; me.z = m[1] === 'A' ? acz(+m[3]) : +m[3]; me.yaw = +m[4]; me.pitch = +(m[5] || 0); } } }
 
 /* ───────── 매 프레임 ───────── */
 let last = performance.now(), stepT = 0;
