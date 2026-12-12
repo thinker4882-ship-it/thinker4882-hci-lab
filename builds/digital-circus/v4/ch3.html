@@ -24,9 +24,10 @@
   #where{left:3%;top:3%;color:rgba(255,255,255,.7);font-size:clamp(12px,1.6vmin,15px);text-shadow:0 1px 3px #000}
   #help{right:3%;top:3%;color:rgba(255,255,255,.55);font-size:clamp(11px,1.5vmin,14px);text-align:right;text-shadow:0 1px 3px #000;line-height:1.5}
   #pad{left:3%;bottom:4%;display:none;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,58px);gap:6px}
-  #pad button,#ebtn{width:58px;height:58px;border-radius:16px;border:0;background:rgba(255,255,255,.75);font-size:20px}
+  #pad button,#ebtn,#jbtn{width:58px;height:58px;border-radius:16px;border:0;background:rgba(255,255,255,.75);font-size:20px}
   #ebtn{right:4%;bottom:6%;display:none;font-family:Jua}
-  @media (pointer:coarse){ #pad{display:grid} #ebtn{display:block} #help{display:none} }
+  #jbtn{right:4%;bottom:calc(6% + 66px);display:none;font-family:Jua;font-size:15px}
+  @media (pointer:coarse){ #pad{display:grid} #ebtn{display:block} #jbtn{display:block} #help{display:none} }
   #start{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b0710;color:#e9e2f2;text-align:center;padding:20px}
   #start h1{font-family:Jua;font-weight:400;font-size:clamp(26px,5vmin,44px);margin:0}
   #start p{margin:0;color:#a99bb8;font-size:clamp(13px,2vmin,17px)}
@@ -40,13 +41,14 @@
   <canvas id="gl"></canvas>
   <div id="vig"></div><div id="grain"></div><div id="fade"></div>
   <div class="ui" id="where"></div>
-  <div class="ui" id="help">W·S 앞뒤 · A·D 돌기 · 끌어서 둘러보기<br>E 문 · P 옛 게임 화질 켜고 끄기</div>
+  <div class="ui" id="help">W·S 앞뒤 · A·D 돌기 · 끌어서 둘러보기<br>E 문 · 스페이스 점프 · P 옛 게임 화질</div>
   <div class="ui" id="prompt"></div>
   <div class="ui" id="pad"><span></span><button data-k="f">▲</button><span></span><button data-k="l">◀</button><button data-k="b">▼</button><button data-k="r">▶</button></div>
   <button class="ui" id="ebtn">E</button>
+  <button class="ui" id="jbtn">점프</button>
   <div id="start">
     <h1>3장 시제품 · 리미널 공간</h1>
-    <p>공간 셋을 문으로 오가 봐. 추격·물건·대사는 아직 없어.</p>
+    <p>공간 셋을 문으로 오가 봐. 추격·물건·대사는 아직 없어. (21판: 밤 거리 미로 · 점프)</p>
     <button class="go" id="go">들어가기</button>
     <div class="row"><button data-jump="A">텅 빈 상업 공간</button><button data-jump="B">실내에 들어온 바깥</button><button data-jump="C">커진 아이 공간</button></div>
   </div>
@@ -96,8 +98,8 @@ const glow = (color) => new THREE.MeshBasicMaterial({color});
 const WALK = [], BLOCK = [];
 const inRect = (r, x, z, m = 0) => x > r[0] + m && x < r[2] - m && z > r[1] + m && z < r[3] - m;
 /** 그 자리에 설 수 있나 */
-let aStand = () => false;   // A는 지도 칸으로 따짐 (아래 A 절에서 채움)
-const canStand = (x, z) => (me.at === 'A' ? aStand(x, z) : WALK.some(r => inRect(r, x, z, .3))) && !BLOCK.some(r => inRect(r, x, z, -.3));
+let aStand = () => false, bStand = () => false;   // A·B는 지도 칸으로 따짐 (아래 각 절에서 채움)
+const canStand = (x, z) => (me.at === 'A' ? aStand(x, z) : me.at === 'B' ? bStand(x, z) : WALK.some(r => inRect(r, x, z, .3))) && !BLOCK.some(r => inRect(r, x, z, -.3));
 /** 상자 하나 놓기 */
 function box(grp, w, h, d, mat, x, y, z){ const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); grp.add(m); return m; }
 /** 판 하나 놓기 (ry = 세로축 회전) */
@@ -316,32 +318,81 @@ const aceil = (c, r) => { const ch = acell(c, r), b = ACH[ch]; return ch === '.'
 
 /* ───────── B. 실내에 들어온 바깥: 하늘을 그린 천장 아래 거리 ───────── */
 const B = new THREE.Group(); B.position.x = 200; scene.add(B);
-const SKYT = tex('img/ch3-sky.png', 2, 8);
-{ const L = 60, W = 10, H = 9;
-  WALK.push([195, -L, 205, 2]);
-  plane(B, W, L + 2, std({map: tex('img/ch3-pavers.png', 3, 18), roughness: .55}), 0, 0, -L / 2 + 1, 0, -Math.PI / 2);
-  plane(B, W, L + 2, new THREE.MeshBasicMaterial({map: SKYT, color: 0x8e9ab8}), 0, H, -L / 2 + 1, 0, Math.PI / 2);   // 그린 하늘 (빛 안 받음 = 스스로 밝은 그림)
-  // 가게 앞면: 파스텔 벽 + 셔터 + 어두운 진열창 (캔버스로 그림)
-  const cols = ['#e8dcc4', '#f0c9c0', '#efe3a8', '#d8d0c8', '#f2d6b0'];
-  const facade = (col, open) => ctex(256, 384, (x, w, h) => { x.fillStyle = col; x.fillRect(0, 0, w, h);
-    x.fillStyle = 'rgba(255,255,255,.55)'; x.fillRect(0, h * .55, w, 10); x.fillRect(0, 0, 14, h); x.fillRect(w - 14, 0, 14, h);
-    x.fillStyle = 'rgba(0,0,0,.18)'; for(let i = 0; i < 2; i++) x.fillRect(40 + i * 110, 30, 66, 120);
-    x.fillStyle = '#2b2a30'; x.fillRect(24, h * .6, w - 48, h * .4);
-    if(!open){ x.fillStyle = '#8d9096'; x.fillRect(24, h * .6, w - 48, h * .4); x.fillStyle = 'rgba(0,0,0,.25)'; for(let y = h * .6; y < h; y += 7) x.fillRect(24, y, w - 48, 2); }
-    else { const g = x.createLinearGradient(0, h * .6, 0, h); g.addColorStop(0, '#5a4630'); g.addColorStop(1, '#1a1410'); x.fillStyle = g; x.fillRect(24, h * .6, w - 48, h * .4); } });
-  for(let i = 0; i < 10; i++) for(const s of [-1, 1]){ const z = -i * 6 - 3, open = (i * 7 + (s > 0 ? 3 : 0)) % 4 === 0;
-    plane(B, 6, 9, std({map: facade(cols[(i + (s > 0 ? 2 : 0)) % 5], open)}), s * 5, 4.5, z, -s * Math.PI / 2);
-    box(B, .4, 9, .4, std({color: 0xf4efe6}), s * 4.85, 4.5, z + 3);                       // 기둥
-    if(open){ const l = new THREE.PointLight(0xffb070, .7, 7, 2); l.position.set(s * 4, 1.5, z); B.add(l); } }
-  // 가운데 가로등
-  const iron = std({color: 0x2a2a2e, metalness: .6, roughness: .4});
-  for(let i = 0; i < 6; i++){ const z = -6 - i * 10; box(B, .14, 3.6, .14, iron, 0, 1.8, z); box(B, .7, .06, .06, iron, 0, 3.5, z);
-    for(const s of [-1, 1]){ const b = new THREE.Mesh(new THREE.SphereGeometry(.16, 12, 8), glow(0xfff0c8)); b.position.set(s * .35, 3.35, z); B.add(b); }
-    const l = new THREE.PointLight(0xffe6b0, 1.1, 12, 2); l.position.set(0, 3.2, z); B.add(l); BLOCK.push([199.8, z - .2, 200.2, z + .2]); }
-  // 끝 벽: 열린 가게 하나 (→ C)
-  plane(B, W, H, std({map: facade('#e8dcc4', true)}), 0, H / 2, -L, 0);
-  mannequin(B, 3.6, -38, -Math.PI / 2);   // 열린 진열창 앞
-  B.userData = {name: '실내에 들어온 바깥', spawn: [200, 0, 0], door: [200, -L + .8, 'C'], fog: [0x2a2e44, 14, 70], amb: [0x9aa2c0, .85]};
+const SKYT = tex('img/ch3-sky-night.png', 5, 5);
+/* 21판 (12/12 정웅: 밤으로, 일자 길 → 미로): 한 칸 6m. # = 건물, . = 길, S = 들어온 곳, E = 막다른 길 끝 문(→ C) */
+const BMAP = [
+  '#########',
+  '#E..#...#',
+  '##.##.#.#',
+  '#.....#.#',
+  '#.#.###.#',
+  '#.#.....#',
+  '#.###.#.#',
+  '#.....#.#',
+  '###S#####'];
+{ const BW = BMAP[0].length, BR = BMAP.length, CS = 6, FH = 9, H = 11;   // 칸 크기 · 건물 앞면 높이 · 그린 하늘 높이
+  const bcx = c => (c - (BW - 1) / 2 + .5) * CS, bcz = r => (r - (BR - 1)) * CS;   // 칸 → B 안 좌표 (들어온 칸 = z 0)
+  const bcell = (c, r) => (BMAP[r] || '')[c] || '#', bfloor = (c, r) => bcell(c, r) !== '#';
+  bStand = (x, z) => [[-.3, -.3], [.3, -.3], [-.3, .3], [.3, .3]].every(([dx, dz]) =>
+    bfloor(Math.round((x - 200 + dx) / CS + (BW - 1) / 2 - .5), Math.round((z + dz) / CS + BR - 1)));
+  // 같은 재료끼리 합쳐 그림 (A와 같은 방식, 패드에서 가볍게)
+  const GB = {};
+  const put = (key, geo, x, y, z, ry = 0) => { geo.applyMatrix4(new THREE.Matrix4().makeRotationY(ry)); geo.translate(x, y, z); (GB[key] = GB[key] || []).push(geo); };
+  const DIRS = [[0, -1, 0], [0, 1, Math.PI], [-1, 0, Math.PI / 2], [1, 0, -Math.PI / 2]];
+  const KINDS = ['shut', 'tall', 'lit', 'shut', 'tall'];   // 불 켜진 가게는 다섯에 하나꼴
+  const lit = [], lamps = [];
+  let door = null;
+  for(let r = 0; r < BR; r++) for(let c = 0; c < BW; c++){ if(!bfloor(c, r)) continue;
+    const x = bcx(c), z = bcz(r);
+    for(const [dc, dr, ry] of DIRS){ if(bfloor(c + dc, r + dr)) continue;
+      const wx = x + dc * CS / 2, wz = z + dr * CS / 2;
+      if(bcell(c, r) === 'S' && dr > 0) continue;                                  // 들어온 쪽 등 뒤는 아래에서 따로 막음
+      const isDoor = bcell(c, r) === 'E' && dr < 0;
+      const kind = isDoor ? 'lit' : KINDS[Math.floor(hh(c * 7 + dc + 3, r * 5 + dr) * 5)];
+      { const g = new THREE.PlaneGeometry(CS, FH), k = hh(c * 3 + dc, r * 11 + dr), tint = new THREE.Color().setHSL(k, .25, .55 + k * .3), col = [];
+        if(k > .5){ const uv = g.attributes.uv; for(let i = 0; i < uv.count; i++) uv.setX(i, 1 - uv.getX(i)); }   // 좌우 뒤집기
+        for(let i = 0; i < 4; i++) col.push(tint.r, tint.g, tint.b); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+        put('f-' + kind, g, wx, FH / 2, wz, ry); }
+      put('band', new THREE.PlaneGeometry(CS, H - FH + .02), wx, FH + (H - FH) / 2, wz, ry);            // 앞면 위 어두운 띠 = 하늘 그림이 끝나는 천장 테두리
+      put('stone', new THREE.BoxGeometry(CS, .35, .6), wx - dc * .3, FH, wz - dr * .3, ry);            // 처마
+      put('stone', new THREE.BoxGeometry(.3, FH, .25), wx - dc * .17 + Math.cos(ry) * CS / 2, FH / 2, wz - dr * .17 - Math.sin(ry) * CS / 2, ry);   // 건물 사이 기둥
+      if(kind === 'shut') put('iron', new THREE.BoxGeometry(4.6, .1, .7), wx - dc * .35, 4.15, wz - dr * .35, ry);   // 발코니 바닥 (그림 속 난간 밑)
+      if(kind === 'tall'){ put('stone', new THREE.BoxGeometry(CS, .14, .3), wx - dc * .15, 3.0, wz - dr * .15, ry); put('stone', new THREE.BoxGeometry(CS, .14, .3), wx - dc * .15, 6.0, wz - dr * .15, ry); }   // 층 띠
+      if(kind === 'lit'){ put('pool', new THREE.PlaneGeometry(4.4, 3.2), wx - dc * 1.6, .03, wz - dr * 1.6, ry);   // 진열창 빛이 바닥에
+        put('awn', new THREE.BoxGeometry(4.4, .08, 1.1), wx - dc * .55, 3.85, wz - dr * .55, ry); lit.push([wx - dc * 1.2, wz - dr * 1.2, ry]); }
+      if(isDoor) door = [200 + wx - dc * .8, wz - dr * .8];
+    }
+    if(bcell(c, r) === '.' && hh(c + 2, r + 9) < .42) lamps.push([x, z]);
+  }
+  // 들어온 칸 등 뒤: 셔터 내린 가게로 막힘
+  { const c = BMAP[BR - 1].indexOf('S'), x = bcx(c), z = bcz(BR - 1) + CS / 2, g = new THREE.PlaneGeometry(CS, FH); g.setAttribute('color', new THREE.Float32BufferAttribute(Array(12).fill(.8), 3)); put('f-shut', g, x, FH / 2, z, Math.PI); put('band', new THREE.PlaneGeometry(CS, H - FH), x, FH + (H - FH) / 2, z, Math.PI); }
+  // 바닥 돌길 + 그린 밤하늘 + 하늘을 가로지르는 조명 틀(여기가 실내라는 티)
+  const MW = BW * CS, MD = BR * CS, mz = bcz((BR - 1) / 2);
+  plane(B, MW, MD, std({map: tex('img/ch3-cobble.png', MW / 3, MD / 3), roughness: .6}), bcx((BW - 1) / 2), 0, mz, 0, -Math.PI / 2);
+  plane(B, MW, MD, new THREE.MeshBasicMaterial({map: SKYT, color: 0x9aa4c8, fog: false}), bcx((BW - 1) / 2), H, mz, 0, Math.PI / 2);
+  for(let r = 1; r < BR; r += 2){ put('rig', new THREE.BoxGeometry(MW, .25, .25), bcx((BW - 1) / 2), H - .4, bcz(r) - CS / 2);
+    for(let c = 1; c < BW; c += 2) put('rig', new THREE.CylinderGeometry(.18, .24, .45, 8), bcx(c), H - .75, bcz(r) - CS / 2); }   // 매달린 조명 깡통 (꺼져 있음)
+  // 가로등: 쇠기둥 + 둥근 등 둘, 진짜 빛은 몇 개만 (그림자도 굽기)
+  const iron = std({color: 0x22232a, metalness: .6, roughness: .4});
+  lamps.forEach(([x, z], i) => { const lx = x + 1.6, lz = z + 1.6;
+    put('iron', new THREE.CylinderGeometry(.07, .1, 3.6, 8), lx, 1.8, lz); put('iron', new THREE.BoxGeometry(.8, .06, .06), lx, 3.5, lz);
+    for(const s of [-1, 1]) put('globe', new THREE.SphereGeometry(.17, 12, 8), lx + s * .38, 3.35, lz);
+    put('pool', new THREE.PlaneGeometry(5, 5), lx, .035, lz, 0); BLOCK.push([200 + lx - .2, lz - .2, 200 + lx + .2, lz + .2]);
+    if(i % 2 === 0){ const l = new THREE.PointLight(0xffd9a0, 1.3, 13, 2); l.position.set(lx, 3.1, lz);
+      l.castShadow = true; l.shadow.mapSize.set(512, 512); l.shadow.camera.near = .1; l.shadow.camera.far = 13; l.shadow.bias = -.004; B.add(l); } });
+  // 바닥에 고인 빛 (A와 같은 그림)
+  const poolTex = ctex(128, 128, (x, w, h) => { const g = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(255,205,140,.5)'); g.addColorStop(.5, 'rgba(255,185,120,.14)'); g.addColorStop(1, 'rgba(255,185,120,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); });
+  poolTex.wrapS = poolTex.wrapT = THREE.ClampToEdgeWrapping;
+  const fac = (n, e) => std({map: tex(`img/ch3-facade-${n}.png`), roughness: .85, vertexColors: true, ...(e ? {emissive: 0xffffff, emissiveMap: tex(`img/ch3-facade-${n}.png`), emissiveIntensity: e} : {})});
+  const BMAT = {'f-shut': fac('shut'), 'f-tall': fac('tall'), 'f-lit': fac('lit', .35),   // 불 켜진 가게는 그림이 스스로 빛남
+    band: std({color: 0x14151c, roughness: 1}), stone: std({color: 0x34312d, roughness: .9}), iron, awn: std({color: 0x4a2a2a, roughness: .7}),
+    rig: std({color: 0x1a1b20, metalness: .5, roughness: .5}), globe: glow(0xfff0c8),
+    pool: new THREE.MeshBasicMaterial({map: poolTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending})};
+  for(const k in GB){ const m = new THREE.Mesh(THREE.BufferGeometryUtils.mergeBufferGeometries(GB[k]), BMAT[k]); m.castShadow = k === 'stone' || k === 'awn'; B.add(m); }   // 가로등 쇠기둥은 빛을 감싸고 있어서 그림자 안 냄
+  // 마네킹: 들어온 곳에서 먼 불 켜진 진열창 앞
+  { const far = lit.filter(([x, z]) => Math.hypot(x - bcx(3), z) > 18 && !(door && Math.hypot(200 + x - door[0], z - door[1]) < 3)); const [x, z, ry] = far[Math.floor(far.length / 2)] || lit[0]; mannequin(B, x, z, ry); }
+  const sc = BMAP[BR - 1].indexOf('S');
+  B.userData = {name: '실내에 들어온 바깥', spawn: [200 + bcx(sc), 0, 0], door: [door[0], door[1], 'C'], fog: [0x0a0c18, 8, 42], amb: [0x5a6694, .55]};
 }
 
 /* ───────── C. 커진 아이 공간: 거대한 블록 놀이방 (서커스 줄무늬 벽) ───────── */
@@ -380,18 +431,21 @@ const C = new THREE.Group(); C.position.x = 400; scene.add(C);
 }
 
 const SPACES = {A, B, C};
-A.traverse(o => { if(o.isMesh && o.material.isMeshStandardMaterial) o.receiveShadow = true; });   // 빛 받는 면은 모두 그림자도 받음
+[A, B].forEach(g => g.traverse(o => { if(o.isMesh && o.material.isMeshStandardMaterial) o.receiveShadow = true; }));   // 빛 받는 면은 모두 그림자도 받음
 const hemi = new THREE.HemisphereLight(0xffffff, 0x222222, .5); scene.add(hemi);
 
 /* ───────── 나: 1인칭 이동 (2장과 같은 조작) ───────── */
-const me = {x: 0, z: 0, yaw: 0, pitch: 0, bob: 0, at: 'A'};
+const me = {x: 0, z: 0, y: 0, vy: 0, yaw: 0, pitch: 0, bob: 0, at: 'A'};
+/** 점프 (12/12 정웅 요청): 땅에 있을 때만, 약 0.7m */
+const jump = () => { if(!busy && me.y === 0) me.vy = 4.2; };
 const keys = {};
 let loop = 0, busy = true;
-addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; if(e.key === 'e' || e.key === 'E') act(); if(e.key === 'p' || e.key === 'P'){ lowres = !lowres; setRes(); } });
+addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; if(e.key === 'e' || e.key === 'E') act(); if(e.key === 'p' || e.key === 'P'){ lowres = !lowres; setRes(); } if(e.key === ' '){ e.preventDefault(); jump(); } });
 addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
 document.querySelectorAll('#pad button').forEach(b => { b.addEventListener('pointerdown', e => { e.stopPropagation(); keys['pad_' + b.dataset.k] = true; });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => keys['pad_' + b.dataset.k] = false)); });
 $('ebtn').addEventListener('pointerdown', e => { e.stopPropagation(); act(); });
+$('jbtn').addEventListener('pointerdown', e => { e.stopPropagation(); jump(); });
 const rotated = () => matchMedia('(orientation:portrait) and (max-width:600px)').matches;
 let drag = null;
 cv.addEventListener('pointerdown', e => { drag = {x: e.clientX, y: e.clientY, id: e.pointerId}; });
@@ -415,7 +469,7 @@ function move(dt){
 /** 지금 열 수 있는 문 */
 function nearDoor(){ const d = SPACES[me.at].userData.door; return Math.hypot(me.x - d[0], me.z - d[1]) < 1.6 ? d[2] : null; }
 /** 그 공간으로 들어감 */
-function enter(id){ me.at = id; const u = SPACES[id].userData; [me.x, , me.z] = u.spawn; me.yaw = 0; me.pitch = 0;
+function enter(id){ me.at = id; me.y = me.vy = 0; const u = SPACES[id].userData; [me.x, , me.z] = u.spawn; me.yaw = 0; me.pitch = 0;
   scene.fog = new THREE.Fog(...u.fog); renderer.setClearColor(u.fog[0]); hemi.color.set(u.amb[0]); hemi.intensity = u.amb[1];
   for(const k in SPACES) SPACES[k].visible = k === id; renderer.shadowMap.needsUpdate = true; $('where').textContent = u.name + (loop ? ` · ${loop + 1}번째` : ''); }
 async function act(){ const to = nearDoor(); if(!to || busy) return; busy = true; flick();
@@ -448,15 +502,16 @@ function flick(){ noise(.25, .25, 1800); setTimeout(() => noise(.12, .2, 900), 1
 function start(id){ audio(); $('start').style.display = 'none'; enter(id); setTimeout(() => { $('fade').style.opacity = 0; busy = false; }, 150); }
 $('go').onclick = () => start('A');
 document.querySelectorAll('[data-jump]').forEach(b => b.onclick = () => start(b.dataset.jump));
-{ const m = location.hash.match(/^#go-([ABC])(?::([\d.]+),([\d.]+),(-?[\d.]+))?$/);   // 확인용: #go-A 는 바로 그 공간, #go-A:10,7,0 은 A 지도 칸(열,줄)·바라보는 각도까지
-  if(m){ $('fade').style.transition = 'none'; start(m[1]); if(m[2]){ me.x = acx(+m[2]); me.z = acz(+m[3]); me.yaw = +m[4]; } } }
+{ const m = location.hash.match(/^#go-([ABC])(?::(-?[\d.]+),(-?[\d.]+),(-?[\d.]+)(?:,(-?[\d.]+))?)?$/);   // 확인용: #go-A 는 바로 그 공간, #go-A:10,7,0 은 A 지도 칸(열,줄)·바라보는 각도까지
+  if(m){ $('fade').style.transition = 'none'; start(m[1]); if(m[2]){ const ox = {A: 0, B: 200, C: 400}[m[1]]; me.x = m[1] === 'A' ? acx(+m[2]) : ox + +m[2]; me.z = m[1] === 'A' ? acz(+m[3]) : +m[3]; me.yaw = +m[4]; me.pitch = +(m[5] || 0); } } }
 
 /* ───────── 매 프레임 ───────── */
 let last = performance.now(), stepT = 0;
 function frame(t){ requestAnimationFrame(frame); const dt = Math.min(.05, (t - last) / 1000); last = t;
   const walking = move(dt);
   me.bob += walking * dt * 7; stepT -= walking * dt; if(walking && stepT <= 0){ stepT = .48; noise(.09, me.at === 'C' ? .12 : .06, me.at === 'C' ? 1400 : 500); }
-  cam.position.set(me.x, 1.62 + Math.sin(me.bob) * .03, me.z);
+  if(me.y > 0 || me.vy > 0){ me.vy -= 12 * dt; me.y += me.vy * dt; if(me.y <= 0){ me.y = 0; me.vy = 0; noise(.12, .14, 400); } }   // 중력 + 착지 소리
+  cam.position.set(me.x, 1.62 + me.y + Math.sin(me.bob) * .03, me.z);
   cam.rotation.set(0, 0, 0); cam.rotateY(me.yaw); cam.rotateX(me.pitch);
   SKYT.offset.y += dt * .004;   // 그린 하늘이 아주 천천히 흐름
   watchers(dt);
