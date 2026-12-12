@@ -48,7 +48,7 @@
   <button class="ui" id="jbtn">점프</button>
   <div id="start">
     <h1>3장 시제품 · 리미널 공간</h1>
-    <p>공간 셋을 문으로 오가 봐. 추격·물건·대사는 아직 없어. (30판: 텅 빈 쇼핑몰 추가)</p>
+    <p>공간 셋을 문으로 오가 봐. 추격·물건·대사는 아직 없어. (31판: 쇼핑몰 높고 휜 복도)</p>
     <button class="go" id="go">들어가기</button>
     <div class="row"><button data-jump="A">텅 빈 상업 공간</button><button data-jump="B">실내에 들어온 바깥</button><button data-jump="C">커진 아이 공간</button><button data-jump="D">초록 방 (참조 11)</button><button data-jump="E">텅 빈 쇼핑몰 (참조 12)</button></div>
   </div>
@@ -101,8 +101,8 @@ const glow = (color) => new THREE.MeshBasicMaterial({color});
 const WALK = [], BLOCK = [];
 const inRect = (r, x, z, m = 0) => x > r[0] + m && x < r[2] - m && z > r[1] + m && z < r[3] - m;
 /** 그 자리에 설 수 있나 */
-let aStand = () => false, bStand = () => false;   // A·B는 지도 칸으로 따짐 (아래 각 절에서 채움)
-const canStand = (x, z) => (me.at === 'A' ? aStand(x, z) : me.at === 'B' ? bStand(x, z) : WALK.some(r => inRect(r, x, z, .3))) && !BLOCK.some(r => inRect(r, x, z, -.3));
+let aStand = () => false, bStand = () => false, eStand = () => false;   // A·B는 지도 칸으로 따짐 (아래 각 절에서 채움)
+const canStand = (x, z) => (me.at === 'A' ? aStand(x, z) : me.at === 'B' ? bStand(x, z) : me.at === 'E' ? eStand(x, z) : WALK.some(r => inRect(r, x, z, .3))) && !BLOCK.some(r => inRect(r, x, z, -.3));
 /** 상자 하나 놓기 */
 function box(grp, w, h, d, mat, x, y, z){ const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); grp.add(m); return m; }
 /** 판 하나 놓기 (ry = 세로축 회전) */
@@ -512,44 +512,44 @@ const D = new THREE.Group(); D.position.x = 600; scene.add(D);
   D.userData = {name: '초록 방', spawn: [600 + .5, 0, 1.9], door: [600 - .1, -hl + .7, 'A'], fog: [0x0d2014, 1.5, 11], amb: [0x7ad49a, .3], tone: .95, css: 'saturate(.8) contrast(.94) sepia(.12)'};
 }
 
-/* ───────── E. 텅 빈 쇼핑몰 복도 (참조 12 장면 하나만. 정웅 가설: 백룸 같은, 친숙하면서 낯선, 아무도 없는) ───────── */
+/* ───────── E. 텅 빈 쇼핑몰 복도 (참조 12 장면 하나만. 정웅 가설: 백룸 같은, 친숙하면서 낯선, 아무도 없는) ─────────
+   31판 (12/12 정웅: 천장 더 높고 탁 트이게, 곡선도): 오른쪽으로 휘는 활 모양 복도. 중심 (31,0)에서 반지름 24~38, 각 φ0~φ1 */
 const E = new THREE.Group(); E.position.x = 800; scene.add(E);
-{ const W = 9, L = 40, H = 3.4, hw = W / 2, z0 = 2, zEnd = z0 - L, BAY = 6.5;
-  WALK.push([800 - hw, zEnd, 800 + hw, z0]);
-  const carpet = tex('img/ch3-mall-carpet.png', W / 2.2, L / 2.2);
-  plane(E, W, L, std({map: carpet, color: 0xb0a8b8, roughness: 1}), 0, 0, z0 - L / 2, 0, -Math.PI / 2);
-  plane(E, W, L, std({color: 0xcfc6b4, roughness: .95}), 0, H, z0 - L / 2, 0, Math.PI / 2).userData.noShadow = true;   // 천장 (기둥 그림자가 천장에 쐐기로 져서 안 받게)
-  const wallT = (len) => { const d = tex('img/ph/painted_plaster_wall_diff.jpg', len / 2, H / 2), n = tex('img/ph/painted_plaster_wall_nor.jpg', len / 2, H / 2); n.encoding = THREE.LinearEncoding; return std({map: d, normalMap: n, color: 0xd2c2a8, roughness: .9}); };
-  plane(E, L, H, wallT(L), -hw, H / 2, z0 - L / 2, Math.PI / 2); plane(E, L, H, wallT(L), hw, H / 2, z0 - L / 2, -Math.PI / 2);
-  plane(E, W, H, wallT(W), 0, H / 2, z0, Math.PI); plane(E, W, H, wallT(W), 0, H / 2, zEnd, 0);
-  // 가게 앞면: 힉스필드 그림에서 유리 앞면만 잘라 씀 (불 꺼진 빈 가게)
-  const st = tex('img/ch3-mall-store.png'); st.repeat.set(.96, .854); st.offset.set(.021, .106);
-  const glass = std({map: st, emissiveMap: st, emissive: 0xffffff, emissiveIntensity: .22, roughness: .22, metalness: .35});   // 빈 가게 안이 희미하게 보이게
-  const bays = []; for(let z = z0 - 3.6; z - BAY / 2 > zEnd + 1; z -= BAY) bays.push(z);
-  const shutters = [];
-  bays.forEach((z, i) => [-1, 1].forEach(s => {
-    if((i + (s > 0 ? 1 : 0)) % 3 === 2) shutters.push([s * (hw - .02), z, s]);                              // 셋 중 하나는 셔터 내린 가게
-    else plane(E, 6, 3, glass, s * (hw - .02), 1.5, z, -s * Math.PI / 2);
-  }));
-  // 둥근 기둥 두 줄 (참조의 굵은 흰 기둥)
+{ const cx = 31, Rin = 24, Rout = 38, Rm = 31, H = 6.5, SB = 3.4, f0 = Math.PI - .05, f1 = Math.PI + 1.4, fl = f1 - f0;
+  const P = (r, f) => [cx + r * Math.cos(f), r * Math.sin(f)];                     // 활 위의 점 (E 안 좌표)
+  eStand = (x, z) => { const dx = x - 800 - cx; let p = Math.atan2(z, dx); if(p < 0) p += Math.PI * 2; const r = Math.hypot(dx, z); return r > Rin + .4 && r < Rout - .4 && p > f0 + .02 && p < f1 - .02; };
+  const add = (geo, mat, y = 0, rx = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(cx, y, 0); m.rotation.x = rx; E.add(m); return m; };
+  const ring = (r0, r1, mat, y, up) => add(new THREE.RingGeometry(r0, r1, 96, 1, up ? -f1 : f0, fl), mat, y, up ? -Math.PI / 2 : Math.PI / 2);
+  const cyl = (r, h, mat, y) => add(new THREE.CylinderGeometry(r, r, h, 96, 1, true, Math.PI / 2 - f1, fl), mat, y + h / 2);
+  const carpet = tex('img/ch3-mall-carpet.png', 34, 34);
+  ring(Rin, Rout, std({map: carpet, color: 0xb0a8b8, roughness: 1}), 0, true);                                  // 바닥
+  ring(Rin, Rout, std({color: 0xd6cdbb, roughness: .95}), H, false).userData.noShadow = true;                   // 높은 천장
+  const wallM = (rep, side) => { const d = tex('img/ph/painted_plaster_wall_diff.jpg', rep, 2), n = tex('img/ph/painted_plaster_wall_nor.jpg', rep, 2); n.encoding = THREE.LinearEncoding; return std({map: d, normalMap: n, color: 0xd2c2a8, roughness: .9, side}); };
+  // 가게 띠: 힉스필드 가게 앞면(양옆 분홍 기둥까지)을 휜 벽에 이어 붙임. 위는 맨벽
+  const glass = (rep, side) => { const t = tex('img/ch3-mall-store.png', rep, .854); t.offset.y = .106; return std({map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: .22, roughness: .22, metalness: .35, side}); };
+  cyl(Rin, SB, glass(5, THREE.FrontSide), 0); cyl(Rout, SB, glass(8, THREE.BackSide), 0);
+  cyl(Rin, H - SB, wallM(14, THREE.FrontSide), SB); cyl(Rout, H - SB, wallM(22, THREE.BackSide), SB);
+  // 가게 앞 차양: 가게 위로 튀어나온 낮은 천장 띠 + 앞판 (곡선이 겹겹이 보이게)
+  const sof = std({color: 0xc9bfae, roughness: .8, side: THREE.DoubleSide}), fas = std({color: 0x8d7f74, roughness: .6, side: THREE.DoubleSide});
+  ring(Rin, Rin + 1.4, sof, SB, false); ring(Rout - 1.4, Rout, sof, SB, false);
+  cyl(Rin + 1.4, .55, fas, SB); cyl(Rout - 1.4, .55, fas, SB);
+  // 양 끝 벽 (복도 단면), 끝 문
+  [[f0, -f0], [f1, Math.PI - f1]].forEach(([f, a]) => { const [x, z] = P(Rm, f); plane(E, Rout - Rin, H, wallM(4, THREE.FrontSide), x, H / 2, z, a); });
+  { const [x, z] = P(Rm, f1 - .006); const d = box(E, 1.8, 2.3, .08, std({color: 0x3a3a3c, roughness: .5, metalness: .4}), x, 1.15, z); d.rotation.y = Math.PI - f1; }
+  // 둥근 기둥 두 줄 (높아진 천장까지)
   const colM = std({color: 0xe0dbd0, roughness: .55}), baseM = std({color: 0x6a5a58, roughness: .4});
-  const colG = new THREE.CylinderGeometry(.42, .42, H, 32), baseG = new THREE.CylinderGeometry(.47, .47, .14, 32);
-  bays.forEach(z => [-2.4, 2.4].forEach(x => { const c = new THREE.Mesh(colG, colM); c.position.set(x, H / 2, z - BAY / 2); c.castShadow = true; E.add(c);
-    const b = new THREE.Mesh(baseG, baseM); b.position.set(x, .07, z - BAY / 2); E.add(b); BLOCK.push([800 + x - .5, z - BAY / 2 - .5, 800 + x + .5, z - BAY / 2 + .5]); }));
-  // 천장 매입등: 빛나는 작은 원 + 듬성듬성 진짜 빛
-  const dl = new THREE.CircleGeometry(.13, 20), dm = new THREE.MeshBasicMaterial({color: 0xfff1d6});
-  for(let z = z0 - 1.6; z > zEnd; z -= 3.25) [-3.3, 0, 3.3].forEach(x => { const m = new THREE.Mesh(dl, dm); m.rotation.x = Math.PI / 2; m.position.set(x, H - .005, z); E.add(m); });
-  for(let i = 0, z = z0 - 4.85; z > zEnd + 2; z -= 6.5, i++){ const l = new THREE.PointLight(0xffe6c0, .9, 11, 2); l.position.set(0, H - .3, z);
-    if(i < 3){ l.castShadow = true; l.shadow.mapSize.set(512, 512); l.shadow.bias = -.004; l.shadow.camera.far = 12; } E.add(l); }
-  // 셔터: Poly Haven rollershutter_door(낙서 없는 것)를 가로로 늘림
-  new THREE.GLTFLoader().load('models/rollershutter_door/rollershutter_door.json', g => {
-    const src = g.scene.getObjectByName('rollershutter_door');
-    shutters.forEach(([x, z, s]) => { const o = src.clone(); o.scale.set(5.4, 1.25, 1); o.position.set(x, 0, z); o.rotation.y = -s * Math.PI / 2;
-      o.traverse(m => { if(m.isMesh){ m.receiveShadow = true; m.material = m.material.clone(); m.material.color.set(0x8a8478); } }); E.add(o); });
-    renderer.shadowMap.needsUpdate = true; });
-  // 복도 끝 문 (안개 속)
-  box(E, 1.8, 2.3, .08, std({color: 0x3a3a3c, roughness: .5, metalness: .4}), 0, 1.15, zEnd + .05);
-  E.userData = {name: '텅 빈 쇼핑몰', spawn: [800, 0, z0 - 1], door: [800, zEnd + .8, 'A'], fog: [0x15120f, 5, 32], amb: [0xc8b89c, .38], tone: 1.1, css: 'saturate(.85) contrast(.95)'};
+  const colG = new THREE.CylinderGeometry(.5, .5, H, 32), baseG = new THREE.CylinderGeometry(.56, .56, .16, 32);
+  for(let f = f0 + .13; f < f1 - .05; f += .2) [Rm - 3.2, Rm + 3.2].forEach(r => { const [x, z] = P(r, f);
+    const c = new THREE.Mesh(colG, colM); c.position.set(x, H / 2, z); c.castShadow = true; E.add(c);
+    const b = new THREE.Mesh(baseG, baseM); b.position.set(x, .08, z); E.add(b); BLOCK.push([800 + x - .55, z - .55, 800 + x + .55, z + .55]); });
+  // 천장 매입등 (호 세 줄) + 진짜 빛
+  const dl = new THREE.CircleGeometry(.16, 20), dm = new THREE.MeshBasicMaterial({color: 0xfff1d6});
+  [Rm - 4.6, Rm, Rm + 4.6].forEach(r => { for(let f = f0 + .05; f < f1; f += 3.2 / r){ const [x, z] = P(r, f); const m = new THREE.Mesh(dl, dm); m.rotation.x = Math.PI / 2; m.position.set(x, H - .005, z); E.add(m); } });
+  [Rin + .7, Rout - .7].forEach(r => { for(let f = f0 + .05; f < f1; f += 2.4 / r){ const [x, z] = P(r, f); const m = new THREE.Mesh(dl, dm); m.rotation.x = Math.PI / 2; m.position.set(x, SB - .005, z); E.add(m); } });   // 차양 밑 등
+  for(let i = 0, f = f0 + .08; f < f1 - .05; f += .22, i++){ const [x, z] = P(Rm, f); const l = new THREE.PointLight(0xffe6c0, 1.4, 16, 2); l.position.set(x, H - .6, z);
+    if(i < 3){ l.castShadow = true; l.shadow.mapSize.set(512, 512); l.shadow.bias = -.004; l.shadow.camera.far = 16; } E.add(l); }
+  const [sx, sz] = P(Rm, f0 + .04), [ex, ez] = P(Rm, f1 - .03);
+  E.userData = {name: '텅 빈 쇼핑몰', spawn: [800 + sx, 0, sz], door: [800 + ex, ez, 'A'], fog: [0x18140f, 8, 48], amb: [0xc8b89c, .42], tone: 1.1, css: 'saturate(.85) contrast(.95)'};
 }
 
 const SPACES = {A, B, C, D, E};
