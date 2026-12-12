@@ -48,7 +48,7 @@
   <button class="ui" id="jbtn">점프</button>
   <div id="start">
     <h1>3장 시제품 · 리미널 공간</h1>
-    <p>공간 셋을 문으로 오가 봐. 추격·물건·대사는 아직 없어. (35판: 구름 위 복도 · 공간마다 소리)</p>
+    <p>공간 셋을 문으로 오가 봐. 추격·물건·대사는 아직 없어. (36판: 구름 위 · 먼 엘리베이터 음악)<br><span style="font-size:11px;opacity:.6">음악: "Local Forecast - Elevator" Kevin MacLeod (incompetech.com), CC BY 4.0</span></p>
     <button class="go" id="go">들어가기</button>
     <div class="row"><button data-jump="A">텅 빈 상업 공간</button><button data-jump="B">실내에 들어온 바깥</button><button data-jump="C">커진 아이 공간</button><button data-jump="D">초록 방 (참조 11)</button><button data-jump="E">텅 빈 쇼핑몰 (참조 12)</button><button data-jump="F">초록 정원 (참조 14)</button><button data-jump="G">구름 위 (참조 5)</button></div>
   </div>
@@ -566,7 +566,7 @@ const E = new THREE.Group(); E.position.x = 800; scene.add(E);
     for(let d = -.6; d < N * RUN; d += .7){ const lx = -Math.sin(Math.PI - f) * d, lz = -Math.cos(Math.PI - f) * d; BLOCK.push([800 + x + lx - .8, z + lz - .8, 800 + x + lx + .8, z + lz + .8]); }
   }
   const [sx, sz] = P(Rm, f0 + .04), [ex, ez] = P(Rm, f1 - .03);
-  E.userData = {name: '텅 빈 쇼핑몰', spawn: [800 + sx, 0, sz], door: [800 + ex, ez, 'G'], fog: [0x18140f, 8, 48], amb: [0xc8b89c, .42], tone: 1.1, css: 'saturate(.85) contrast(.95)', snd: {hum: .02, verb: [2.8, .32]}};
+  E.userData = {name: '텅 빈 쇼핑몰', spawn: [800 + sx, 0, sz], door: [800 + ex, ez, 'G'], fog: [0x18140f, 8, 48], amb: [0xc8b89c, .42], tone: 1.1, css: 'saturate(.85) contrast(.95)', snd: {hum: .02, music: .06, verb: [2.8, .32]}};
 }
 
 /* ───────── F. 초록 실내 정원 + 비디오 가게 (참조 14 장면 하나만. 정웅 가설: 그 기묘한 분위기의 공간을 돌아다니는 게 흥미로울 듯, 텅 빈 공항을 혼자 걷는 느낌)
@@ -662,12 +662,10 @@ const G = new THREE.Group(); G.position.x = 1200; scene.add(G);
   plane(G, 2 * hw, H, std({color: 0xeadccc}), 0, H / 2, 0, Math.PI); plane(G, 2 * hw, H, std({color: 0xeadccc}), 0, H / 2, -L, 0);
   box(G, .1, .5, L, std({color: 0xdcd2c4}), -hw, H - .25, -L / 2);                                          // 유리 위 보
   // 바깥: 저녁 하늘 파노라마(큰 원통 안쪽) + 발밑 구름 바다(가장자리로 갈수록 투명해져 파노라마 구름과 이어짐). 안개 안 받음
-  const pano = tex('img/ch3-sky-pano.png'); pano.wrapS = THREE.ClampToEdgeWrapping;
-  const cy = new THREE.Mesh(new THREE.CylinderGeometry(240, 240, 200, 64, 1, true, Math.PI - .35, Math.PI + .7), new THREE.MeshBasicMaterial({map: pano, side: THREE.BackSide, fog: false}));
-  cy.position.set(0, -68 + 100, -L / 2); G.add(cy);   // 카메라 시야 끝(300m) 안. 그림의 지평선(아래서 29%)이 눈높이보다 살짝 아래
-  const fade = ctex(256, 256, (x, w, h) => { const g = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, '#fff'); g.addColorStop(.55, '#fff'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, w, h); });
-  const sea = new THREE.Mesh(new THREE.PlaneGeometry(440, 440), new THREE.MeshBasicMaterial({map: tex('img/ch3-sky-cloudsea.png', 9, 9), alphaMap: fade, transparent: true, depthWrite: false, fog: false, color: 0xe8dcdc}));
-  sea.rotation.x = -Math.PI / 2; sea.position.set(-110, -12, -L / 2); G.add(sea);
+  // 36판 (정웅: 구름판이 너무 납작) → 발밑 구름판 빼고, 지평선이 가운데인 구름 그림을 높은 원통에 둘러 내려다봐도 큰 구름이 보이게
+  const pano = tex('img/ch3-sky-equi.png'); pano.wrapS = THREE.ClampToEdgeWrapping;
+  const cy = new THREE.Mesh(new THREE.CylinderGeometry(200, 200, 400, 64, 1, true, Math.PI - .35, Math.PI + .7), new THREE.MeshBasicMaterial({map: pano, side: THREE.BackSide, fog: false}));
+  cy.position.set(0, -8, -L / 2); G.add(cy);                                                               // 그림 가운데(지평선)가 눈높이보다 살짝 아래, 모서리까지 시야 300m 안
   // 유리벽: 창살(바닥~천장) + 아래 턱 + 아주 옅은 유리
   const mul = std({color: 0x8a8a90, metalness: .7, roughness: .35});
   for(let z = 0; z >= -L; z -= 2.5){ const m = box(G, .08, H, .08, mul, -hw, H / 2, z); m.castShadow = true; }
@@ -685,7 +683,7 @@ const G = new THREE.Group(); G.position.x = 1200; scene.add(G);
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, {left: -36, right: 36, top: 12, bottom: -12, near: 1, far: 90}); sun.shadow.bias = -.0008;
   box(G, 1.6, 2.2, .08, std({color: 0x6a5a50, roughness: .5}), 0, 1.1, -L + .05);                           // 끝 문
   G.userData = {name: '구름 위', spawn: [1200 + .6, 0, -1.2], door: [1200, -L + .8, 'A'], fog: [0xd8c4bc, 22, 95], amb: [0xd8d4ec, .55], tone: 1.0, css: 'saturate(.92)',
-    snd: {hum: .006, wind: .07, tone: .006, verb: [2.2, .28]}};
+    snd: {hum: .006, wind: .05, tone: .003, music: .16, verb: [2.2, .28]}};
 }
 
 const SPACES = {A, B, C, D, E, F, G};
@@ -764,10 +762,14 @@ function audio(){ if(AC) return; AC = new (window.AudioContext || window.webkitA
   // 먼 음: 아주 작게 어긋난 두 음 (구름 위의 비현실감)
   const tone = AC.createGain(); tone.gain.value = 0; const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; tone.connect(lp).connect(master);
   for(const f of [196, 293.7, 294.6]){ const o = AC.createOscillator(); o.type = 'triangle'; o.frequency.value = f; o.connect(tone); o.start(); }
-  BUS = {sfx, verb, wet, wind, depth, tone, ir: 1.2}; }
+  // 먼 스피커 음악: Kevin MacLeod 'Local Forecast - Elevator' (CC BY 4.0). 낡은 천장 스피커처럼 고음·저음 깎고 울림에 보냄, 아주 살짝 느리게
+  const music = AC.createGain(); music.gain.value = 0; const hp = AC.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 280; const mlp = AC.createBiquadFilter(); mlp.type = 'lowpass'; mlp.frequency.value = 2400;
+  music.connect(hp).connect(mlp); mlp.connect(master); mlp.connect(verb);
+  fetch('snd/elevator.mp3').then(r => r.arrayBuffer()).then(b => AC.decodeAudioData(b)).then(buf => { const m = AC.createBufferSource(); m.buffer = buf; m.loop = true; m.playbackRate.value = .985; m.connect(music); m.start(); }).catch(() => {});
+  BUS = {sfx, verb, wet, wind, depth, tone, music, ir: 1.2}; }
 /** 공간에 맞춰 바탕 소리·울림 바꿈 (천천히 섞임) */
 function setSound(s = {}){ if(!AC) return; const t = AC.currentTime, k = .8;
-  hum.gain.setTargetAtTime(s.hum ?? .025, t, k); BUS.wind.gain.setTargetAtTime(s.wind ?? 0, t, k); BUS.depth.gain.setTargetAtTime(s.wind ?? 0, t, k); BUS.tone.gain.setTargetAtTime(s.tone ?? 0, t, k);
+  hum.gain.setTargetAtTime(s.hum ?? .025, t, k); BUS.wind.gain.setTargetAtTime(s.wind ?? 0, t, k); BUS.depth.gain.setTargetAtTime(s.wind ?? 0, t, k); BUS.tone.gain.setTargetAtTime(s.tone ?? 0, t, k); BUS.music.gain.setTargetAtTime(s.music ?? 0, t, 1.5);
   const [sec, amt] = s.verb || [1.2, .15]; if(Math.abs(sec - BUS.ir) > .05){ BUS.verb.buffer = makeIR(sec); BUS.ir = sec; } BUS.wet.gain.setTargetAtTime(amt, t, .3); }
 /** 짧은 잡음 (발소리·문) → 효과 묶음(울림 거침) */
 function noise(dur, vol, freq){ if(!AC) return; const n = AC.sampleRate * dur, b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0);
