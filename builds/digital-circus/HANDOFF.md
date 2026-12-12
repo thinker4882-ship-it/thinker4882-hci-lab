@@ -3,33 +3,39 @@
 > 2026-11-21 Cowork 세션에서 정리. 원본: 노션 「디지털 서커스 · Claude Code 인수인계」 (https://app.notion.com/p/41f676e73ffb81ed95f7d7dca0b198f2)
 
 
-## 📍 지금 시작점 (항상 최신 — 새 세션은 여기만 보고 시작, 12/11 갱신)
+## 📍 지금 시작점 (항상 최신 — 새 세션은 여기만 보고 시작, 12/12 갱신)
 
 > 이 칸은 세션이 끝날 때마다 **덮어쓴다**. 아래 9번의 '다음 세션은 여기부터' 목록들은 지난 기록일 뿐이다.
 
 **0. 읽는 순서 (요약 말고 원본부터. 12/5 13판 실패 원인이 요약만 보고 만든 것)**
 1. 이 폴더 `CLAUDE.md` (일하는 방식·스포일러 규칙·원본 먼저 규칙)
-2. `design/v3-story-skeleton.md`의 그 장 절 (2장 = 3절, 다음 3장 = 4절)
-3. `design/v3-why-chain.md` 맨 아래 **'2장 남은 것 (12/6 끝)'** → 그 위 '2장 15·16·17판 결정 / 왜 표 / 체험'
-4. `v4/README.md` '2장' 절 (판마다 왜 표 → 코드 지도, 후기 → 고친 것)
-5. (Claude만) `script/secret/v4-ch2-outline.md`, `script/secret/v4-ch2.ink` — 정웅에게 내용을 말하지 않는다
+2. `design/v3-story-skeleton.md` 4절(3장)
+3. `design/v3-why-chain.md` 맨 아래 **'3장 남은 것 (12/12 끝)'** → 그 위 '3장 다듬기 (12/11 정웅, v4)'부터 판마다 확인·방향
+4. `v4/README.md` 3장 판별 코드 지도(18~36판, 공간 블록·장치 이름)
+5. (Claude만) `script/secret/v4-ch3-notes.md` — 정웅에게 내용을 말하지 않는다
 
 **1. 어디까지 왔나**
-- 뿌리 = 낙원 서비스(너무 이상적인 가상현실이 사람을 종속시킴) → 줄기 = v4 한 장씩 끝까지 → **2장 꿈의 들판이 처음부터 끝까지 이어짐(12/6)**: 대면(14판) → 하루 무너짐·해지 방어 7단계·본래 실체가 길을 알려 줌(15판) → 일그러진 주민 추격·지하 중독자들(16판) → 출구인 줄 알았는데 서커스로(17판, 단장 첫 등장 → 끝 카드 '2장 끝').
-- 12/6에 정한 설정: 지하 = **에너지 추출**(가상현실 기기 자극에 중독, 일부러 모자라게 줘서 금단 → 그 괴로움이 연료). 단장도 나중엔 이용당하고 있었다는 반전은 3장 이후.
-- 빌드 `v4/ch2.html`, 비공개 아티팩트 https://claude.ai/artifact/PnBGkvguHqbpwpWZ7RkzaN (index.html = ch2.html, v4-ch2.ink, img/*). 시작 화면 버튼: 15판(대면 끝 다음) · 16판(추격 / 지하) · 17판(지하 끝).
+- 뿌리 = 낙원 서비스(너무 이상적인 가상현실이 사람을 종속시킴) → 줄기 = v4 한 장씩 → 2장 끝(12/6) → **3장 서커스 = ① 리미널 공간 ② 추격 장치, 지금 ①만 하는 중**.
+- 3장 시제품 `v4/ch3.html` 36판, 비공개 아티팩트 https://claude.ai/artifact/9eR8MJsZpjW49mgqUq3nYh (index.html = ch3.html + img/ · img/ph/ · models/ · snd/). 시작 화면 버튼으로 공간 7개(A 보라 복도 · B 밤 거리 · C 놀이방 · D 초록 방 · E 쇼핑몰 · F 초록 정원 · G 구름 위)에 바로 감.
+- 12/12 정웅 방향: 참조 사진은 컨셉 → **한 장면씩 작게 느낌 먼저, 나중에 넓힘**, 만든 공간은 후보로 쌓고 게임에 넣을 건 나중에 고름. **G 구름 위가 지금까지 가장 좋음**(바깥이 무한히 넓음 + 불가능한 상황 + 소리).
 
 **2. 다음 할 일**
-- 12/11: 2장 확인 다 받음(why-chain '17판 최신본 확인 (12/11 정웅)'). 고친 것: 밖 배경 = 서로 다른 밤 유원지 4장, 공급실 안내문 = 쾌락을 끊임없이 공급·쾌락 반응 에너지 수집, 단장 = 원래 몸 + 연극 가면.
-- **다음 = 3장 서커스**: 뼈대 4절(12/11 단장 가면 → 추격 때 비극 얼굴 아이디어 포함) → 3장 왜 표 → 비밀 대본 → 말투 가이드 → 다듬기. 힉스필드 유료 12/14까지라 3장 그림은 그 전에.
+- 정웅이 고를 것: 아이방 묶음(8·15·17·19·21·22)으로 C 다시 짓기 / 10·13 기이한 바깥 / 24 / 고른 공간 넓히기 + Blender 빛 굽기 / 추격 장치. (why-chain '3장 남은 것')
+- 만들기 전 정웅 가설 한 줄 받기 → 해 보고 비교.
 
-**3. 남은 확인**: 15~17판 모두 Claude가 3D에서 직접 돌려 보지 못함(문법 검사만). 폰 터치.
+**3. 남은 확인**: Claude는 헤드리스 정지 화면만 봄. 걷기·F 계단·E 에스컬레이터 움직임·**소리 전부**(G 바람·먼 음·엘리베이터 음악, 공간별 울림)·아티팩트에서 mp3 재생·패드 성능.
 
-**4. 기술 메모**
-- 그림: 힉스필드 gpt_image_2_6(auto). 화풍 참조 media_id `54b6ac61-8eff-4daf-b2e5-87b83ba85b86`(ch2-res-youth). 지하·밖 그림은 스포일러라 `generate_image_batch`(창에 안 보임) → `remove_background`. 업로드는 `media_upload` → curl PUT(`If-None-Match: *` 헤더 필수) → `media_confirm`. 크레딧 장당 약 0.75. 유료 12/14까지.
-- 장면 3개: 들판 `scene` · 지하 `UG` · 밖 `OUT`(`S.under`/`S.out`). **새 장소를 만들면 들판 전용 검사(`nearTarget`·`subject`·`shoot`)에 그 장소도 꺼 줘야 함** — 17판에서 밖에 안 보이는 하루가 말 걸린 버그.
-- **파이썬으로 코드를 바꿔 넣을 때 줄 끝 `//` 주석 뒤에 코드를 이어 붙이지 말 것** — 12/6에 세 번 코드가 주석에 묻힘(지하 문이 안 보였던 원인). 바꾼 뒤 `node --check`만으론 못 잡음, `git diff`로 확인.
-- 확인: 가장 긴 `<script>`를 scratchpad `c.js`로 빼서 `node --check`. 로컬 서버는 허락 안 됨.
+**4. 기술 메모 (3장)**
+- 공간 = `const X = new THREE.Group()` 하나씩, x축으로 200씩 떨어뜨림(A 0 · B 200 · C 400 · D 600 · E 800 · F 1000 · G 1200). `X.userData` = spawn·door[x,z,다음 공간,(층)]·fog·amb·tone·css(캔버스 색 보정)·snd(소리). 새 공간 추가 시 함께 고칠 곳: `SPACES`, 그림자 받기 목록 `[A, B, D, ...]`, 시작 화면 버튼, 해시 정규식 `#go-([A-G])`·오프셋 표.
+- 걷기 판정: 기본 `WALK` 직사각형, 특수 = `aStand`(A 지도)·`bStand`(B 지도)·`eStand`(휜 복도, 반지름·각도)·`fStand`(층). **층**: `me.gy`(바닥 높이)·`me.lvl`, `fFloor(x,z,층)`, frame에서 `fAfter()`. 추격 공간 3차원화 때 이 방식 재사용.
+- 확인용 해시: `ch3.html#go-G:x,z,yaw,pitch`(공간 안 좌표), F 2층은 `#go-F^:`. 헤드리스: `msedge --headless=new --use-angle=swiftshader --enable-unsafe-swiftshader --allow-file-access-from-files --window-size=960,600 --virtual-time-budget=25000 --screenshot=...`.
+- 카메라 시야 끝 300m — 하늘 배경은 그 안에(G 원통 반지름 200). MeshBasic 색을 그림 색과 맞출 땐 `new THREE.Color(hex).convertSRGBToLinear()`.
+- 무료 3D 모델 = Poly Haven CC0, `.gltf+.bin`은 아티팩트가 못 내줘서 버퍼를 base64로 넣은 `.json`(models/LICENSE.txt). 7MB 넘는 모델은 뺌.
+- 소리: `audio()`·`setSound(u.snd)` — 바탕(hum·wind·tone·music) + 효과(발소리 → 공간별 울림 `makeIR`). 음악 = Kevin MacLeod "Local Forecast - Elevator"(CC BY 4.0, 시작 화면·`snd/LICENSE.txt`에 출처). 힉스필드 효과음(Epidemic)은 영상당 허락이라 게임에 안 씀.
+- 힉스필드 gpt_image_2_6(auto), 크레딧 약 82 남음, **유료 12/14까지**.
+- **파이썬으로 코드를 바꿔 넣을 때 줄 끝 `//` 주석 뒤에 코드를 이어 붙이지 말 것**(12/12에도 한 번). `cd v4` 실패하면 `&&` 뒤 파이썬이 안 돌고 `node --check`만 옛 파일로 통과함 — 바꾼 문자열이 들어갔는지 `grep -c`로 확인.
+- 확인: 가장 긴 `<script>`를 scratchpad `c.js`로 빼서 `node --check`.
+- 이 저장소엔 SNS 자동화 세션도 같이 커밋함(`builds/sns-pipeline`).
 
 ## 1. 한 줄 요약
 
