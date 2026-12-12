@@ -11,7 +11,7 @@
 | 쓰레드 글 | `style-guide.md` 2·3·3-1절, 예시 `drafts/03-ramen-thread-split.md` |
 | 인스타 캐러셀 | `style-guide.md` 4·4-1절, `insights.md` 2·3절, 기준 결과물 `carousel/ramen-manpyeong.html`(v4.3)과 `carousel/out/ramen-manpyeong-01~12.png`를 **눈으로** 본다 |
 | 설명글(캡션) | `style-guide.md` 4-2절 |
-| 계정 정체성 | `HANDOFF.md` 3-1절, `README.md` 2절, `style-guide.md` 4-1 ①② |
+| 계정 정체성 (12/12 정함: curio.dig) | `HANDOFF.md` 3절 12/12 줄들, `style-guide.md` 4-3~4-5, `identity/index.html` |
 | 숫자·인용 | 원 출처 한 곳에서만: 라면 대전 숫자는 `../serendipity-aquarium/README.md`, 인용은 논문 초록 원문 |
 
 ## 정웅과 일하는 방식
@@ -32,7 +32,7 @@
 ## 디자인 규칙 (지금 정해진 것)
 - 캐러셀 유형: **① 흰 바탕 만평형**(정웅 선택). 흰 바탕, 강조색 빨강 하나(`#d62f28`), 음슴체, 가운데 정렬 짧은 줄, 핵심은 밑줄·펀치라인은 빨강.
 - AI 같아 보이는 다섯 가지 금지: 모든 장 같은 그러데이션·둥근 테두리, 강조색 여러 개, 그림이 작고 글자가 주인공, 장마다 같은 틀, 장 번호 직접 넣기.
-- **계정 서명·태그는 계정 정체성을 정하기 전까지 넣지 않는다.** 남의 계정 형식(dy1.mag의 오른쪽 아래 검은 태그 등)을 그대로 따라 하지 않는다.
+- **장마다 이름 (12/12 정함)**: 첫 장 아래 가운데 로고 ① + curio.dig 서명, 본문 위 왼쪽 작은 회색 curio.dig, 마지막 장 로고 + curio.dig(72px). 점(.)만 빨강. 예시 `carousel/ramen-curio.html`의 `addMarks()`. 남의 계정 형식(dy1.mag의 오른쪽 아래 검은 태그 등)을 그대로 따라 하지 않는다.
 - 그림 우선순위: 실물(게임 화면 캡처) → AI 이미지 + 코드로 점·글자 얹기 → 코드 도표. 품질 낮은 시각화는 넣지 않는다.
 - 비교 그림은 바뀌는 것만 남긴다.
 
