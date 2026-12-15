@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<!-- 둘째 게시물 1차 제작본 (12/15): 시험 전날 청소 → 기분 피하기(Tice 2001) → 평가받는 서툰 나 → 파인만 '긴장을 풀어'.
+     숫자·연구는 노션 질문 해결 #14 팩트체크 기록만 씀. 그림: c3-cover·c3-candle = 힉스필드 gpt_image_2_6,
+     feynman-1959.png = 위키미디어 공용 "Richard Feynman 1959.png"(칼텍 졸업앨범, 퍼블릭 도메인). -->
+<title>시험 전날 밤엔 왜 방 청소가 하고 싶을까</title>
+<!-- 글꼴: Pretendard (OFL). 첫 판과 같은 글꼴로 계정 일관성 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root { --ink: #111; --sub: #666; --red: #d62f28; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #ddd; font-family: Pretendard, "Malgun Gothic", sans-serif; color: var(--ink); }
+  .slide { width: 1080px; height: 1350px; margin: 0 auto 40px; background: #fff; position: relative; overflow: hidden;
+    display: flex; flex-direction: column; justify-content: center; gap: 40px; padding: 120px 96px; }
+  body.one .slide { margin: 0; }
+  p { font-size: 42px; line-height: 1.55; word-break: keep-all; letter-spacing: -0.02em; }
+  .big { font-size: 84px; font-weight: 900; line-height: 1.25; letter-spacing: -0.045em; word-break: keep-all; }
+  .mid { font-size: 60px; font-weight: 800; line-height: 1.3; letter-spacing: -0.04em; word-break: keep-all; }
+  .red { color: var(--red); }
+  .gray { color: var(--sub); }
+  u { text-decoration-thickness: 6px; text-underline-offset: 10px; text-decoration-color: var(--red); }
+  .src { position: absolute; bottom: 56px; left: 96px; right: 96px; font-size: 24px; color: #999; line-height: 1.5; }
+  .center { text-align: center; align-items: center; }
+
+  /* 계정 이름: 첫 장 아래 서명, 나머지 위 왼쪽 (style-guide 12/12) */
+  .mark-sig, .mark-top { position: absolute; font-weight: 800; letter-spacing: -0.02em; }
+  .mark-sig { bottom: 56px; left: 0; right: 0; text-align: center; font-size: 34px; }
+  .mark-top { top: 44px; left: 56px; font-size: 26px; color: #999; }
+  .mark-sig i, .mark-top i { font-style: normal; color: var(--red); }
+
+  /* 사진이 위를 꽉 채우고 글은 아래 흰 바탕 */
+  .photo-top { padding: 0; justify-content: flex-start; gap: 0; }
+  .photo-top .mark-top { color: #fff; text-shadow: 0 0 8px rgba(0,0,0,.6); }
+  .photo-top img { width: 100%; height: 820px; object-fit: cover; display: block; }
+  .photo-top .txt { padding: 56px 96px 0; display: flex; flex-direction: column; gap: 26px; }
+
+  /* 말풍선: 흰 타원 + 얇은 먹선 + 뾰족한 꼬리 (style-guide 4-1 ③) */
+  .bubble { position: absolute; background: #fff; border: 4px solid #111; border-radius: 60px; padding: 22px 38px;
+    font-size: 38px; font-weight: 800; letter-spacing: -0.03em; }
+  .bubble::after { content: ""; position: absolute; bottom: -30px; right: 90px; border: 16px solid transparent;
+    border-top: 18px solid #111; border-left-width: 6px; }
+
+  /* 청소 vs 공부 대비표 */
+  .vs { display: grid; grid-template-columns: 220px 1fr 1fr; border-top: 5px solid #111; border-bottom: 5px solid #111; }
+  .vs div { padding: 30px 20px; font-size: 38px; line-height: 1.35; border-top: 2px solid #ddd; word-break: keep-all; }
+  .vs .h { border-top: 0; font-size: 44px; font-weight: 900; }
+  .vs .k { font-size: 28px; color: #999; font-weight: 700; padding-top: 38px; }
+  .vs .hit { color: var(--red); font-weight: 800; background: #fbeeed; }
+
+  /* 15분 막대 */
+  .meter .track { height: 96px; border: 5px solid #111; position: relative; }
+  .meter .fill { position: absolute; inset: 0 auto 0 0; width: 91.3%; background: var(--red); }
+  .meter .on { position: absolute; left: 30px; top: 14px; color: #fff; font-size: 48px; font-weight: 900; }
+  .meter .lab { display: flex; justify-content: space-between; font-size: 30px; color: var(--sub); margin-top: 14px; }
+
+  /* 파인만 사진 장: 사진 꽉 + 아래 흰 띠 */
+  .feyn img { height: 760px; object-position: 50% 20%; filter: grayscale(1) contrast(1.05); }
+  .credit { position: absolute; top: 722px; right: 0; font-size: 20px; color: #fff; background: rgba(0,0,0,.55); padding: 8px 16px; }
+
+  .quote { border-left: 10px solid var(--red); padding-left: 44px; }
+  .logo { font-size: 72px; font-weight: 900; letter-spacing: -0.03em; }
+  .logo i { font-style: normal; color: var(--red); }
+</style>
+</head>
+<body>
+
+<!-- 1. 표지: 공감 장면 + 질문 -->
+<section class="slide photo-top" data-mark="sig">
+  <img src="assets/c3-cover.png" alt="">
+  <div class="bubble" style="top:120px; left:70px">책상만 치우고 시작할게</div>
+  <div class="txt" style="padding-top:70px">
+    <p class="big">시험 전날 밤엔<br>왜 <span class="red">방 청소</span>가 하고 싶을까</p>
+  </div>
+</section>
+
+<!-- 2. 흔한 답 깨기 -->
+<section class="slide">
+  <p>평소엔 쳐다보지도 않던 서랍이다.<br>그런데 시험 전날 밤엔 그 서랍을 정리하고 있다.</p>
+  <p class="gray">게을러서라고 하기엔 좀 이상하다.<br>청소도 엄연히 일이고, 딱히 재밌지도 않으니까.</p>
+  <p class="mid">게으른 사람이었다면<br><u>청소도 안 했을 거다.</u></p>
+</section>
+
+<!-- 3. 대비 -->
+<section class="slide">
+  <p class="mid">청소와 공부,<br>뭐가 다를까?</p>
+  <div class="vs">
+    <div class="h"></div><div class="h">청소</div><div class="h">공부</div>
+    <div class="k">하는 동안</div><div>마음이 편하다</div><div>모르는 게 자꾸 보인다</div>
+    <div class="k">해 보면</div><div>닦은 만큼 바로 깨끗해진다</div><div>얼마나 했는지 잘 안 보인다</div>
+  </div>
+  <p class="gray">둘 다 일인데, 하는 동안 드는 기분이 전혀 다르다.</p>
+</section>
+
+<!-- 4. 다른 설명 + 열린 질문 -->
+<section class="slide">
+  <p class="gray">심리학자들은 미루기를 이렇게 설명한다.</p>
+  <p class="big">우리는 일보다<br>그 일을 하는 동안 들<br><span class="red">불편한 기분</span>을<br>피하고 싶어서 미룬다.</p>
+  <p>정말 그럴까?<br>이걸 실험으로 확인한 연구가 있다.</p>
+  <div class="src">Sirois &amp; Pychyl (2013), Social and Personality Psychology Compass</div>
+</section>
+
+<!-- 5. 실험 -->
+<section class="slide">
+  <p>2001년에 발표된 실험이다. 연구팀은 대학생들의 기분을 일부러 가라앉힌 뒤, 곧 볼 시험을 연습할 시간 15분을 줬다. 옆에는 딴짓할 거리도 놓아 두었다.</p>
+  <div class="meter">
+    <div class="track"><div class="fill"></div><div class="on">딴짓 13.7분</div></div>
+    <div class="lab"><span>0분</span><span>15분</span></div>
+  </div>
+  <p class="mid">기분이 나빠진 학생들은<br>평균 <span class="red">13.7분</span>을 딴짓에 썼다.</p>
+  <p class="gray">여기서 연구팀은 한 가지를 바꿨다.</p>
+  <div class="src">Tice, Bratslavsky &amp; Baumeister (2001), JPSP 80(1) · 대학생 88명</div>
+</section>
+
+<!-- 6. 반전: 양초 -->
+<section class="slide photo-top">
+  <img src="assets/c3-candle.png" alt="" style="height:700px; object-position:50% 88%">
+  <div class="txt">
+    <p>일부 학생에게는 <b>“이 양초를 켜 두면 지금 기분이 한동안 그대로 굳는다”</b>고 말해 뒀다. 딴짓을 해도 기분이 안 나아진다고 믿게 한 것이다.</p>
+    <p class="mid">그러자 기분이 나빠도<br><span class="red">딴짓이 늘지 않았다.</span></p>
+  </div>
+  <div class="src" style="bottom:44px">사진은 이해를 돕는 AI 이미지</div>
+</section>
+
+<!-- 7. 중간 정리 + 다음 질문 -->
+<section class="slide">
+  <p>딴짓은 기분을 달래려는 시도였던 셈이다.<br>그러니 시험 전날의 청소도 이상한 일이 아니다.<br>책상을 닦는 동안은 마음이 편하니까.</p>
+  <p class="big">그럼 공부는 왜<br>유독 기분을<br>망칠까?</p>
+</section>
+
+<!-- 8. 다시 엮기: 평가받는 서툰 나 -->
+<section class="slide">
+  <div class="vs">
+    <div class="h"></div><div class="h">청소</div><div class="h">공부</div>
+    <div class="k">하는 동안</div><div>마음이 편하다</div><div>모르는 게 자꾸 보인다</div>
+    <div class="k">점수</div><div>아무도 안 매긴다</div><div class="hit">시험이 매긴다</div>
+  </div>
+  <p>공부를 하면 내가 모르는 게 드러나고,<br>그 결과에는 점수가 붙는다.</p>
+  <p class="mid">피하고 싶었던 건 공부보다<br><u>점수가 매겨질 서툰 나</u>였다.</p>
+  <div class="src">실험 23개 분석: '못해 보일까 봐' 걱정하면 다시 할 마음이 줄었다.<br>Rawsthorne &amp; Elliot (1999), PSPR 3(4)</div>
+</section>
+
+<!-- 9. 파인만: 사람 이야기 -->
+<section class="slide photo-top feyn">
+  <img src="assets/feynman-1959.png" alt="리처드 파인만, 1959">
+  <div class="credit">Richard Feynman, 1959 · Caltech yearbook (public domain)</div>
+  <div class="txt">
+    <p>물리학자 리처드 파인만은 그림을 배울 때<br>선생님들에게 귀에 못이 박히도록 이 말을 들었다.</p>
+    <p class="big">“긴장을 풀어.”</p>
+    <p class="gray">처음엔 대충 그리라는 뜻인 줄 알았다고 한다.</p>
+  </div>
+</section>
+
+<!-- 10. 진짜 뜻 -->
+<section class="slide">
+  <p class="gray">나중에 깨달은 진짜 뜻은 이랬다.</p>
+  <p class="mid quote">마음을 편하게 가지고<br>그림이 어떻게 그려질지<br><span class="red">걱정하지 않고</span> 그리는 것.</p>
+  <p>그렇게 그린 그림이<br>오히려 더 좋아 보였다고 한다.</p>
+  <div class="src">리처드 파인만, 『파인만 씨, 농담도 잘하시네 2』</div>
+</section>
+
+<!-- 11. 써먹기 + 마지막 -->
+<section class="slide center">
+  <p>그러니 다음에 시험 전날<br>청소가 하고 싶어지면</p>
+  <p class="mid">점수 매길 사람이 없다 치고<br><span class="red">10분만 엉망으로</span> 시작해 보자.</p>
+  <p class="gray">첫 페이지는 연습 판이다.</p>
+  <p style="font-size:32px; color:#999; margin-top:40px">시험 전날 밤을 위해 저장해 두기</p>
+  <p class="logo">curio<i>.</i>dig</p>
+</section>
+
+<script>
+/** 계정 이름 얹기: data-mark="sig"는 아래 서명, 마지막 장(.center)은 로고가 있으니 생략, 나머지는 위 왼쪽. */
+function addMarks() {
+  const w = 'curio<i>.</i>dig';
+  document.querySelectorAll('.slide').forEach(el => {
+    if (el.classList.contains('center')) return;
+    el.insertAdjacentHTML('beforeend', el.dataset.mark === 'sig' ? `<div class="mark-sig">${w}</div>` : `<div class="mark-top">${w}</div>`);
+  });
+}
+/** ?s=N 이면 N장만 남긴다(PNG 뽑기용). */
+function keepOne() {
+  const n = +new URLSearchParams(location.search).get('s'); if (!n) return;
+  document.body.classList.add('one');
+  document.querySelectorAll('.slide').forEach((s, i) => { if (i + 1 !== n) s.remove(); });
+}
+document.fonts.ready.then(() => { addMarks(); keepOne(); });
+</script>
+</body>
+</html>
