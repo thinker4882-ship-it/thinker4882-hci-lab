@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<!-- 미루기 둘째 판 ③단계 (12/16): 정웅 러프 1·2·7장을 스타일 세 벌로. 고르면 나머지 장을 그 스타일로 만든다.
+     A 고양이 짤형 / B 발그림 만화형 / C 파란 카드+3D 삽화형. 그림은 전부 힉스필드 gpt_image_2_6. -->
+<title>미루기 스타일 비교</title>
+<!-- 글꼴: Pretendard(OFL), Black Han Sans(OFL, 짤형 큰 글자용) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #ddd; font-family: Pretendard, "Malgun Gothic", sans-serif; color: #111; }
+  .slide { width: 1080px; height: 1350px; margin: 0 auto 40px; position: relative; overflow: hidden; background: #fff; }
+  body.one .slide { margin: 0; }
+  p { word-break: keep-all; letter-spacing: -0.02em; }
+  .mark { position: absolute; font-weight: 800; font-size: 26px; }
+  .mark i { font-style: normal; color: #d62f28; }
+
+  /* ── A 고양이 짤형: 사진 꽉 + 테두리 두꺼운 원색 큰 글자 ── */
+  .a img.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .a .meme { position: absolute; left: 0; right: 0; text-align: center; font-family: "Black Han Sans", sans-serif;
+    line-height: 1.08; -webkit-text-stroke: 14px #fff; paint-order: stroke fill; letter-spacing: -0.01em;
+    filter: drop-shadow(0 6px 0 rgba(0,0,0,.35)); }
+  .a .band { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; padding: 40px 70px 90px;
+    font-size: 40px; line-height: 1.5; font-weight: 700; }
+  .a .mark { bottom: 30px; left: 70px; color: #999; }
+
+  /* ── B 발그림 만화형: 흰 바탕, 얇은 테 칸, 네모 캡션 ── */
+  .b { padding: 110px 90px; justify-content: center; display: flex; flex-direction: column; gap: 40px; }
+  .b .panel { border: 4px solid #111; height: 820px; position: relative; overflow: hidden; }
+  .b .panel img { width: 100%; height: 100%; object-fit: contain; }
+  .b .cap { position: absolute; border: 3px solid #111; background: #fff; padding: 12px 26px; font-size: 40px; font-weight: 500; }
+  .b .say { font-size: 44px; line-height: 1.5; font-weight: 500; }
+  .b .say b { font-weight: 900; }
+  .b .mark { top: 44px; left: 90px; color: #999; }
+
+  /* ── C 파란 카드+3D 삽화형: 연파랑 바탕, 굵은 강조, 칸 안 삽화+말풍선 ── */
+  .c { background: linear-gradient(#f3f8fe, #dce9f8); padding: 100px 96px 120px; justify-content: center; display: flex; flex-direction: column; gap: 44px; }
+  .c .title { font-size: 66px; font-weight: 900; letter-spacing: -0.04em; line-height: 1.25; }
+  .c .body { font-size: 40px; line-height: 1.65; color: #333; }
+  .c .body b { color: #111; font-weight: 800; }
+  .c .panel { background: #fff; border: 3px solid #111; height: 720px; position: relative; overflow: hidden; margin-top: 10px; }
+  .c .panel img { width: 100%; height: 100%; object-fit: cover; }
+  .c .oval { position: absolute; left: 50px; top: 50px; width: 360px; height: 230px; border: 3px solid #111; border-radius: 50%;
+    background: #fff; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 38px; line-height: 1.4; font-weight: 600; }
+  .c .mark { bottom: 50px; left: 0; right: 0; text-align: center; color: #7f97b2; }
+  .tag { position: absolute; top: 20px; right: 24px; background: #111; color: #fff; font-size: 22px; padding: 6px 14px; z-index: 9; }
+</style>
+</head>
+<body>
+
+<!-- A1 표지 -->
+<section class="slide a">
+  <img class="bg" src="assets/s-a1.png" alt="">
+  <p class="meme" style="top:70px; font-size:60px; color:#2a8f3a">미루기 처방</p>
+  <p class="meme" style="top:150px; font-size:150px; color:#e0262b">처음엔<br>일부러<br>망쳐라</p>
+  <div class="band" style="padding-bottom:100px; text-align:center">망친 초안이 빈 페이지보다 낫다</div>
+  <div class="mark" style="left:0; right:0; text-align:center; font-size:32px; color:#111">curio<i>.</i>dig</div>
+  <div class="tag">A 짤형 · 1</div>
+</section>
+
+<!-- A2 -->
+<section class="slide a">
+  <img class="bg" src="assets/s-a2.png" alt="">
+  <p class="meme" style="top:80px; font-size:120px; color:#1f6fd6">마감 3시간 전</p>
+  <p class="meme" style="top:230px; font-size:96px; color:#f2b705">커서만 깜빡깜빡</p>
+  <div class="band">빈 문서에서 커서만 깜빡인다.<br>손은 어느새 유튜브를 누르고 있다.</div>
+  <div class="mark">curio<i>.</i>dig</div>
+  <div class="tag">A 짤형 · 2</div>
+</section>
+
+<!-- A7 -->
+<section class="slide a">
+  <img class="bg" src="assets/s-a7.png" alt="">
+  <p class="meme" style="top:70px; font-size:130px; color:#e0262b">잘해야 한다…</p>
+  <div class="band">그 불편함은 누가 지켜볼 때 커진다.<br>'잘해야 한다'는 마음이 커질수록 손은 느려진다.</div>
+  <div class="mark">curio<i>.</i>dig</div>
+  <div class="tag">A 짤형 · 7</div>
+</section>
+
+<!-- B1 표지 -->
+<section class="slide b" style="justify-content:center">
+  <p style="font-size:36px; color:#666">미루기 처방</p>
+  <p style="font-size:100px; font-weight:900; letter-spacing:-0.05em; line-height:1.15">처음엔<br>일부러 망쳐라</p>
+  <div class="panel" style="height:640px"><img src="assets/s-b1.png" alt=""><div class="cap" style="right:30px; bottom:30px">쓱쓱 딸깍</div></div>
+  <p style="font-size:36px; color:#666">망친 초안이 빈 페이지보다 낫다</p>
+  <div class="mark" style="top:auto; bottom:50px; left:0; right:0; text-align:center; font-size:32px; color:#111">curio<i>.</i>dig</div>
+  <div class="tag">B 발그림 · 1</div>
+</section>
+
+<!-- B2 -->
+<section class="slide b">
+  <div class="panel"><img src="assets/s-b2.png" alt=""><div class="cap" style="left:30px; top:30px">마감 3시간 전</div></div>
+  <p class="say">빈 문서에서 커서만 깜빡인다.<br>손은 어느새 <b>유튜브</b>를 누르고 있다.</p>
+  <div class="mark">curio<i>.</i>dig</div>
+  <div class="tag">B 발그림 · 2</div>
+</section>
+
+<!-- B7 -->
+<section class="slide b">
+  <div class="panel"><img src="assets/s-b7.png" alt=""><div class="cap" style="left:30px; top:30px">잘해야 한다</div></div>
+  <p class="say">그 불편함은 누가 지켜볼 때 커진다.<br><b>'잘해야 한다'</b>는 마음이 커질수록 손은 느려진다.</p>
+  <div class="mark">curio<i>.</i>dig</div>
+  <div class="tag">B 발그림 · 7</div>
+</section>
+
+<!-- C1 표지 -->
+<section class="slide c">
+  <p style="font-size:34px; font-weight:700; color:#5a7593">미루기 처방</p>
+  <p class="title" style="font-size:96px">처음엔<br>일부러 망쳐라!</p>
+  <p class="body">빈 페이지 앞에서 굳어 있는 당신,<br><b>망친 초안이 빈 페이지보다 낫다.</b></p>
+  <div class="panel" style="height:560px"><img src="assets/s-c1.png" alt="" style="object-position:50% 15%"><div class="oval">와!<br>버리니까<br>후련해!</div></div>
+  <div class="mark">curio<i>.</i>dig</div>
+  <div class="tag">C 카드 · 1</div>
+</section>
+
+<!-- C2 -->
+<section class="slide c">
+  <p class="title">마감 세 시간 전</p>
+  <p class="body">빈 문서에서 <b>커서만 깜빡인다.</b><br>손은 어느새 <b>유튜브를 누르고 있다.</b></p>
+  <div class="panel"><img src="assets/s-c2.png" alt=""><div class="oval">딱 한 편만<br>보고 할게…</div></div>
+  <div class="mark">curio<i>.</i>dig</div>
+  <div class="tag">C 카드 · 2</div>
+</section>
+
+<!-- C7 -->
+<section class="slide c">
+  <p class="title">누가 보고 있으면</p>
+  <p class="body">그 불편함은 <b>누가 지켜볼 때 커진다.</b><br>'잘해야 한다'는 마음이 커질수록<br><b>손은 느려진다.</b></p>
+  <div class="panel"><img src="assets/s-c7.png" alt=""><div class="oval">잘해야<br>하는데…</div></div>
+  <div class="mark">curio<i>.</i>dig</div>
+  <div class="tag">C 카드 · 7</div>
+</section>
+
+<script>
+/** ?s=N 이면 N장만 남긴다(PNG 뽑기용). */
+function keepOne() {
+  const n = +new URLSearchParams(location.search).get('s'); if (!n) return;
+  document.body.classList.add('one');
+  document.querySelectorAll('.slide').forEach((s, i) => { if (i + 1 !== n) s.remove(); });
+}
+document.fonts.ready.then(keepOne);
+</script>
+</body>
+</html>
