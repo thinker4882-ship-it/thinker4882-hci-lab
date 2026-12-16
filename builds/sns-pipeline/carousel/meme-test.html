@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<!-- 미루기 둘째 판 (12/16 다시): 정웅이 준 짤을 그대로 쓴다.
+     1 표지 = '쌉야르' 고양이 짤에서 원래 문구 자리만 우리 결론으로 바꿈. 10 결론 = '이겨야한다 / 딸깍' 짤 그대로.
+     짤 원본은 refs/meme/(git 제외, 원작자 불명 → 게시 전 저작권 수준 정웅 결정). -->
+<title>미루기 짤 표지·결론 시안</title>
+<!-- 글꼴: Pretendard(OFL) 본문, Black Han Sans(OFL) 짤 글자 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #ddd; font-family: Pretendard, "Malgun Gothic", sans-serif; color: #111; }
+  .slide { width: 1080px; height: 1350px; margin: 0 auto 40px; position: relative; overflow: hidden; background: #fff; }
+  body.one .slide { margin: 0; }
+  p { word-break: keep-all; letter-spacing: -0.02em; }
+  i { font-style: normal; color: #d62f28; }
+
+  /* 1 표지: 짤 원래 글자 자리(위 43%)를 잘라 내고 하늘 바탕에 우리 글자 */
+  .cover { background: linear-gradient(#5aa9ec, #a9d8fb 60%, #d8efff); }
+  .cover .cats { position: absolute; left: 0; bottom: 0; width: 1080px; height: 680px; overflow: hidden; }
+  .cover .cats img { width: 1080px; position: absolute; left: 0; bottom: 0; }  /* 399×501 원본 → 2.7배 */
+  .cover .meme { position: absolute; left: 0; right: 0; text-align: center; font-family: "Black Han Sans", sans-serif; line-height: 1.05;
+    filter: drop-shadow(4px 0 0 #fff) drop-shadow(-4px 0 0 #fff) drop-shadow(0 4px 0 #fff) drop-shadow(0 -4px 0 #fff) drop-shadow(0 8px 0 rgba(0,0,0,.25)); }
+  .cover .meme span { background: linear-gradient(#5ff08a, #18b6c9); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .cover .meme b { font-weight: 400; background: linear-gradient(#ffe45c, #f5a300); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .cover .sig { position: absolute; bottom: 40px; left: 0; right: 0; text-align: center; font-size: 34px; font-weight: 800; color: #fff;
+    text-shadow: 0 0 10px rgba(0,0,0,.7); }
+
+  /* 10 결론: 흰 바탕 만평형, 짤은 원본 비율 그대로 */
+  .plain { display: flex; flex-direction: column; justify-content: center; gap: 48px; padding: 120px 96px; }
+  .plain .pic { border: 4px solid #111; }
+  .plain .pic img { width: 100%; display: block; }
+  .plain .say { font-size: 46px; line-height: 1.55; font-weight: 500; }
+  .plain .say b { font-weight: 900; }
+  .mark-top { position: absolute; top: 44px; left: 56px; font-size: 26px; font-weight: 800; color: #999; }
+</style>
+</head>
+<body>
+
+<!-- 1. 표지 -->
+<section class="slide cover">
+  <p style="position:absolute; top:70px; left:0; right:0; text-align:center; font-size:38px; font-weight:800; color:#fff; text-shadow:0 0 8px rgba(0,0,0,.35)">미루기 처방</p>
+  <p class="meme" style="top:140px; font-size:150px"><span>처음엔</span><br><span>일부러 </span><b>망쳐라</b></p>
+  <div class="cats"><img src="../refs/meme/yar-cats.jpg" alt=""></div>
+  <p class="sig">curio<i>.</i>dig</p>
+</section>
+
+<!-- 10. 결론 -->
+<section class="slide plain">
+  <div class="pic"><img src="../refs/meme/win-vs-click.png" alt=""></div>
+  <p class="say">잘하려는 마음은 잠깐 내려놓고,<br>초안은 일단 <b>마구 망쳐 보자.</b><br>대충이라도 하다 보면 <b>길이 보인다.</b></p>
+  <div class="mark-top">curio<i>.</i>dig</div>
+</section>
+
+<script>
+/** ?s=N 이면 N장만 남긴다(PNG 뽑기용). */
+function keepOne() {
+  const n = +new URLSearchParams(location.search).get('s'); if (!n) return;
+  document.body.classList.add('one');
+  document.querySelectorAll('.slide').forEach((s, i) => { if (i + 1 !== n) s.remove(); });
+}
+document.fonts.ready.then(keepOne);
+</script>
+</body>
+</html>
