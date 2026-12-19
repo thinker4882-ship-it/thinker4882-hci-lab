@@ -116,7 +116,8 @@ addEventListener('resize', fit); fit();
 /* ───────── 재료 (ch3.html과 같은 도우미) ───────── */
 const loader = new THREE.TextureLoader();
 /** 그림 질감 (반복) */
-function tex(src, rx = 1, ry = 1){ const t = loader.load(src); t.encoding = THREE.sRGBEncoding; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 4; return t; }
+const PH = (() => { const c = document.createElement('canvas'); c.width = c.height = 2; const x = c.getContext('2d'); x.fillStyle = '#8a8070'; x.fillRect(0, 0, 2, 2); return c; })();   // 그림 오기 전 자리 (없으면 검게 보임)
+function tex(src, rx = 1, ry = 1){ const t = loader.load(src); if(!t.image) t.image = PH; t.encoding = THREE.sRGBEncoding; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 4; return t; }
 /** 캔버스로 그린 질감 */
 function ctex(w, h, draw, rx = 1, ry = 1){ const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
   const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 4; return t; }
@@ -514,7 +515,7 @@ function maskTex(){ return ctex(128, 128, (x, w, h) => { x.fillStyle = '#efe9e0'
    단장 = 두 두뇌(에일리언 아이솔레이션식): 감독(내 위치를 알지만 '근처'로만 보냄 + 오래 붙으면 물러나게) + 단장(눈·귀, 놓치면 마지막 본 곳).
    처음엔 시식 코너 판매원 마네킹들 사이에 가만히 서 있다가, 내가 안 볼 때 사라짐 (12/11 정웅: 가만히 있다 갑자기 움직이면 무서울 듯).
    숨는 곳 3 (끝까지 안전). 방송 = 단장이 가는 구역을 알려 주는 정보(게임에 쓰임). */
-const MX0 = -32, MX1 = 32, MZ0 = -48, MZ1 = 0, MH = 6;
+const MX0 = -32, MX1 = 32, MZ0 = -48, MZ1 = 0, MH = 8;   // 12/19 정웅 3번 그림: 천장 높게(노출 천장)
 const inR = (x, z, r) => x > r[0] && x < r[2] && z > r[1] && z < r[3];
 SP.mart = (g, opt) => {
   const O = [];      // 못 지나가는 네모 [x0, z0, x1, z1]
@@ -525,15 +526,33 @@ SP.mart = (g, opt) => {
   const facade = (src, w, h, x, y, z, ry) => plane(g, w, h, std({map: img(src), roughness: .75}), x, y, z, ry);
   // ── 바닥 · 벽 · 천장 ──
   plane(g, MX1 - MX0, MZ1 - MZ0, std({map: img('mart-floor.jpg', 16, 12), roughness: .18, metalness: .05}), 0, 0, (MZ0 + MZ1) / 2, 0, -Math.PI / 2);
-  const wallM = std({color: 0xe6dfd0, roughness: .9});
+  const wallM = std({color: 0xd9c9a4, roughness: .9}), bandM = std({color: 0x2f6b4a, roughness: .7});
   plane(g, MX1 - MX0, MH, wallM, 0, MH / 2, MZ0, 0); plane(g, MX1 - MX0, MH, wallM, 0, MH / 2, MZ1, Math.PI);
   plane(g, MZ1 - MZ0, MH, wallM, MX0, MH / 2, (MZ0 + MZ1) / 2, Math.PI / 2); plane(g, MZ1 - MZ0, MH, wallM, MX1, MH / 2, (MZ0 + MZ1) / 2, -Math.PI / 2);
-  const ceilT = ctex(256, 256, (x, w, h) => { x.fillStyle = '#e9e7e0'; x.fillRect(0, 0, w, h); x.strokeStyle = '#c9c6bc'; x.lineWidth = 3; for(let i = 0; i <= w; i += 64){ x.beginPath(); x.moveTo(i, 0); x.lineTo(i, h); x.stroke(); x.beginPath(); x.moveTo(0, i); x.lineTo(w, i); x.stroke(); }
-    for(let i = 0; i < 1500; i++){ x.fillStyle = `rgba(90,80,60,${Math.random() * .08})`; x.fillRect(Math.random() * w, Math.random() * h, 2, 2); } }, 16, 12);
-  plane(g, MX1 - MX0, MZ1 - MZ0, std({map: ceilT, roughness: 1, emissive: 0x77746c, emissiveMap: ceilT}), 0, MH, (MZ0 + MZ1) / 2, 0, Math.PI / 2).userData.noShadow = true;
+  for(const [w, x, z, ry] of [[MX1 - MX0, 0, MZ0 + .03, 0], [MX1 - MX0, 0, MZ1 - .03, Math.PI], [MZ1 - MZ0, MX0 + .03, (MZ0 + MZ1) / 2, Math.PI / 2], [MZ1 - MZ0, MX1 - .03, (MZ0 + MZ1) / 2, -Math.PI / 2]]) plane(g, w, 1.1, bandM, x, .55, z, ry);
+  // ── 노출 천장 (12/19: 사각 타일 천장 = 사무실 → 검은 천장 + 철골 + 은색 덕트 + 매달린 형광등) ──
+  plane(g, MX1 - MX0, MZ1 - MZ0, std({color: 0x24252a, roughness: 1}), 0, MH, (MZ0 + MZ1) / 2, 0, Math.PI / 2).userData.noShadow = true;
+  { const beamM = std({color: 0x34363c, roughness: .8, metalness: .3}), ductM = std({color: 0x9aa0a6, metalness: .7, roughness: .45});
+    for(let z = MZ1 - 4; z > MZ0; z -= 6) box(g, MX1 - MX0, .5, .25, beamM, 0, MH - .35, z);
+    for(const x of [-14, 0, 14]) box(g, .25, .4, MZ1 - MZ0, beamM, x, MH - .7, (MZ0 + MZ1) / 2);
+    for(const x of [-20, 7]){ const d = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, MZ1 - MZ0, 16), ductM); d.rotation.x = Math.PI / 2; d.position.set(x, MH - 1.2, (MZ0 + MZ1) / 2); g.add(d); }
+    const d2 = box(g, MX1 - MX0 - 4, .6, .9, ductM, 0, MH - 1.0, -30); }
+  /** 진열대 위 박스 재고 (비닐 씌운 골판지) */
+  const stockT = img('mart-stock.jpg');
+  const stock = (x, z, w, d, rot = false) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 1.0, d), std({map: stockT, roughness: .8})); m.position.set(x, 2.95, z); if(rot) m.rotation.y = Math.PI / 2; g.add(m); };
+  /** 대특가 현수막 (빨강·노랑 번개, 앞뒤 두 장) */
+  const banT = ctex(1024, 288, (c, w, h) => { c.fillStyle = '#e02a24'; c.fillRect(0, 0, w, h); c.fillStyle = '#ffd31a'; c.beginPath(); c.moveTo(w * .36, 0); c.lineTo(w * .62, 0); c.lineTo(w * .52, h * .45); c.lineTo(w * .66, h * .45); c.lineTo(w * .38, h); c.lineTo(w * .46, h * .55); c.lineTo(w * .32, h * .55); c.fill();
+    c.fillStyle = '#fff'; c.fillRect(0, 0, w, 10); c.fillRect(0, h - 10, w, 10); c.textAlign = 'center'; c.font = 'bold 84px "Jua",sans-serif';
+    c.fillStyle = '#fff'; c.fillText('대특가', w * .16, h * .42); c.fillText('세일', w * .16, h * .78); c.fillText('행사', w * .84, h * .42); c.fillText('매장', w * .84, h * .78);
+    c.fillStyle = '#d0201a'; c.font = 'bold 96px "Jua",sans-serif'; c.fillText('초특가', w * .5, h * .62); });
+  const banner = (x, z, w = 6, ry = 0) => { for(const back of [0, 1]){ const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * .28), new THREE.MeshBasicMaterial({map: banT})); m.position.set(x, 5.4, z); m.rotation.y = ry + back * Math.PI; g.add(m); }
+    for(const s2 of [-1, 1]) box(g, .02, MH - 5.4 - w * .14, .02, std({color: 0x222222}), x + s2 * w * .45 * Math.cos(ry), (MH + 5.4 + w * .14) / 2, z - s2 * w * .45 * Math.sin(ry)); };
+  /** 곤돌라 끝 POP 판 (아이 눈높이에 딱 보이는 노란 판) */
+  const popT = ctex(256, 128, (c, w, h) => { c.fillStyle = '#ffd31a'; c.fillRect(0, 0, w, h); c.fillStyle = '#e02a24'; c.fillRect(0, 0, w, 30); c.fillStyle = '#fff'; c.font = 'bold 24px sans-serif'; c.textAlign = 'center'; c.fillText('★ 오늘만 ★', w / 2, 23);
+    c.fillStyle = '#d0201a'; c.font = 'bold 50px "Jua",sans-serif'; c.fillText('초특가상품', w / 2, 92); });
   /** 걸린 표지 (구역 이름) */
   const hang = (txt, x, z, col = '#d62828', ry = 0) => { const t = ctex(512, 128, (c, w, h) => { c.fillStyle = col; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.font = 'bold 66px "Jua",sans-serif'; c.textAlign = 'center'; c.fillText(txt, w / 2, 88); });
-    for(const back of [0, 1]){ const m = new THREE.Mesh(new THREE.PlaneGeometry(3.2, .8), new THREE.MeshBasicMaterial({map: t})); m.position.set(x, 4.3, z); m.rotation.y = ry + back * Math.PI; g.add(m); } };   // 앞뒤 두 장 (한 장 양면이면 뒤에서 글자가 거꾸로)
+    for(const back of [0, 1]){ const m = new THREE.Mesh(new THREE.PlaneGeometry(3.2, .8), new THREE.MeshBasicMaterial({map: t})); m.position.set(x, 4.3, z); m.rotation.y = ry + back * Math.PI; g.add(m); } box(g, .02, MH - 4.7, .02, std({color: 0x222222}), x, (MH + 4.7) / 2, z); };   // 앞뒤 두 장 (한 장 양면이면 뒤에서 글자가 거꾸로)
   // ── 입구 · 자동문 · 계산대 · 출구 셔터 ──
   const metalM = std({color: 0xb8bcc4, metalness: .6, roughness: .35}), darkM = std({color: 0x3a3c42, roughness: .7});
   const AD = [-1, 1].map(s => { const m = box(g, 1.6, 2.6, .06, std({color: 0xbfd8e6, transparent: true, opacity: .25, roughness: .1, metalness: .3}), s * .8, 1.3, -.4); m.userData.s = s; return m; });
@@ -576,11 +595,17 @@ SP.mart = (g, opt) => {
   box(g, .7, 1.0, 9.6, steel, MX1 - .9, .5, -25); box(g, 1.2, .5, 9.8, std({color: 0xc0262c, roughness: .7}), MX1 - .6, 5.5, -25); ob(MX1 - 1, -25, 1.2, 9.6);
   // 벽 진열대: 빈 벽을 따라 (진짜 마트는 벽이 다 진열대·냉장고)
   const wallShelf = (x, z, len, ry) => { const t = img('mart-shelf.jpg', len / 3.7, 1), sm = std({map: t, roughness: .7}), fm = std({color: 0xdedad0});
-    const m = new THREE.Mesh(new THREE.BoxGeometry(len, 2.2, .7), [fm, fm, fm, fm, sm, fm]); m.position.set(x, 1.1, z); m.rotation.y = ry; g.add(m);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(len, 2.4, .7), [fm, fm, fm, fm, sm, fm]); m.position.set(x, 1.2, z); m.rotation.y = ry; g.add(m); stock(x, z, len, .7); g.children[g.children.length - 1].rotation.y = ry;
     Math.abs(Math.sin(ry)) > .5 ? ob(x, z, .7, len, .3) : ob(x, z, len, .7, .3); };
   wallShelf(MX0 + .4, -27.5, 8, Math.PI / 2); wallShelf(MX0 + .4, -6.5, 5, Math.PI / 2);
-  wallShelf(MX1 - .4, -6.5, 5, -Math.PI / 2); wallShelf(MX1 - .4, -35, 4, -Math.PI / 2);
-  wallShelf(-8, MZ0 + .4, 15, 0); wallShelf(8, MZ0 + .4, 15, 0);
+  wallShelf(MX1 - .4, -6.5, 5, -Math.PI / 2);
+  // 냉장고 벽 (그림: 유리문 냉장고, 안이 밝음) + 위에 불 들어온 머리판
+  const fridge = (x, z, len, ry) => { const t = img('mart-fridge.jpg', len / 4.4, 1), fm = std({color: 0x2f6b4a, roughness: .5}), fr = std({map: t, emissive: 0x777777, emissiveMap: t, roughness: .2});
+    const m = new THREE.Mesh(new THREE.BoxGeometry(len, 2.5, .9), [fm, fm, fm, fm, fr, fm]); m.position.set(x, 1.25, z); m.rotation.y = ry; g.add(m);
+    const hd = new THREE.Mesh(new THREE.BoxGeometry(len, .35, 1.0), new THREE.MeshBasicMaterial({color: 0xf4f8ff})); hd.position.set(x, 2.68, z); hd.rotation.y = ry; g.add(hd);
+    Math.abs(Math.sin(ry)) > .5 ? ob(x, z, .9, len, .3) : ob(x, z, len, .9, .3); };
+  fridge(0, MZ0 + .45, 31, 0); fridge(MX1 - .45, -14.5, 8, -Math.PI / 2); fridge(MX1 - .45, -33.5, 6, -Math.PI / 2);
+  hang('신선 · 유제품', 0, -45, '#2f6b4a');
   // 오른쪽 가운데 생활용품 곤돌라 (빈 바닥 채움, 피자 앞은 비움)
   hang('피자 · 즉석 코너', 27, -19.5, '#c0262c');
   // ── 시식 코너 (오른쪽 앞): 빨간 천 매대 3 + 앞치마 마네킹 판매원 (단장이 처음 이 사이에 서 있음) ──
@@ -599,7 +624,10 @@ SP.mart = (g, opt) => {
   // ── 진열대 미로 (가운데): 곤돌라 사이 통로가 여러 갈래로 뚫림 ──
   const gondola = (x, z, len, rot = false) => { const t = img('mart-shelf.jpg', len / 3.7, 1);   // 그림은 곤돌라마다 따로 (불러오기 전에 clone하면 그림이 비어서)
     const sm = std({map: t, roughness: .7}), fm = std({color: 0xdedad0, roughness: .6});
-    const m = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.1, len), [sm, sm, fm, fm, fm, fm]); m.position.set(x, 1.05, z); if(rot) m.rotation.y = Math.PI / 2; g.add(m);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.4, len), [sm, sm, fm, fm, fm, fm]); m.position.set(x, 1.2, z); if(rot) m.rotation.y = Math.PI / 2; g.add(m);
+    rot ? stock(x, z, len, 1.1) : stock(x, z, 1.1, len);
+    for(const e of [-1, 1]){ const pm = new THREE.MeshBasicMaterial({map: popT}); const p = new THREE.Mesh(new THREE.PlaneGeometry(1.0, .5), pm);
+      if(rot){ p.position.set(x + e * (len / 2 + .01), 1.0, z); p.rotation.y = e * Math.PI / 2; } else { p.position.set(x, 1.0, z + e * (len / 2 + .01)); p.rotation.y = e > 0 ? 0 : Math.PI; } g.add(p); }
     rot ? ob(x, z, len, 1.1, .3) : ob(x, z, 1.1, len, .3); };
   // 세로 줄 6개 × 마디 3개, 몇 마디는 비워서 고리를 만듦
   const GX = [-11, -7, -3, 1, 5, 9], GZ = [[-15, 6], [-24, 7], [-33, 6]], GAP = new Set(['-3,1', '5,0', '-11,2', '1,2', '9,1']);
@@ -607,6 +635,12 @@ SP.mart = (g, opt) => {
   gondola(-2, -40.5, 8, true); gondola(8, -40.5, 6, true);
   gondola(17, -24, 7); gondola(21, -26, 6); gondola(16, -33.5, 5, true);
   hang('과자 · 라면', -5, -11, '#d62828'); hang('생활용품', 7, -11, '#2a62c9');
+  // 대특가 현수막: 통로마다 같은 것이 겹겹이 (끝없이 반복되는 느낌 = 리미널)
+  for(const [x, z] of [[-1, -13], [-1, -21], [-1, -29], [-1, -37], [7, -19], [7, -31], [-9, -25], [19, -29]]) banner(x, z);
+  // 마스코트 입간판 (햄스터): 내가 안 볼 때 나를 향해 돌아서 있음
+  const MASC = []; { const mt2 = new THREE.TextureLoader().load('img/mart-mascot.png'); mt2.encoding = THREE.sRGBEncoding;
+    for(const [x, z] of [[-1, -38.8], [-15, -10.8], [13, -30.5]]){ const m = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.73), new THREE.MeshStandardMaterial({map: mt2, transparent: true, alphaTest: .5, roughness: .7, side: THREE.DoubleSide}));
+      m.position.set(x, .87, z); g.add(m); MASC.push(m); ob(x, z, .6, .3, .1); } }
   // ── 놀이방 (왼쪽 뒤): 사진 무대 + 실제 울타리 + 미끄럼틀 집(숨는 곳) ──
   facade('mart-play.jpg', 14.2, 8, -24, 3.2, MZ0 + .02, 0);
   const fenceM = [0xd8312c, 0xf2b41c, 0x3a9a48, 0x3a7ac8].map(c => std({color: c, roughness: .6}));
@@ -650,9 +684,9 @@ SP.mart = (g, opt) => {
   // ── 빛: 구역 6개. 단장이 있는 구역은 깜빡이다 꺼짐 (보이지 않아도 어디 있는지 알 수 있는 증거) ──
   const ZONES = [{n: '계산대', c: [0, 4.6, -5]}, {n: '푸드코트', c: [-23, 4.6, -17]}, {n: '시식 코너', c: [23, 4.6, -18]}, {n: '과자·라면 코너', c: [-1, 4.6, -26]}, {n: '어린이 놀이방', c: [-24, 4.6, -42]}, {n: '완구 코너', c: [23, 4.6, -42]}];
   const zoneOf = (x, z) => z > -10 ? 0 : x < -13 ? (z > -32 ? 1 : 4) : x > 13 ? (z > -32 ? 2 : 5) : 3;
-  const stripG = new THREE.BoxGeometry(.25, .06, 2.4), mt = new THREE.Matrix4();
-  ZONES.forEach((zn, k) => { zn.l = new THREE.PointLight(0xf4f8ff, .75, 34, 1.2); zn.l.position.set(...zn.c); g.add(zn.l); zn.base = .75; zn.m = new THREE.MeshBasicMaterial({color: 0xf6fbff}); const pts = [];
-    for(let x = MX0 + 2; x < MX1; x += 4) for(let z = MZ1 - 2; z > MZ0; z -= 4) if(zoneOf(x, z) === k) pts.push([x, MH - .05, z]);
+  const stripG = new THREE.BoxGeometry(.3, .08, 2.6), mt = new THREE.Matrix4();
+  ZONES.forEach((zn, k) => { zn.l = new THREE.PointLight(0xffeed2, .9, 36, 1.2); zn.l.position.set(...zn.c); g.add(zn.l); zn.base = .9; zn.m = new THREE.MeshBasicMaterial({color: 0xfff6e2}); const pts = [];
+    for(let x = MX0 + 2; x < MX1; x += 4) for(let z = MZ1 - 2; z > MZ0; z -= 4) if(zoneOf(x, z) === k) pts.push([x, MH - 2.2, z]);
     const im = new THREE.InstancedMesh(stripG, zn.m, pts.length); pts.forEach((p, i) => im.setMatrixAt(i, mt.makeTranslation(...p))); g.add(im); });
   // ── 단장 + 길 찾기 (1m 격자 한 층, 목표에서 퍼지는 거리 지도) ──
   const SPOT = [25, -14.9];
@@ -706,7 +740,7 @@ SP.mart = (g, opt) => {
     rm.step = (rm.step || 0) - dt; const d = Math.hypot(me.x - rm.x, me.z - rm.z);
     if(rm.step <= 0){ noise(.1, Math.min(.4, 3 / (d + 1)), 320); rm.step = sp > 2.5 ? .32 : .58; }
   };
-  const S = {fog: [0xe8ecf0, 34, 80], amb: [0xf4f6ff, .55], tone: 0, css: 'saturate(1.05) contrast(1.02)', spawn: [0, -2.2, 0], snd: {hum: .03, verb: [1.9, .22]},
+  const S = {fog: [0xcbbd9e, 26, 78], amb: [0xffefd6, .7], tone: 0, css: 'saturate(1.1) contrast(1.04) sepia(.12)', spawn: [0, -2.2, 0], eye: 1.05,   // D: 아이 눈높이 snd: {hum: .03, verb: [1.9, .22]},
     hidden: false, memo: false, caught: 0, open: false,
     stand: (x, z) => !S.hidden && free(x, z),
     near(){
@@ -749,8 +783,10 @@ SP.mart = (g, opt) => {
       if(REG5) REG5.scale.setScalar(all && !S.open && blink ? 1.5 : 1);   // 다 모으면 5번 번호판이 깜빡
       exitSign.material.color.setScalar(S.open && blink ? 1.6 : 1);
       S.walking = !busy && (keys.w || keys.s || keys.arrowup || keys.arrowdown || keys.pad_f || keys.pad_b);
+      _fr.setFromProjectionMatrix(_pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+      for(const m of MASC) if(!_fr.containsPoint(m.position)) m.rotation.y = Math.atan2(me.x - m.position.x, me.z - m.position.z);   // 안 볼 때만 돎
       // 깨어남: 내가 판매원들 쪽을 안 보고 있을 때만 (돌아보면 이미 없음)
-      if(S.wakeWant && rm.st === 'asleep'){ _fr.setFromProjectionMatrix(_pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+      if(S.wakeWant && rm.st === 'asleep'){
         if(!_fr.containsPoint(_v.set(rm.x, 1.2, rm.z))){ rm.st = 'retreat'; rm.retreat = 6; rm.goal = null; jingle(true); } }
       rmTick(dt);
       if(rm.st !== 'asleep' && rm.st !== 'off'){ const d = Math.hypot(me.x - rm.x, me.z - rm.z);
@@ -758,7 +794,7 @@ SP.mart = (g, opt) => {
         if(rm.st === 'chase' && d < .9 && !S.hidden && !busy) S.caughtMe(); }
       const rz = rm.st === 'asleep' || rm.st === 'off' || rm.st === 'retreat' ? -1 : zoneOf(rm.x, rm.z);
       ZONES.forEach((zn, k) => { const dim = k === rz; zn.f = (zn.f ?? 1) + ((dim ? .15 : 1) - (zn.f ?? 1)) * Math.min(1, dt * 1.5);
-        const fl = dim && Math.random() < .08 ? .3 : 1; zn.l.intensity = zn.base * zn.f * fl; zn.m.color.setScalar(.12 + .88 * zn.f * fl); });
+        const fl = dim && Math.random() < .08 ? .3 : 1; zn.l.intensity = zn.base * zn.f * fl; { const k = .12 + .88 * zn.f * fl; zn.m.color.setRGB(k, k * .97, k * .88); } });
       JINGLE.rate = Math.max(.6, JINGLE.rate - dt * .0015); JINGLE.det = (1 - JINGLE.rate) * .06; },
     leave(){ jingle(false); RM.m = null; $('red').style.opacity = 0; $('booth').style.opacity = 0; $('list').style.display = 'none'; }};
   S._rm = rm; S._items = ITEMS;   // 확인용
