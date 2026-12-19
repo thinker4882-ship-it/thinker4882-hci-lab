@@ -572,8 +572,8 @@ SP.mart = (g, opt) => {
   hang('계산대', 0, -9.5); hang('♥ 행복한 가격 낙원마트 ♥', 0, -3, '#e8392a');
   // 카트 줄 + 메모가 든 카트 (입구 옆)
   const cartM = std({color: 0xc8ccd2, metalness: .7, roughness: .4, map: ctex(64, 64, (x, w, h) => { x.clearRect(0, 0, w, h); x.strokeStyle = '#ccd'; x.lineWidth = 3; for(let i = 0; i <= 64; i += 10){ x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 64); x.stroke(); x.beginPath(); x.moveTo(0, i); x.lineTo(64, i); x.stroke(); } }), transparent: true, alphaTest: .3, side: THREE.DoubleSide});
-  // 카트 = 블렌더로 짠 철망 카트 (models/cart.glb, 12/19 tools/blender_cart.py). 못 불러오면 예전 네모 카트
-  const CARTG = new Promise(ok => new THREE.GLTFLoader().load('models/cart.glb', r => ok(r.scene), undefined, () => ok(null)));
+  // 카트 = 블렌더로 짠 철망 카트 (models/cart.json = glTF 한 파일, 아티팩트가 .glb를 못 내보내서. 12/19 tools/blender_cart.py). 못 불러오면 예전 네모 카트
+  const CARTG = new Promise(ok => new THREE.GLTFLoader().load('models/cart.json', r => ok(r.scene), undefined, () => ok(null)));
   const cart = () => { const c = new THREE.Group(); CARTG.then(sc => { if(sc){ const m = sc.clone(); m.rotation.y = Math.PI; c.add(m); } else c.add(boxCart()); }); return c; };
   const boxCart = () => { const c = new THREE.Group(); const b = new THREE.Mesh(new THREE.BoxGeometry(.55, .45, .85), cartM); b.position.y = .75; c.add(b);
     const hd = new THREE.Mesh(new THREE.BoxGeometry(.6, .05, .05), std({color: 0xd62828})); hd.position.set(0, 1.05, .48); c.add(hd);
