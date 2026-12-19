@@ -641,7 +641,11 @@ SP.mart = (g, opt) => {
     {id: 'ramen', name: '라면', x: -1, z: -28.8, y: .3, make: () => { const m = new THREE.Group(); for(let i = 0; i < 3; i++) for(let j = 0; j < 2; j++){ const b = box(m, .45, .12, .3, std({map: img('mart-shelf.jpg'), roughness: .6}), 0, .06 + i * .13, j * .32 - .16); b.material.map.repeat.set(.1, .1); b.material.map.offset.set(.05 + j * .3, .45); } return m; }},
     {id: 'ticket', name: '식권', x: -26, z: -21.5, y: .78, make: () => { const m = new THREE.Group(); const p = plane(m, .16, .08, std({color: 0xffd84a, emissive: 0x3a3000}), 0, .01, 0, 0, -Math.PI / 2); return m; }},
     {id: 'shoe', name: '신발', x: -26, z: -41, y: 0, make: () => { const m = new THREE.Group(); box(m, .1, .07, .2, std({color: 0xff5fa2}), 0, .035, 0); box(m, .1, .05, .08, std({color: 0xffffff}), 0, .09, -.05); return m; }},
-    {id: 'coin', name: '동전', x: 28.4, z: -38, y: .55, make: () => { const c = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .01, 24), new THREE.MeshStandardMaterial({color: 0xc9c4b8, metalness: .95, roughness: .25, emissive: 0x222018})); c.rotation.z = Math.PI / 2; const m = new THREE.Group(); m.add(c); return m; }}];
+    // 12/19 정웅: 동전은 알아볼 수 없음 → 이름표 달린 체육복 (분실물 수레 위)
+    {id: 'coin', name: '체육복', x: 27.6, z: -36.6, y: 1.0, make: () => { const m = new THREE.Group(); const t = new THREE.TextureLoader().load('img/mart-gym.png'); t.encoding = THREE.sRGBEncoding;
+      plane(m, .62, .62, new THREE.MeshStandardMaterial({map: t, transparent: true, alphaTest: .5, roughness: .9}), 0, .12, .05, 0, -Math.PI / 2 + .55); return m; }}];   // 앞으로 기울여 이름표가 보이게
+  // 분실물 수레: 옷 더미 위에 체육복
+  { const lc = cart(); lc.position.set(27.6, 0, -36.6); g.add(lc); ob(27.6, -36.6, .7, .9, .05); }
   ITEMS.forEach(it => { it.m = it.make(); it.m.position.set(it.x, it.y, it.z); g.add(it.m); it.got = false; });
   // ── 빛: 구역 6개. 단장이 있는 구역은 깜빡이다 꺼짐 (보이지 않아도 어디 있는지 알 수 있는 증거) ──
   const ZONES = [{n: '계산대', c: [0, 4.6, -5]}, {n: '푸드코트', c: [-23, 4.6, -17]}, {n: '시식 코너', c: [23, 4.6, -18]}, {n: '과자·라면 코너', c: [-1, 4.6, -26]}, {n: '어린이 놀이방', c: [-24, 4.6, -42]}, {n: '완구 코너', c: [23, 4.6, -42]}];
@@ -740,7 +744,7 @@ SP.mart = (g, opt) => {
       rm.st = 'retreat'; rm.retreat = 8; rm.goal = null; rm.menace = 0; busy = false; },
     tick(dt){
       for(const d of AD){ const open = Math.hypot(me.x, me.z + .4) < 2.6 ? 1 : 0; d.userData.o = (d.userData.o || 0) + (open - (d.userData.o || 0)) * Math.min(1, dt * 4); d.position.x = d.userData.s * (.8 + d.userData.o * 1.4); }
-      ITEMS.forEach(it => { if(!it.got) it.m.rotation.y += dt * .8; });
+      ITEMS.forEach(it => { if(!it.got && it.id !== 'coin') it.m.rotation.y += dt * .8; });
       const all = ITEMS.every(i => i.got), blink = Math.sin(performance.now() / 160) > 0;
       if(REG5) REG5.scale.setScalar(all && !S.open && blink ? 1.5 : 1);   // 다 모으면 5번 번호판이 깜빡
       exitSign.material.color.setScalar(S.open && blink ? 1.6 : 1);
@@ -799,7 +803,7 @@ function frame(t){ requestAnimationFrame(frame); const dt = Math.min(.05, (t - l
   const walking = move(dt);
   me.bob += walking * dt * 7; stepT -= walking * dt; if(walking && stepT <= 0){ stepT = .46; noise(.09, .06, 500); }
   if(cur.after) cur.after(dt);
-  cam.position.set(me.x, 1.62 + me.gy + me.y + Math.sin(me.bob) * .03, me.z);
+  cam.position.set(me.x, (cur.eye ?? 1.62) + me.gy + me.y + Math.sin(me.bob) * .03, me.z);
   cam.rotation.set(0, 0, 0); cam.rotateY(me.yaw); cam.rotateX(me.pitch);
   if(cur.tick) cur.tick(dt);
   if(RM.m) face(RM.m);
