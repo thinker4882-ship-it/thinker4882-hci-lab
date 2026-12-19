@@ -45,7 +45,7 @@
 - 게시 전 계정·개인 정보 노출 범위를 정웅과 확인한다(레포 CLAUDE.md 공개 규칙).
 
 ## 빌드·도구 (자세한 절차는 `HANDOFF.md` 부록)
-- 캐러셀: HTML 한 파일, 장마다 `<section class="slide">`(1080×1350), `?s=N`이면 N장만. `sh carousel/render.sh <이름> <장 수>` → `carousel/out/<이름>-NN.png`(Edge 헤드리스, 재시도 3번).
+- 캐러셀: HTML 한 파일, 장마다 `<section class="slide">`(12/19부터 새 글은 3:4 1080×1440, 라면 대전 등 옛 글은 1080×1350), `?s=N`이면 N장만. `sh carousel/render.sh <이름> <장 수> [높이]` → `carousel/out/<이름>-NN.png`(Edge 헤드리스, 재시도 3번).
 - 게임 화면 캡처: `carousel/cap/race.html?r=라운드`(iframe으로 게임을 빨리 감아 멈춤).
 - 이미지 생성: 힉스필드 MCP `generate_image`, 모델 `gpt_image_2_6`. 결과는 `carousel/assets/`에 내려받아 쓴다.
 - 노션 이미지(정웅이 모은 캡처): `notion-get-file-download-urls` → 5분 안에 curl로 `refs/`에 내려받기.
