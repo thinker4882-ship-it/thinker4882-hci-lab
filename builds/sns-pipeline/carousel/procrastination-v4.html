@@ -82,6 +82,13 @@
   .dark .big { font-size: 68px; }
   .dark .body { color: #eee; margin-top: 30px; }
 
+  /* 6 파인만 실제 사진(작게, 가운데) + 말풍선 */
+  .feyn { position: relative; width: 820px; height: 560px; margin: 40px 0 30px; }
+  .feyn img { position: absolute; left: 60px; top: 70px; width: 420px; height: 420px; border-radius: 50%; object-fit: cover; object-position: 50% 18%; border: 6px solid #111; }
+  .feyn .say { position: absolute; right: 0; top: 0; width: 420px; padding: 30px 26px; border: 5px solid #111; border-radius: 40px; background: #fff; font-size: 40px; font-weight: 800; line-height: 1.35; }
+  .feyn .say::after { content: ""; position: absolute; left: 30px; bottom: -34px; border: 18px solid transparent; border-top: 22px solid #111; border-right-color: transparent; transform: skewX(20deg); }
+  .feyn .credit { position: absolute; left: 0; right: 0; bottom: 0; font-size: 20px; color: #999; }
+
   /* 7 책 구절 */
   .quote { font-size: 46px; font-weight: 600; line-height: 1.65; text-align: left; border-left: 10px solid #111; padding-left: 40px; margin: 40px 0 26px; }
   .quote b { font-weight: 900; }
@@ -145,7 +152,7 @@
     <span class="lb" style="left:20%; top:40%">"잘하고 싶다"</span>
     <span class="lb w" style="left:71%; top:42%">잘해야 하는데…<br>못 하면 어떡하지</span>
   </div>
-  <p class="body">연구 43개, 약 1만 명을 모아 봤더니<br>높은 기준 자체는 미루기와 거리가 멀었다.<br>미루기와 붙어 다닌 건<br><b>'잘해야 하는데, 못 하면 어떡하지'</b> 하는 마음이었다.</p>
+  <p class="body">연구 43개에서 약 1만 명을 살펴봤더니<br>높은 기준 자체는 미루기와 거리가 멀었다.<br>미루기와 붙어 다닌 건<br><b>'잘해야 하는데, 못 하면 어떡하지'</b> 하는 마음이었다.</p>
   <p class="src" style="margin-top:30px">Sirois 외 (2017) 메타분석</p>
 </section>
 
@@ -165,13 +172,16 @@
 <section class="slide w">
   <p class="head">그럼 부담은 어떻게 내려놓을까</p>
   <p class="big" style="font-size:68px">노벨상 물리학자 파인만은<br>마흔넷에 그림을 배우기 시작했다</p>
-  <div class="art" style="width:820px"><img src="assets/p4-s6.png" alt=""></div>
+  <div class="feyn">
+    <img src="assets/feynman-1959.png" alt="리처드 파인만, 1959">
+    <p class="say">긴장을 풀라고?<br>대충 그리라는 건가?</p>
+    <p class="credit">Richard Feynman, 1959 · Caltech yearbook (public domain)</p>
+  </div>
   <p class="body">선생님들은 귀에 못이 박히도록 말했다.<br><i style="font-weight:800">"긴장을 풀어."</i><br>파인만은 처음에 이 말을 잘못 알아들었다.</p>
 </section>
 
 <!-- 7 파인만 ② 책 구절 -->
 <section class="slide w" style="justify-content:center">
-  <div class="book">파인만 씨,<br>농담도<br>잘하시네 2</div>
   <p class="head">파인만이 나중에 적은 글</p>
   <p class="quote">나는 긴장을 푸는 것을<br><b>대충 그리는 것</b>으로 생각했는데,<br>진짜 의미는 마음을 편하게 가지고<br><mark>그림이 어떻게 그려질지<br>걱정하지 않고 그리는 것</mark>이었다.</p>
   <p class="src">『파인만 씨, 농담도 잘하시네 2』</p>
@@ -180,7 +190,7 @@
 
 <!-- 8 처방 -->
 <section class="slide w">
-  <p class="head">그래서 내 처방</p>
+  <p class="head">그래서 해결책은</p>
   <p class="big">첫 판은 <i>일부러 망친다</i></p>
   <div class="pic"><img src="../refs/meme/win-vs-click.png" alt=""></div>
   <p class="body">목표가 '망친 초안'이면 실패할 수가 없다.<br>그러니 손이 먼저 나가고,<br>막상 해 보면 <b>생각보다 별거 아니다.</b><br>잘하고 싶은 마음은 <u>고칠 때</u> 꺼내 쓴다.</p>
@@ -201,7 +211,7 @@
 <section class="slide w" style="justify-content:center">
   <p class="big">지금 미루고 있는 일,<br><i>10분만</i> 망쳐 볼래?</p>
   <p class="timer">10:00</p>
-  <p>이 시간만큼은 망쳐도 된다</p>
+  <p>몸에 힘 빼고, 일단 시작</p>
   <p class="body" style="margin-top:80px">맨날 "내일부터"라는 친구한테<br><b>이 글을 보내 줘</b></p>
 </section>
 
