@@ -568,7 +568,9 @@ SP.mart = (g, opt) => {
   const REG = [0, -5.4];   // 5번 계산대 앞 (12/19 체험: 찍는 자리가 너무 좁아 계산이 안 됨 → 반경 2.2)
   // 출구 셔터 (오른쪽 앞): 물건 4개를 다 찍으면 올라감
   const shutter = box(g, 4, 2.8, .12, std({map: ctex(64, 256, (x, w, h) => { for(let y = 0; y < h; y += 8){ x.fillStyle = y % 16 ? '#9aa0a8' : '#7d838c'; x.fillRect(0, y, w, 8); } }, 2, 3), metalness: .5, roughness: .5}), 26, 1.4, -.2);
-  const exitSign = plane(g, 2.6, .5, new THREE.MeshBasicMaterial({map: ctex(320, 64, (c, w, h) => { c.fillStyle = '#2bb673'; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.font = 'bold 36px sans-serif'; c.textAlign = 'center'; c.fillText('출  구', w / 2, 46); })}), 26, 3.2, -.15, Math.PI);
+  const exitSign = plane(g, 2.6, .5, new THREE.MeshBasicMaterial({map: ctex(320, 64, (c, w, h) => { c.fillStyle = '#2bb673'; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.font = 'bold 36px sans-serif'; c.textAlign = 'center'; c.fillText('출  구', w / 2, 46); })}), 26, 3.2, -.35, Math.PI);   // 12/20: 셔터(z -.2)보다 앞에 둬서 셔터가 올라가도 안 가려지게
+  // 12/20 정웅: 계산 뒤 셔터가 올라가면 뒤가 그냥 벽이라 출구가 사라져 보였음 → 셔터 뒤에 밤 유리 자동문
+  plane(g, 3.9, 2.8, new THREE.MeshBasicMaterial({map: ctex(256, 184, (c, w, h) => { c.fillStyle = '#0c1424'; c.fillRect(0, 0, w, h); c.fillStyle = '#1d2c48'; c.fillRect(0, h * .62, w, h * .38); c.fillStyle = '#ffd98a'; c.fillRect(w * .2, h * .5, 10, 6); c.fillRect(w * .7, h * .45, 14, 6); c.strokeStyle = '#9aa0a8'; c.lineWidth = 8; c.strokeRect(4, 4, w - 8, h - 8); c.beginPath(); c.moveTo(w / 2, 0); c.lineTo(w / 2, h); c.stroke(); })}), 26, 1.4, -.06, Math.PI);
   hang('계산대', 0, -9.5); hang('♥ 행복한 가격 낙원마트 ♥', 0, -3, '#e8392a');
   // 카트 줄 + 메모가 든 카트 (입구 옆)
   const cartM = std({color: 0xc8ccd2, metalness: .7, roughness: .4, map: ctex(64, 64, (x, w, h) => { x.clearRect(0, 0, w, h); x.strokeStyle = '#ccd'; x.lineWidth = 3; for(let i = 0; i <= 64; i += 10){ x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 64); x.stroke(); x.beginPath(); x.moveTo(0, i); x.lineTo(64, i); x.stroke(); } }), transparent: true, alphaTest: .3, side: THREE.DoubleSide});
