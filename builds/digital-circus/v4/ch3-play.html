@@ -379,13 +379,15 @@ const TOP = 16, GOAL = 5;
 // 12/19 둘째 체험: 12층에서 이상을 못 찾음 → 그림자 방향(sun)·음악 속도(music)·화분 기울기(plant)·카펫 위 발자국(footprints)은 기준이 될 조형이 없어 안 보임. 조형 보강 전까지 뺌
 // 12/20 정웅: 조각상(절규·기괴한 웃음·모양 이상) · 광고판(내용이 섬뜩해짐) · 걸을수록 빨개지고 음악 느려짐 · 창밖 천사 추가, 문 두드림(knock)
 const ANOMS = ['portrait', 'mannequin', 'tent', 'doorOpen', 'knock', 'lightsOut', 'chair', 'rm', 'statue', 'ad', 'redSlow', 'angel'];
-let lastAnom = null;
+let lastAnom = null, calm = 0;   // calm: 이상 없는 바퀴가 연달아 몇 번 나왔나
 SP.cloud = (g, opt) => {
   const hw = 3, L = 60, H = 3.2, streak = opt.streak || 0, FLOOR = TOP - streak, keyLap = streak >= GOAL;
   // 이번 바퀴의 이상: 처음 들어온 바퀴·마지막 바퀴는 없음, 그 밖엔 60% 확률로 하나 (직전과 같은 건 피함)
+  // 12/20 정웅: 정상 바퀴가 두 번 연달아 나오면 다음 바퀴는 반드시 이상 (첫 바퀴도 정상 한 번으로 셈)
   let anom = opt.anom ?? null;
-  if(opt.anom === undefined && !opt.first && !keyLap && Math.random() < .6){ const pool = ANOMS.filter(a => a !== lastAnom); anom = pool[Math.random() * pool.length | 0]; }
+  if(opt.anom === undefined && !opt.first && !keyLap && (calm >= 2 || Math.random() < .6)){ const pool = ANOMS.filter(a => a !== lastAnom); anom = pool[Math.random() * pool.length | 0]; }
   if(anom) lastAnom = anom;
+  if(!keyLap) calm = anom ? 0 : calm + 1;
   const A = n => anom === n;
   plane(g, 2 * hw, L, std({map: tex('img/ch3-sky-carpet.png', 2 * hw / 2.2, L / 2.2), color: 0xd8d0c8, roughness: 1}), 0, 0, -L / 2, 0, -Math.PI / 2);
   plane(g, 2 * hw, L, std({color: 0xf0e8de, emissive: 0x4a4038, roughness: .9}), 0, H, -L / 2, 0, Math.PI / 2).userData.noShadow = true;
