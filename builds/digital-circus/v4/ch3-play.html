@@ -658,7 +658,8 @@ SP.mart = (g, opt) => {
   const fenceM = [0xd8312c, 0xf2b41c, 0x3a9a48, 0x3a7ac8].map(c => std({color: c, roughness: .6}));
   for(let x = -31; x <= -17; x += .5){ if(x > -25.2 && x < -22.8) continue; box(g, .12, .8, .06, fenceM[(x * 2 | 0) & 3], x, .4, -37); }
   ob(-28.1, -37, 6, .1, .2); ob(-20.1, -37, 5.8, .1, .2);
-  plane(g, 14.5, 11, std({color: 0x2f8a86, roughness: 1}), -24.4, .005, -42.5, 0, -Math.PI / 2);
+  const matT = ctex(128, 128, (c, w, h) => { const cs = ['#e9c84a', '#5aa0d8', '#e88aa8', '#7cc46a']; for(let i = 0; i < 2; i++) for(let j = 0; j < 2; j++){ c.fillStyle = cs[i * 2 + j]; c.fillRect(i * 64, j * 64, 64, 64); } c.strokeStyle = 'rgba(0,0,0,.18)'; c.lineWidth = 2; c.strokeRect(0, 0, 64, 64); c.strokeRect(64, 64, 64, 64); }, 11, 8.5);
+  plane(g, 14.5, 11, std({map: matT, roughness: .9}), -24.4, .005, -42.5, 0, -Math.PI / 2);   // 퍼즐 매트 바닥 (12/20)
   hang('어린이 놀이방', -24, -36.5, '#3a9a48');
   // 놀이방 실제 소품 (사진 무대 앞): 빨강·노랑·초록 기둥 + 아치 들보, 울타리 난간, 미끄럼틀, 볼풀
   for(const [x, c] of [[-30.5, 0], [-25.4, 1], [-22.6, 2], [-17.5, 3]]){ box(g, .35, 3.4, .35, fenceM[c], x, 1.7, -37); ob(x, -37, .35, .35, .1); }
@@ -667,6 +668,13 @@ SP.mart = (g, opt) => {
   // 놀이 구조물 = Tripo GLB(12/20 정웅) → tools/blender_slim.py로 면 50만→10만, 텍스처 1K (models/playpit.json). 원본 1m 크기 → 5배
   new THREE.GLTFLoader().load('models/playpit.json', r => { const m = r.scene; m.scale.setScalar(5); const bb = new THREE.Box3().setFromObject(m); m.position.set(-26.5, -bb.min.y, -43.5); g.add(m); });   // 바닥에 맞춤
   ob(-26.5, -43.5, 5, 4.9, .1);
+  // 12/20 정웅: 뒤 벽이 휑함 → 벽화(힉스필드, 아래 쿠션 띠 포함) + 옆 벽 쿠션 + 신발장 + 키 재기 판
+  { const t = img('mart-playwall.jpg'); t.repeat.set(1, .965); plane(g, 14.4, 6, std({map: t, roughness: .8}), -24.4, 3, MZ0 + .15); }
+  for(let i = 0; i < 11; i++) box(g, .15, 1.1, .96, std({color: [0xe9c84a, 0x5aa0d8, 0xe88aa8, 0x7cc46a][i % 4], roughness: .9}), MX0 + .08, .55, -47.5 + i);   // 옆 벽 쿠션
+  { const sh = ctex(256, 96, (c, w, h) => { c.fillStyle = '#e8e2d2'; c.fillRect(0, 0, w, h); for(let i = 0; i < 8; i++) for(let j = 0; j < 2; j++){ c.fillStyle = '#6b5f4c'; c.fillRect(i * 32 + 3, j * 48 + 4, 26, 40); if((i * 3 + j) % 4){ c.fillStyle = ['#ff5fa2', '#3a7ac8', '#f2b41c', '#fff'][(i + j) % 4]; c.fillRect(i * 32 + 6, j * 48 + 30, 20, 12); } } });   // 신발장 칸 (몇 칸엔 신발)
+    box(g, 3.4, 1, .4, std({color: 0xe8e2d2, roughness: .7}), -28.3, .5, -37.35); plane(g, 3.4, 1, std({map: sh, roughness: .7}), -28.3, .5, -37.14); ob(-28.3, -37.35, 3.4, .4, .1); }
+  { const hc = ctex(64, 256, (c, w, h) => { c.fillStyle = '#ffe9a8'; c.fillRect(0, 0, w, h); c.fillStyle = '#c8602a'; for(let y = 0; y < h; y += 16){ c.fillRect(0, y, y % 64 ? 14 : 28, 2); } c.fillStyle = '#7cc46a'; c.beginPath(); c.arc(44, 20, 14, 0, 7); c.fill(); });   // 키 재기 판
+    plane(g, .4, 1.6, std({map: hc, roughness: .8}), MX0 + .17, 1.9, -40, Math.PI / 2); }
   // ── 장난감 코너 (오른쪽 뒤) + 카드 오락기 ──
   // 12/19: 벽 사진 → 장난감 벽 진열대 (위에 박스 재고)
   { const t = img('mart-toyshelf.jpg', 12.8 / 4.3, 1), fm = std({color: 0xdedad0}); const m = new THREE.Mesh(new THREE.BoxGeometry(12.8, 2.4, .7), [fm, fm, fm, fm, std({map: t, roughness: .7}), fm]); m.position.set(24, 1.2, MZ0 + .4); g.add(m); stock(24, MZ0 + .4, 12.8, .7); ob(24, MZ0 + .4, 12.8, .7); }
