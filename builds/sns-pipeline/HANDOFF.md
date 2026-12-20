@@ -22,6 +22,8 @@
       - **정웅 결정(12/20)**: ① 바꿈 ② 좋음 ③ 좋음 ④ 실험으로 OK → 3절 12/20 줄, style-guide 4-6·5절. Gemini 리서치 글은 `research/gemini-carousel-guide-crosscheck.md`에 대조.
       - **정웅이 고를 것**: ① 'AI 티 금지: 장마다 같은 틀' 규칙 고칠지 ② 깊은 글형(번호 주장 소제목 + 밑줄 층)을 둘째 형식으로 둘지 ③ 음악·설명글 투표·공동 게시 쓸지 ④ 릴스 첫 연습(기존 캐러셀 하나를 60~90초 릴스로: 음성판+음악판 → 체험 릴스로 비교).
       - 날짜: **ElevenLabs 기본 목소리 12/31 종료**(기본 말고 Voice Library·디자인 목소리로), 힉스필드 1/14. 인스타 12/2부터 실사형 AI 이미지는 AI 표시 필요(만화·그림은 아님), 4/30부터 남의 게시물 캡처+출처만은 독창 아님.
+    - **다음 (12/20 정웅 고름): 릴스 첫 실험 = (b) 대비 장면 하나.** neuronvisuals형 15~20초, 말 없이 라벨 둘 + 빨강 하나, 단순 도형 2D. 미루기 메시지: 왼쪽은 첫 선을 완벽하게 그으려다 못 긋는 사람, 오른쪽은 일단 망친 선을 여러 개 그어 그림이 나오는 사람. (a) 미루기 10장 영상화·(c) 해설형 60~90초(ElevenLabs)는 보류.
+      - 만들기 전에: HyperFrames 라이선스·Windows 동작 확인 → 안 되면 Edge 헤드리스 프레임 캡처 + ffmpeg. 정웅 가설 한 줄 받기(CLAUDE.md 작업 순서). 장면 콘티(몇 초에 무엇) 먼저 보여 주고 제작.
     - 병행: 2~3일 뒤 미루기 인사이트 기록 → 라면 대전과 비교(가설 ㉡).
     - 확인할 것: 출처 줄 학술지 이름(Sirois, Molnar & Hirsch 2017 European Journal of Personality / Tice & Baumeister 1997 Psychological Science)은 기억 기반, 7장 파인만 인용 쪽수. 4장 제목 "미루기를 부르는 건 부담과 걱정이었다"는 인과처럼 읽히는데 근거는 상관(설명글에 단서 한 줄로 보완). Rawsthorne 1999·Tice 양초 실험은 넷째 판에서 뺀 근거라 대조 불필요.
   - (지난) **12/19 끝 시작점**: 미루기 편 **넷째 판** `carousel/procrastination-v4.html` → `carousel/out/procrastination-v4-01~10.png` (10장, 3:4 1080×1440). 뼈대·문장 초안은 `drafts/07-procrastination-argument.md` 5절.
