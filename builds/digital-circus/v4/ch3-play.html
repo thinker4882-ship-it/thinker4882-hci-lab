@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>낙원 서비스 — 3장</title>
 <meta name="claude:search" content="낙원 서비스 3장. 서커스에서 도망쳐 구름 위 복도, 낙원마트, 달 위 놀이터, 허름한 예식장을 지나는 1인칭 디지털 호러.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&family=Nanum+Myeongjo:wght@400;700;800&display=swap">
 <style>
   /* 3장 본편 (12/19~). ch3.html = 공간 후보 상자(그대로 둠), 이 파일 = 이야기가 있는 3장.
      폰 (12/19 정웅: 폰 가로 화면에 배치가 안 맞음, 패드 기준이라) → 모든 크기를 화면 '짧은 변' 기준(vmin)으로, 노치·주소창 여백(safe-area) 반영 */
@@ -97,6 +97,8 @@ const TOUCH = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window
 if(TOUCH) document.body.classList.add('touch');
 
 /* ───────── 화면 ───────── */
+// 광고판 글씨용 글꼴을 미리 받아 둠 (캔버스는 글꼴이 다 받아진 뒤에 그려야 적용됨) (한글 글꼴은 글자 묶음별로 나뉘어 있어서 쓸 글자를 같이 넘김)
+if(document.fonts) ['400', '700', '800'].forEach(w => document.fonts.load(w + ' 40px "Nanum Myeongjo"', '구름 위의 낙원 가족 모두가 함께 머무는 곳 아무도 돌아가지 않았습니다 영원히 PARADISE SERVICE'));
 const cv = $('gl'), renderer = new THREE.WebGLRenderer({canvas: cv, antialias: !TOUCH});
 renderer.outputEncoding = THREE.sRGBEncoding;
 // 그림자: 공간이 멈춰 있으니 들어갈 때 한 번만 굽고 다시 안 그림. 폰 그래픽 칩은 그림 칸이 16개뿐이라 공간마다 그림자 빛은 1~2개만 (12/19: ch3.html은 32칸 넘어서 일부 면이 안 그려졌음)
@@ -375,8 +377,8 @@ SP.circus = (g, opt) => {
 const TOP = 16, GOAL = 5;
 /** 이상 목록 (쉬운 것 → 어려운 것). rm = 위협형 */
 // 12/19 둘째 체험: 12층에서 이상을 못 찾음 → 그림자 방향(sun)·음악 속도(music)·화분 기울기(plant)·카펫 위 발자국(footprints)은 기준이 될 조형이 없어 안 보임. 조형 보강 전까지 뺌
-// 12/20 정웅: 조각상(절규·기괴한 웃음·모양 이상) · 광고판(내용이 섬뜩해짐) · 걸을수록 빨개지고 음악 느려짐 · 창밖 천사 추가
-const ANOMS = ['portrait', 'mannequin', 'tent', 'doorOpen', 'lightsOut', 'chair', 'rm', 'statue', 'ad', 'redSlow', 'angel'];
+// 12/20 정웅: 조각상(절규·기괴한 웃음·모양 이상) · 광고판(내용이 섬뜩해짐) · 걸을수록 빨개지고 음악 느려짐 · 창밖 천사 추가, 문 두드림(knock)
+const ANOMS = ['portrait', 'mannequin', 'tent', 'doorOpen', 'knock', 'lightsOut', 'chair', 'rm', 'statue', 'ad', 'redSlow', 'angel'];
 let lastAnom = null;
 SP.cloud = (g, opt) => {
   const hw = 3, L = 60, H = 3.2, streak = opt.streak || 0, FLOOR = TOP - streak, keyLap = streak >= GOAL;
@@ -409,20 +411,28 @@ SP.cloud = (g, opt) => {
   plane(g, L, H, std({color: 0xcfe0ee, transparent: true, opacity: .07, roughness: .05, metalness: .3, depthWrite: false}), -hw, H / 2, -L / 2, Math.PI / 2);
   const colG = new THREE.CylinderGeometry(.38, .38, H, 32), colM = std({color: 0xece4da, roughness: .6}), BLK = [];
   for(let z = -7; z > -L + 3; z -= 11){ const c = new THREE.Mesh(colG, colM); c.position.set(-1.9, H / 2, z); c.castShadow = true; g.add(c); BLK.push([-2.35, z - .45, -1.45, z + .45]); }
-  // 닫힌 방문들 (이상 doorOpen: -21 문이 조금 열려 있고 안은 캄캄, 가까이 가면 안에서 박수 소리)
-  const doorM = std({color: 0x7a5a44, roughness: .6});
+  // 닫힌 방문들 (12/20 정웅: 문을 에셋으로 → 힉스필드 호두나무 문 그림 + 문틀)
+  // 이상 doorOpen: -21 문이 조금 열려 있고 안은 캄캄 → 가까이 가면 삐걱 소리 뒤 쾅 닫힘 (12/20: 틱틱 박수 소리 대신)
+  // 이상 knock: -33 문 밑으로 불빛이 새고 그림자가 오감 → 가까이 가면 안에서 세게 두드리고 문이 흔들림
+  const doorM = std({map: tex('img/ch3-door.jpg'), roughness: .55}), jamb = std({color: 0x3a2a1e, roughness: .5});
+  let dOpen = null, dKnock = null, shade = null;
   for(let z = -9; z > -L + 6; z -= 12){
-    if(A('doorOpen') && z === -21){ plane(g, 1.0, 2.1, new THREE.MeshBasicMaterial({color: 0x050403}), hw - .01, 1.05, z, -Math.PI / 2); const d = box(g, .06, 2.1, 1.0, doorM, hw - .03, 1.05, z); d.geometry.translate(0, 0, .5); d.position.z = z - .5; d.rotation.y = .5; }
-    else box(g, .06, 2.1, 1.0, doorM, hw - .03, 1.05, z);
+    for(const dz of [-.54, .54]) box(g, .1, 2.2, .08, jamb, hw - .05, 1.1, z + dz);
+    box(g, .1, .1, 1.16, jamb, hw - .05, 2.15, z);
+    if(A('doorOpen') && z === -21){ plane(g, 1.0, 2.1, new THREE.MeshBasicMaterial({color: 0x050403}), hw - .01, 1.05, z, -Math.PI / 2); const d = box(g, .06, 2.1, 1.0, doorM, hw - .03, 1.05, z); d.geometry.translate(0, 0, .5); d.position.z = z - .5; d.rotation.y = .5; dOpen = d; }
+    else { const d = box(g, .06, 2.1, 1.0, doorM, hw - .03, 1.05, z); if(A('knock') && z === -33) dKnock = d; }
     plane(g, .34, .14, plate(`${FLOOR}${String((-z - 9) / 12 * 2 + 3).padStart(2, '0')}`, 128, 52), hw - .02, 2.35, z, -Math.PI / 2); }
+  if(dKnock){ const lm = new THREE.MeshBasicMaterial({transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, map: ctex(64, 128, (x, w, h) => { const gr = x.createLinearGradient(w, 0, 0, 0); gr.addColorStop(0, 'rgba(255,190,110,.95)'); gr.addColorStop(1, 'rgba(255,170,90,0)'); x.fillStyle = gr; x.fillRect(0, 0, w, h); })});
+    plane(g, 1.1, 1.0, lm, hw - .6, .012, -33, 0, -Math.PI / 2);   // 문 밑으로 바닥에 번지는 불빛 (벽 쪽이 밝음)
+    { const kl = new THREE.PointLight(0xffb070, 1.6, 3.2, 2); kl.position.set(hw - .25, .12, -33); g.add(kl); }
+    shade = plane(g, .5, .22, new THREE.MeshBasicMaterial({color: 0x000000, transparent: true, opacity: .55, depthWrite: false}), hw - .32, .014, -33, 0, -Math.PI / 2); }
   // 낮은 해: 창살·기둥 그림자 (그림자 빛은 이것 하나). 이상 sun: 해가 반대편 → 그림자가 거꾸로 기욺 (어려운 것)
   const sun = new THREE.DirectionalLight(0xffc89a, 1.5); sun.position.set(-40, 14, -L / 2 + (A('sun') ? -22 : 18)); sun.target.position.set(0, 0, -L / 2); g.add(sun, sun.target);
   sun.castShadow = true; sun.shadow.mapSize.set(TOUCH ? 1024 : 2048, TOUCH ? 1024 : 2048); Object.assign(sun.shadow.camera, {left: -36, right: 36, top: 12, bottom: -12, near: 1, far: 90}); sun.shadow.bias = -.0008;
   // 문 둘: 들어온 문(등 뒤, 시작 벽) · 끝 문(복도 끝 가운데)
   plane(g, 2 * hw, H, std({color: 0xe2d6c6}), 0, H / 2, -L, 0);
-  const wood = std({color: 0x6a5240, roughness: .5});
-  box(g, 1.1, 2.15, .08, wood, 0, 1.075, -L + .05); plane(g, .9, .3, plate('EXIT', 256, 86), 0, 2.45, -L + .1);
-  box(g, 1.1, 2.15, .08, wood, 1.5, 1.075, -.05); plane(g, .9, .3, plate(`${FLOOR}F`, 256, 86), 1.5, 2.45, -.1, Math.PI);
+  box(g, 1.1, 2.15, .08, doorM, 0, 1.075, -L + .05); plane(g, .9, .3, plate('EXIT', 256, 86), 0, 2.45, -L + .1);
+  box(g, 1.1, 2.15, .08, doorM, 1.5, 1.075, -.05); plane(g, .9, .3, plate(`${FLOOR}F`, 256, 86), 1.5, 2.45, -.1, Math.PI);
   const ENTRY = [1.5, -.9], EXIT = [0, -L + .9];
   // 층 표지 (12/19 정웅: 1301에서 잘림 → 넓은 판에 짧게)
   plane(g, 1.6, .5, plate(`${FLOOR}F   ${FLOOR}03 — ${FLOOR}10 →`, 512, 160), hw - .02, 1.9, -3.4, -Math.PI / 2);
@@ -451,19 +461,31 @@ SP.cloud = (g, opt) => {
     plane(g, .64, .82, std({map: A('portrait') ? tex('img/ch2-ringmaster.png') : tex('img/ch3-portrait.jpg'), roughness: .7}), hw - .08, 1.65, -11.5, -Math.PI / 2); }
   // 조각상: 유리벽 쪽, 들어오는 쪽을 봄. 이상 statue: 절규 / 고개 꺾고 기괴하게 웃음 / 몸을 내밀어 나에게 손 뻗음 중 하나
   // (12/20 정웅: 웃음을 더 기괴하게, 자세도 다르게 → '몸이 늘어남'은 뺌)
-  // shortcut: 그림을 판에 붙인 것이라 옆에서 보면 납작함, 3D 모델(힉스필드·Tripo)로 갈지 정하면 바꿈
+  // 판 그림이지만 2장 사람들처럼 늘 나를 향해 돎 (12/20 정웅) → 옆에서 봐도 납작해 보이지 않음
+  let statue;
   { const v = A('statue') ? ['scream', 'grin', 'reach'][Math.random() * 3 | 0] : 'calm', sh = 3.05;
-    plane(g, sh * .75, sh, std({map: tex(`img/ch3-statue-${v}.png`), transparent: true, alphaTest: .4, roughness: .5}), -1.4, sh / 2 - .15, -46);
+    statue = plane(g, sh * .75, sh, std({map: tex(`img/ch3-statue-${v}.png`), transparent: true, alphaTest: .4, roughness: .5}), -1.4, sh / 2 - .15, -46);
     BLK.push([-2, -46.4, -.8, -45.6]); }
   // 광고판: 평범한 낙원 서비스 광고 (방문 사이 벽). 이상 ad: 내용이 섬뜩해짐
-  { const z = -27, ad = A('ad'), [h1, h2] = ad ? ['아무도 돌아가지 않았습니다', '가족 모두 함께, 영원히 — 낙원 서비스'] : ['구름 위의 낙원', '가족 모두 함께 — 낙원 서비스'];
+  // 글씨 (12/20 정웅: 너무 밤티 → 사진 아래 그늘 위에 왼쪽 정렬, 영문 작은 머리글 + 금색 줄 + 나눔명조)
+  { const z = -27, ad = A('ad'), [h1, h2] = ad ? ['아무도 돌아가지 않았습니다', '가족 모두 함께, 영원히'] : ['구름 위의 낙원', '가족 모두가 함께 머무는 곳'], gold = ad ? '#a8584a' : '#d9b878';
     box(g, .08, 1.55, 2.25, std({color: 0x2a2622, metalness: .4, roughness: .4}), hw - .05, 1.6, z);
     plane(g, 1.98, 1.32, new THREE.MeshBasicMaterial({map: tex(ad ? 'img/ch3-ad-b.jpg' : 'img/ch3-ad-a.jpg')}), hw - .1, 1.6, z, -Math.PI / 2);
-    plane(g, 1.98, .36, new THREE.MeshBasicMaterial({transparent: true, map: ctex(792, 144, (x, w, h) => { x.fillStyle = 'rgba(20,16,14,.55)'; x.fillRect(0, 0, w, h); x.textAlign = 'center';
-      x.fillStyle = ad ? '#e8d8c8' : '#fff6e0'; x.font = 'bold 54px serif'; x.fillText(h1, w / 2, 66); x.font = '28px serif'; x.fillText(h2, w / 2, 118); })}), hw - .11, 2.08, z, -Math.PI / 2); }
+    const drawAd = (x, w, h) => { x.clearRect(0, 0, w, h);
+      const gr = x.createLinearGradient(0, h * .42, 0, h); gr.addColorStop(0, 'rgba(14,10,8,0)'); gr.addColorStop(.45, 'rgba(14,10,8,.55)'); gr.addColorStop(1, 'rgba(14,10,8,.9)'); x.fillStyle = gr; x.fillRect(0, 0, w, h);
+      const L0 = 64; x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+      x.fillStyle = gold; x.font = '700 20px "Nanum Myeongjo", serif'; x.letterSpacing = '9px'; x.fillText('PARADISE  SERVICE', L0, h - 196);
+      x.fillRect(L0, h - 176, 56, 2);
+      x.fillStyle = ad ? '#eadbd2' : '#fbf3e2'; x.font = '400 68px "Nanum Myeongjo", serif'; x.letterSpacing = '2px'; x.fillText(h1, L0, h - 96);
+      x.fillStyle = 'rgba(251,243,226,.78)'; x.font = '400 24px "Nanum Myeongjo", serif'; x.letterSpacing = '3px'; x.fillText(h2, L0, h - 52); };
+    const at = ctex(1024, 683, drawAd);
+    plane(g, 1.98, 1.32, new THREE.MeshBasicMaterial({transparent: true, map: at}), hw - .11, 1.6, z, -Math.PI / 2);
+    // 글꼴이 늦게 받아지면 그 뒤에 다시 그림 (한글은 쓸 글자 묶음을 따로 받음)
+    if(document.fonts) Promise.all([['400 68px', h1], ['700 20px', 'PARADISE SERVICE'], ['400 24px', h2]].map(([f, t]) => document.fonts.load(f + ' "Nanum Myeongjo"', t)))
+      .then(() => { if(cur.g !== g) return; drawAd(at.image.getContext('2d'), 1024, 683); at.needsUpdate = true; }); }
   // 이상 angel: 창밖 구름 위에 날개와 눈 달린 바퀴 모양의 천사 (배경 지운 PNG, 12/20 정웅: 주변 사각형 지움·선명하게)
   let angel = null;
-  if(A('angel')){ angel = new THREE.Mesh(new THREE.PlaneGeometry(64, 64), new THREE.MeshBasicMaterial({map: tex('img/ch3-sky-angel.png'), transparent: true, alphaTest: .3, depthWrite: false, fog: false, toneMapped: false}));
+  if(A('angel')){ angel = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshBasicMaterial({map: tex('img/ch3-sky-angel.png'), transparent: true, alphaTest: .3, depthWrite: false, fog: false, toneMapped: false}));
     angel.position.set(-45, 5, -80); g.add(angel); }   // 걸어가는 방향 왼쪽 앞 대각선 (옆에 두면 안 보고 지나침)
   // 이상 tent: 구름 바다 위에 서커스 천막이 떠 있음
   if(A('tent')){ const tg = new THREE.Group(); tg.position.set(-110, -14, -46); g.add(tg); const st = ctex(256, 32, (x, w, h) => { for(let i = 0; i < 16; i++){ x.fillStyle = i % 2 ? '#a2262c' : '#efe2c8'; x.fillRect(i * 16, 0, 17, h); } });
@@ -511,7 +533,15 @@ SP.cloud = (g, opt) => {
         cv.style.filter = `sepia(${t * .8}) hue-rotate(${-t * 38}deg) saturate(${.92 + t * 2.2}) brightness(${1 - t * .22})`; $('red').style.opacity = t * .8;
         if(AC && BUS.msrc) BUS.msrc.playbackRate.setTargetAtTime(.985 - t * .33, AC.currentTime, .1); }
       if(A('lightsOut')) for(const li of LIGHTS) if(li.on && li.z > me.z + 6){ li.on = false; li.l.intensity = 0; li.dm.color.setHex(0x222018); noise(.06, .25, 1800); }
-      if(A('doorOpen') && Math.abs(me.z + 21) < 5){ S.cl = (S.cl || 0) - dt; if(S.cl <= 0){ S.cl = .34; noise(.08, .12 * (1 - Math.abs(me.z + 21) / 5), 2000); } }
+      if(statue) statue.rotation.y = Math.atan2(me.x - statue.position.x, me.z - statue.position.z);
+      // doorOpen: 3m 안에 들어오면 삐걱 → 0.8초 뒤 쾅 닫힘
+      if(dOpen){ if(!dOpen.t0 && Math.abs(me.z + 21) < 3){ dOpen.t0 = performance.now(); for(let i = 0; i < 7; i++) tone(150 - i * 9, .16, 'sawtooth', .018, i * .1); }
+        if(dOpen.t0 && performance.now() - dOpen.t0 > 800 && dOpen.rotation.y > 0){ dOpen.rotation.y = Math.max(0, dOpen.rotation.y - dt * 7);
+          if(dOpen.rotation.y === 0){ noise(.4, .8, 150); noise(.18, .5, 700); tone(55, .5, 'sine', .12); flick(); } } }
+      // knock: 문 밑 그림자가 서성임, 4.5m 안이면 2.4초마다 세 번 세게 두드리고 문이 떨림
+      if(shade){ const now = performance.now(); if(!(S.shake > 0)) shade.position.z = -33 + Math.sin(now / 700) * .32;
+        if(Math.abs(me.z + 33) < 4.5){ S.kt = (S.kt ?? .3) - dt; if(S.kt <= 0){ S.kt = 2.4; S.shake = .6; [0, .17, .34].forEach(d => setTimeout(() => cur.g === g && noise(.08, .65, 210), d * 1000)); } }
+        S.shake = Math.max(0, (S.shake || 0) - dt); dKnock.position.x = hw - .03 + (S.shake > 0 ? (Math.random() - .5) * .012 : 0); }
       if(A('rm') && RM.m){ if(!RM.chase && me.z < -18){ RM.chase = true; RM.v = 2.5; } chaseTick(dt, () => S.caught()); } },
     async caught(){ busy = true; await fadeTo(async () => { enter('cloud', {streak: 0}); wrongFx(); }); await knot('cloud_caught'); busy = false; },
     leave(){ RM.m = null; RM.chase = false; $('red').style.opacity = 0; if(BUS && BUS.msrc) BUS.msrc.playbackRate.value = .985; }};
