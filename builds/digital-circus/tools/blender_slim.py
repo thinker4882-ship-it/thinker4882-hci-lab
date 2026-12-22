@@ -6,6 +6,7 @@ src, out, png = a[:3]; target = int(a[3]) if len(a) > 3 else 30000; tex = int(a[
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=src)
 for o in [o for o in bpy.data.objects if o.type == 'MESH']:
+    if o.data.shape_keys: o.shape_key_clear()   # 표정·변형 키가 있으면 면 줄이기가 안 됨
     n = len(o.data.polygons)
     if n > target:   # 면 줄이기 (모양 유지하며 비율로)
         d = o.modifiers.new('dec', 'DECIMATE'); d.ratio = target / n

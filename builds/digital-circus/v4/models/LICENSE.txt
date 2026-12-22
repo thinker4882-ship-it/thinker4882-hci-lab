@@ -1,3 +1,6 @@
 models/ 와 img/ph/ 의 3D 모델·재질은 Poly Haven(https://polyhaven.com) 것이며 CC0(퍼블릭 도메인)이다.
 street_lamp_01, street_lamp_02, exterior_aircon_unit, metal_trash_can, water_manhole_cover, cobblestone_floor_04 (1k).
 아티팩트에 올리려고 .gltf+.bin을 .json 하나로 합쳤다(버퍼를 base64로 넣음).
+
+12/22 달: ridehorse(원본 horse_statue_01), moonrock(moon_rock_04), img/moon/의 ground·wall·shutter·tile·metal(moon_dusted_02, peeling_painted_wall, rusted_shutter, checkered_pavement_tiles, rusty_painted_metal) = Poly Haven CC0. 색·크기를 바꿈.
+img/moon/earth.jpg = three.js r128 예제(examples/textures/planets/earth_atmos_2048.jpg).
