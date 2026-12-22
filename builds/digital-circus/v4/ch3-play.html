@@ -25,6 +25,7 @@
   #edge{position:absolute;inset:0;pointer-events:none;z-index:2;opacity:0;transition:opacity 2s;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
     -webkit-mask-image:radial-gradient(ellipse at center,transparent 38%,#000 78%);mask-image:radial-gradient(ellipse at center,transparent 38%,#000 78%)}
   #fade{position:absolute;inset:0;background:#000;opacity:1;pointer-events:none;transition:opacity .5s;z-index:6}
+  #face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;z-index:1}   /* 단장 얼굴 영상 (추격 시작 장면) */
   #red{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 40%,rgba(120,0,10,.55));opacity:0;pointer-events:none;z-index:2;transition:opacity .3s}
   /* 숨기(스티커 사진기 안): 커튼 틈으로만 보임 */
   #booth{position:absolute;inset:0;pointer-events:none;z-index:2;opacity:0;transition:opacity .4s;background:linear-gradient(90deg,#0a0a12 0 38%,rgba(10,10,18,.35) 46% 54%,#0a0a12 62%)}
@@ -66,7 +67,7 @@
 </head>
 <body>
 <div id="rot">
-  <canvas id="gl"></canvas><canvas id="gl2"></canvas>
+  <canvas id="gl"></canvas><canvas id="gl2"></canvas><video id="face" src="img/ch3-face.mp4" muted playsinline preload="auto"></video>
   <div id="vig"></div><div id="grain"></div><div id="edge"></div><div id="red"></div><div id="booth"></div><div id="aud"></div><div id="fade"></div>
   <div class="ui" id="hint"></div><div id="list"></div><div id="cctv"></div>
   <div class="ui" id="help">W·S 앞뒤 · A·D 돌기 · 끌어서 둘러보기<br>E 열기·살펴보기 · 스페이스 대사 넘기기</div>
@@ -883,7 +884,7 @@ SP.mart = (g, opt) => {
       return null; },
     async readMemo(){ S.memo = true; memo.visible = false; await knot('mart_memo'); await S.wakeScene(); },
     /** 추격 시작 장면 (12/22 정웅: 메모를 다 읽은 바로 뒤에, 왜 쫓는지 한마디, 더 긴장감 있게). 놀라는 건 예측이 깨질 때라서:
-     *  감시 카메라 속 판매원 사이의 단장 → 방송 한마디 → 깜빡이면 그 자리가 비어 있음 → 계산대 카메라에 서 있음 → 내 눈앞 → 사라지고 추격 */
+     *  감시 카메라 속 판매원 사이의 단장 → 방송 한마디 → 깜빡이면 그 자리가 비어 있음 → 계산대 카메라에 서 있음 → 어둠 속 코앞에서 웃다가 얼굴이 비틀림 (12/22 정웅: 영상처럼 연속으로. 힉스필드 영상) → 추격 */
     async wakeScene(){ busy = true; rm.st = 'off'; document.body.classList.add('talking'); $('prompt').style.display = 'none'; $('list').style.display = 'none'; hint('');
       const dark = on => cv.style.filter = on ? 'brightness(0)' : 'grayscale(.9) contrast(1.35) brightness(.85)', cut = async (ms, fn) => { dark(true); noise(.2, .5, 240); fn(); await sleep(ms); dark(false); noise(.08, .3, 2600); };
       const cam3 = (label, p, t) => { S.shot = c => { c.position.set(...p); c.lookAt(...t); }; $('cctv').textContent = label; $('cctv').style.display = 'block'; };
@@ -892,11 +893,15 @@ SP.mart = (g, opt) => {
       tone(784, .5, 'sine', .04); tone(622, .9, 'sine', .04, .35); await sleep(1000); hint('방송 · 두 분 중 한 분은 여기 남아 주시면 됩니다'); await sleep(2600); hint('');   // 서커스에서 단장이 말한 규칙 그대로
       await cut(300, () => RM.m.position.set(0, -9, 0)); await sleep(1500);
       await cut(500, () => { cam3('CAM 01 · 계산대', [4.6, 2.7, -4.2], [-.6, 1.2, -10]); RM.m.position.set(0, 0, -9.6); }); tone(98, .9, 'sawtooth', .04); await sleep(1100);
-      // 내 눈앞: 보는 쪽으로 빈 바닥이 있는 가장 가까운 자리. 없으면 등 뒤가 막힌 곳이니 이 컷은 건너뜀
-      dark(true); noise(.5, .6, 180); S.shot = null; $('cctv').style.display = 'none'; me.pitch = 0;
-      let hit = null; for(let a = 0; a < 6.28 && !hit; a += .4) for(const q of [1.25, 1]){ const x = me.x - Math.sin(me.yaw + a) * q, z = me.z - Math.cos(me.yaw + a) * q; if(free(x, z) && free((x + me.x) / 2, (z + me.z) / 2)){ hit = [x, z]; me.yaw += a; break; } }
+      dark(true); noise(.5, .6, 180); S.shot = null; $('cctv').style.display = 'none';
       for(let i = 0; i < 3; i++){ tone(58, .2, 'sine', .25); tone(50, .22, 'sine', .2, .17); await sleep(560); }
-      if(hit){ me.pitch = .42; RM.m.position.set(hit[0], 0, hit[1]); cv.style.filter = 'contrast(1.3) brightness(.55)'; tone(98, .8, 'sawtooth', .09); tone(104, .8, 'sawtooth', .09); noise(.4, .7, 2000); await sleep(650); dark(true); noise(.3, .6, 200); await sleep(700); }
+      const fv = $('face'); fv.currentTime = 0;
+      const played = await Promise.race([fv.play().then(() => true, () => false), sleep(1500)]);   // 영상을 못 트는 기기·느린 망이면 이 컷만 건너뜀
+      if(played){ fv.style.display = 'block'; tone(41, 3.6, 'sine', .22); tone(43.5, 3.6, 'sine', .16);
+        for(let i = 0; i < 9; i++) setTimeout(() => noise(.07, .1 + i * .05, 900 + i * 160), 1400 + 2100 * Math.sqrt(i / 9));   // 비틀릴수록 잦아지는 삐걱
+        setTimeout(() => { tone(98, .8, 'sawtooth', .09); tone(104, .8, 'sawtooth', .09); }, 2700);
+        await sleep(3600); }
+      fv.style.display = 'none'; fv.pause(); noise(.3, .6, 200); await sleep(700);
       me.pitch = 0; RM.m.position.set(rm.x, 0, rm.z); cv.style.filter = S.css; S.hud(); document.body.classList.remove('talking');
       rm.st = 'patrol'; rm.goal = null; rm.menace = 0; S.paT = -1e9; jingle(true); busy = false; await sleep(100); cv.style.transition = ''; },
     hud(){ $('list').style.display = 'block'; $('list').innerHTML = '<b>장 볼 것</b>' + ITEMS.map(it => `<div class="${it.got ? 'got' : ''}">${it.got ? '☑' : '☐'} ${it.name}</div>`).join(''); },
