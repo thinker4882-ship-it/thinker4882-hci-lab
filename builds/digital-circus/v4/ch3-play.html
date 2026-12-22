@@ -884,7 +884,7 @@ SP.mart = (g, opt) => {
       return null; },
     async readMemo(){ S.memo = true; memo.visible = false; await knot('mart_memo'); await S.wakeScene(); },
     /** 추격 시작 장면 (12/22 정웅: 메모를 다 읽은 바로 뒤에, 왜 쫓는지 한마디, 더 긴장감 있게). 놀라는 건 예측이 깨질 때라서:
-     *  감시 카메라 속 판매원 사이의 단장 → 방송 한마디 → 깜빡이면 그 자리가 비어 있음 → 계산대 카메라에 서 있음 → 어둠 속 코앞에서 웃다가 얼굴이 비틀림 (12/22 정웅: 영상처럼 연속으로. 힉스필드 영상) → 추격 */
+     *  감시 카메라 속 판매원 사이의 단장 → 방송 한마디 → 깜빡이면 그 자리가 비어 있음 → 계산대 카메라에 서 있음 → 바로 앞에서 허리 숙여 내려다보며 씨익 더 웃음 (12/22 정웅: 얼굴은 비틀리지 않고 웃음만 커짐. 힉스필드 영상) → 추격 */
     async wakeScene(){ busy = true; rm.st = 'off'; document.body.classList.add('talking'); $('prompt').style.display = 'none'; $('list').style.display = 'none'; hint('');
       const dark = on => cv.style.filter = on ? 'brightness(0)' : 'grayscale(.9) contrast(1.35) brightness(.85)', cut = async (ms, fn) => { dark(true); noise(.2, .5, 240); fn(); await sleep(ms); dark(false); noise(.08, .3, 2600); };
       const cam3 = (label, p, t) => { S.shot = c => { c.position.set(...p); c.lookAt(...t); }; $('cctv').textContent = label; $('cctv').style.display = 'block'; };
@@ -897,10 +897,8 @@ SP.mart = (g, opt) => {
       for(let i = 0; i < 3; i++){ tone(58, .2, 'sine', .25); tone(50, .22, 'sine', .2, .17); await sleep(560); }
       const fv = $('face'); fv.currentTime = 0;
       const played = await Promise.race([fv.play().then(() => true, () => false), sleep(1500)]);   // 영상을 못 트는 기기·느린 망이면 이 컷만 건너뜀
-      if(played){ fv.style.display = 'block'; tone(41, 3.6, 'sine', .22); tone(43.5, 3.6, 'sine', .16);
-        for(let i = 0; i < 9; i++) setTimeout(() => noise(.07, .1 + i * .05, 900 + i * 160), 1400 + 2100 * Math.sqrt(i / 9));   // 비틀릴수록 잦아지는 삐걱
-        setTimeout(() => { tone(98, .8, 'sawtooth', .09); tone(104, .8, 'sawtooth', .09); }, 2700);
-        await sleep(3600); }
+      if(played){ fv.style.display = 'block'; tone(41, 4, 'sine', .22); tone(43.5, 4, 'sine', .16);   // 거의 조용하게, 낮은 울림만
+        await sleep(3950); }
       fv.style.display = 'none'; fv.pause(); noise(.3, .6, 200); await sleep(700);
       me.pitch = 0; RM.m.position.set(rm.x, 0, rm.z); cv.style.filter = S.css; S.hud(); document.body.classList.remove('talking');
       rm.st = 'patrol'; rm.goal = null; rm.menace = 0; S.paT = -1e9; jingle(true); busy = false; await sleep(100); cv.style.transition = ''; },
