@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>낙원 서비스 — 3장</title>
 <meta name="claude:search" content="낙원 서비스 3장. 서커스에서 도망쳐 구름 위 복도, 낙원마트, 달 위 놀이터, 허름한 예식장을 지나는 1인칭 디지털 호러.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&family=Nanum+Myeongjo:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&family=Do+Hyeon&family=Black+Han+Sans&family=Nanum+Pen+Script&family=Nanum+Myeongjo:wght@400;700;800&display=swap">
 <style>
   /* 3장 본편 (12/19~). ch3.html = 공간 후보 상자(그대로 둠), 이 파일 = 이야기가 있는 3장.
      폰 (12/19 정웅: 폰 가로 화면에 배치가 안 맞음, 패드 기준이라) → 모든 크기를 화면 '짧은 변' 기준(vmin)으로, 노치·주소창 여백(safe-area) 반영 */
@@ -30,6 +30,8 @@
   #booth{position:absolute;inset:0;pointer-events:none;z-index:2;opacity:0;transition:opacity .4s;background:linear-gradient(90deg,#0a0a12 0 38%,rgba(10,10,18,.35) 46% 54%,#0a0a12 62%)}
   /* 너무 많이 잡힘: 관객이 되는 순간 */
   #aud{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity 1.2s;background:radial-gradient(ellipse at center,rgba(255,220,200,.15),rgba(90,0,10,.85))}
+  /* 단장이 깨어나는 장면: 매장 감시 카메라 화면 글자 */
+  #cctv{position:absolute;z-index:5;left:calc(4% + var(--sa-l));top:6%;display:none;color:#fff;font:clamp(14px,4vmin,20px) monospace;text-shadow:0 0 4px #000}
   /* 장보기 목록 (마트) */
   #list{position:absolute;z-index:5;left:calc(2% + var(--sa-l));top:3%;display:none;background:rgba(255,251,232,.9);color:#3a2e20;border-radius:6px;padding:6px 12px;font-size:clamp(12px,3vmin,15px);line-height:1.5;transform:rotate(-1.5deg)}
   #list .got{text-decoration:line-through;opacity:.55}
@@ -66,7 +68,7 @@
 <div id="rot">
   <canvas id="gl"></canvas><canvas id="gl2"></canvas>
   <div id="vig"></div><div id="grain"></div><div id="edge"></div><div id="red"></div><div id="booth"></div><div id="aud"></div><div id="fade"></div>
-  <div class="ui" id="hint"></div><div id="list"></div>
+  <div class="ui" id="hint"></div><div id="list"></div><div id="cctv">CAM 03 · 시식 코너</div>
   <div class="ui" id="help">W·S 앞뒤 · A·D 돌기 · 끌어서 둘러보기<br>E 열기·살펴보기 · 스페이스 대사 넘기기</div>
   <div class="ui" id="prompt"></div>
   <div class="ui" id="pad"><span></span><button data-k="f">▲</button><span></span><button data-k="l">◀</button><button data-k="b">▼</button><button data-k="r">▶</button></div>
@@ -379,14 +381,14 @@ const TOP = 16, GOAL = 5;
 // 12/19 둘째 체험: 12층에서 이상을 못 찾음 → 그림자 방향(sun)·음악 속도(music)·화분 기울기(plant)·카펫 위 발자국(footprints)은 기준이 될 조형이 없어 안 보임. 조형 보강 전까지 뺌
 // 12/20 정웅: 조각상(절규·기괴한 웃음·모양 이상) · 광고판(내용이 섬뜩해짐) · 걸을수록 빨개지고 음악 느려짐 · 창밖 천사 추가, 문 두드림(knock)
 const ANOMS = ['portrait', 'mannequin', 'tent', 'doorOpen', 'knock', 'lightsOut', 'chair', 'rm', 'statue', 'ad', 'redSlow', 'angel'];
-let lastAnom = null, calm = 0;   // calm: 이상 없는 바퀴가 연달아 몇 번 나왔나
+let bag = [], calm = 0;   // bag: 아직 안 나온 이상들. 12/22 정웅이 천사를 한 번도 못 봄 → 다 나올 때까지 같은 이상은 다시 안 나옴
+// calm: 이상 없는 바퀴가 연달아 몇 번 나왔나
 SP.cloud = (g, opt) => {
   const hw = 3, L = 60, H = 3.2, streak = opt.streak || 0, FLOOR = TOP - streak, keyLap = streak >= GOAL;
   // 이번 바퀴의 이상: 처음 들어온 바퀴·마지막 바퀴는 없음, 그 밖엔 60% 확률로 하나 (직전과 같은 건 피함)
   // 12/20 정웅: 정상 바퀴가 두 번 연달아 나오면 다음 바퀴는 반드시 이상 (첫 바퀴도 정상 한 번으로 셈)
   let anom = opt.anom ?? null;
-  if(opt.anom === undefined && !opt.first && !keyLap && (calm >= 2 || Math.random() < .6)){ const pool = ANOMS.filter(a => a !== lastAnom); anom = pool[Math.random() * pool.length | 0]; }
-  if(anom) lastAnom = anom;
+  if(opt.anom === undefined && !opt.first && !keyLap && (calm >= 2 || Math.random() < .6)){ if(!bag.length) bag = ANOMS.slice(); anom = bag.splice(Math.random() * bag.length | 0, 1)[0]; }
   if(!keyLap) calm = anom ? 0 : calm + 1;
   const A = n => anom === n;
   plane(g, 2 * hw, L, std({map: tex('img/ch3-sky-carpet.png', 2 * hw / 2.2, L / 2.2), color: 0xd8d0c8, roughness: 1}), 0, 0, -L / 2, 0, -Math.PI / 2);
@@ -424,10 +426,17 @@ SP.cloud = (g, opt) => {
     if(A('doorOpen') && z === -21){ plane(g, 1.0, 2.1, new THREE.MeshBasicMaterial({color: 0x050403}), hw - .01, 1.05, z, -Math.PI / 2); const d = box(g, .06, 2.1, 1.0, doorM, hw - .03, 1.05, z); d.geometry.translate(0, 0, .5); d.position.z = z - .5; d.rotation.y = .5; dOpen = d; }
     else { const d = box(g, .06, 2.1, 1.0, doorM, hw - .03, 1.05, z); if(A('knock') && z === -33) dKnock = d; }
     plane(g, .34, .14, plate(`${FLOOR}${String((-z - 9) / 12 * 2 + 3).padStart(2, '0')}`, 128, 52), hw - .02, 2.35, z, -Math.PI / 2); }
-  if(dKnock){ const lm = new THREE.MeshBasicMaterial({transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, map: ctex(64, 128, (x, w, h) => { const gr = x.createLinearGradient(w, 0, 0, 0); gr.addColorStop(0, 'rgba(255,190,110,.95)'); gr.addColorStop(1, 'rgba(255,170,90,0)'); x.fillStyle = gr; x.fillRect(0, 0, w, h); })});
-    plane(g, 1.1, 1.0, lm, hw - .6, .012, -33, 0, -Math.PI / 2);   // 문 밑으로 바닥에 번지는 불빛 (벽 쪽이 밝음)
-    { const kl = new THREE.PointLight(0xffb070, 1.6, 3.2, 2); kl.position.set(hw - .25, .12, -33); g.add(kl); }
-    shade = plane(g, .5, .22, new THREE.MeshBasicMaterial({color: 0x000000, transparent: true, opacity: .55, depthWrite: false}), hw - .32, .014, -33, 0, -Math.PI / 2); }
+  // 12/22 정웅: 네모난 빛과 네모 그림자라 뭔지 모르겠음 → 문틈의 가는 빛줄기 + 가장자리가 풀린 빛 + 문 뒤에 선 사람의 두 발 그림자
+  if(dKnock){ const fx = hw - .06, soft = draw => { const t = ctex(128, 128, draw); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t; };
+    const glow = soft((x, w, h) => { const gr = x.createLinearGradient(w, 0, 0, 0); gr.addColorStop(0, 'rgba(255,190,110,.75)'); gr.addColorStop(.35, 'rgba(255,175,95,.28)'); gr.addColorStop(1, 'rgba(255,170,90,0)'); x.fillStyle = gr; x.fillRect(0, 0, w, h);
+      x.globalCompositeOperation = 'destination-in'; const m = x.createLinearGradient(0, 0, 0, h); m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(.25, '#000'); m.addColorStop(.75, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = m; x.fillRect(0, 0, w, h); });
+    plane(g, .9, 1.3, new THREE.MeshBasicMaterial({transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, map: glow}), fx - .45, .012, -33, 0, -Math.PI / 2).renderOrder = 1;
+    plane(g, .96, .035, new THREE.MeshBasicMaterial({color: 0xffdca8}), fx - .004, .018, -33, -Math.PI / 2);
+    { const kl = new THREE.PointLight(0xffb070, .6, 2.2, 2); kl.position.set(hw - .25, .12, -33); g.add(kl); }
+    const foot = soft((x, w, h) => { for(let k = 0; k < 8; k++){ const gr = x.createLinearGradient(w, 0, 0, 0); gr.addColorStop(0, 'rgba(12,6,2,.34)'); gr.addColorStop(1, 'rgba(12,6,2,0)'); x.fillStyle = gr; x.fillRect(k * 5, h * (.1 + k * .045), w, h * (.8 - k * .09)); } });
+    shade = new THREE.Group(); shade.position.z = -33; g.add(shade);
+    for(const s of [-1, 1]){ plane(shade, .7, .19, new THREE.MeshBasicMaterial({map: foot, transparent: true, depthWrite: false}), fx - .35, .014, s * .13, 0, -Math.PI / 2).renderOrder = 2;
+      plane(shade, .12, .036, new THREE.MeshBasicMaterial({color: 0x1a0e06}), fx - .007, .018, s * .13, -Math.PI / 2); } }
   // 낮은 해: 창살·기둥 그림자 (그림자 빛은 이것 하나). 이상 sun: 해가 반대편 → 그림자가 거꾸로 기욺 (어려운 것)
   const sun = new THREE.DirectionalLight(0xffc89a, 1.5); sun.position.set(-40, 14, -L / 2 + (A('sun') ? -22 : 18)); sun.target.position.set(0, 0, -L / 2); g.add(sun, sun.target);
   sun.castShadow = true; sun.shadow.mapSize.set(TOUCH ? 1024 : 2048, TOUCH ? 1024 : 2048); Object.assign(sun.shadow.camera, {left: -36, right: 36, top: 12, bottom: -12, near: 1, far: 90}); sun.shadow.bias = -.0008;
@@ -458,9 +467,9 @@ SP.cloud = (g, opt) => {
   // 화분 (이상 plant: 기울어짐) Poly Haven potted_plant_02, CC0
   gltf('potted_plant_02').then(o => { if(!o || cur.g !== g) return; o.scale.setScalar(2.2); o.position.set(hw - .5, 0, -6.4); if(A('plant')){ o.rotation.z = .28; o.rotation.x = -.12; }
     o.traverse(m => { if(m.isMesh){ m.castShadow = true; m.receiveShadow = true; } }); g.add(o); renderer.shadowMap.needsUpdate = true; });
-  // 벽 그림 (이상 portrait: 그림 속 사람이 단장)
+  // 벽 그림 (이상 portrait: 같은 그림에서 한 군데만 달라짐, 셋 중 하나. 12/22 정웅: 단장 그림으로 통째로 바뀌는 건 별로)
   { box(g, .06, 1.0, .8, std({color: 0x5a4020, metalness: .3, roughness: .5}), hw - .04, 1.65, -11.5);
-    plane(g, .64, .82, std({map: A('portrait') ? tex('img/ch2-ringmaster.png') : tex('img/ch3-portrait.jpg'), roughness: .7}), hw - .08, 1.65, -11.5, -Math.PI / 2); }
+    plane(g, .64, .82, std({map: A('portrait') ? tex(`img/ch3-portrait-${['hand', 'back', 'grin'][Math.random() * 3 | 0]}.jpg`) : tex('img/ch3-portrait.jpg'), roughness: .7}), hw - .08, 1.65, -11.5, -Math.PI / 2); }
   // 조각상: 유리벽 쪽, 들어오는 쪽을 봄. 이상 statue: 절규 / 고개 꺾고 기괴하게 웃음 / 몸을 내밀어 나에게 손 뻗음 중 하나
   // (12/20 정웅: 웃음을 더 기괴하게, 자세도 다르게 → '몸이 늘어남'은 뺌)
   // 판 그림이지만 2장 사람들처럼 늘 나를 향해 돎 (12/20 정웅) → 옆에서 봐도 납작해 보이지 않음
@@ -488,7 +497,7 @@ SP.cloud = (g, opt) => {
   // 이상 angel: 창밖 구름 위에 날개와 눈 달린 바퀴 모양의 천사 (배경 지운 PNG, 12/20 정웅: 주변 사각형 지움·선명하게)
   let angel = null;
   if(A('angel')){ angel = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshBasicMaterial({map: tex('img/ch3-sky-angel.png'), transparent: true, alphaTest: .3, depthWrite: false, fog: false, toneMapped: false}));
-    angel.position.set(-45, 5, -80); g.add(angel); }   // 걸어가는 방향 왼쪽 앞 대각선 (옆에 두면 안 보고 지나침)
+    angel.position.set(-66, 5, -76); g.add(angel); }   // 걸어가는 방향 왼쪽 앞 대각선 (옆에 두면 안 보고 지나침). 12/22: 시작 자리에서 첫 기둥에 가려져 있어서 더 왼쪽으로
   // 이상 tent: 구름 바다 위에 서커스 천막이 떠 있음
   if(A('tent')){ const tg = new THREE.Group(); tg.position.set(-110, -14, -46); g.add(tg); const st = ctex(256, 32, (x, w, h) => { for(let i = 0; i < 16; i++){ x.fillStyle = i % 2 ? '#a2262c' : '#efe2c8'; x.fillRect(i * 16, 0, 17, h); } });
     const wall = new THREE.Mesh(new THREE.CylinderGeometry(16, 16, 9, 32), new THREE.MeshBasicMaterial({map: st, fog: false, color: 0xd8b8a8})); tg.add(wall);
@@ -541,7 +550,8 @@ SP.cloud = (g, opt) => {
         if(dOpen.t0 && performance.now() - dOpen.t0 > 800 && dOpen.rotation.y > 0){ dOpen.rotation.y = Math.max(0, dOpen.rotation.y - dt * 7);
           if(dOpen.rotation.y === 0){ noise(.4, .8, 150); noise(.18, .5, 700); tone(55, .5, 'sine', .12); flick(); } } }
       // knock: 문 밑 그림자가 서성임, 4.5m 안이면 2.4초마다 세 번 세게 두드리고 문이 떨림
-      if(shade){ const now = performance.now(); if(!(S.shake > 0)) shade.position.z = -33 + Math.sin(now / 700) * .32;
+      if(shade){ const now = performance.now(); const nearK = Math.abs(me.z + 33) < 4.5, tz = nearK ? Math.max(-.26, Math.min(.26, me.z + 33)) : Math.sin(now / 1100) * .26;   // 멀 땐 서성이다가, 가까이 가면 내 앞으로 따라와 섬
+        shade.position.z += (-33 + tz - shade.position.z) * Math.min(1, dt * 2.5);
         if(Math.abs(me.z + 33) < 4.5){ S.kt = (S.kt ?? .3) - dt; if(S.kt <= 0){ S.kt = 2.4; S.shake = .6; [0, .17, .34].forEach(d => setTimeout(() => cur.g === g && noise(.08, .65, 210), d * 1000)); } }
         S.shake = Math.max(0, (S.shake || 0) - dt); dKnock.position.x = hw - .03 + (S.shake > 0 ? (Math.random() - .5) * .012 : 0); }
       if(A('rm') && RM.m){ if(!RM.chase && me.z < -18){ RM.chase = true; RM.v = 2.5; } chaseTick(dt, () => S.caught()); } },
@@ -567,7 +577,7 @@ function maskTex(){ return ctex(128, 128, (x, w, h) => { x.fillStyle = '#efe9e0'
    공간: 한 층, 넓게, 여러 통로가 뚫린 미로 (12/11 정웅 결정). 구역 = 계산대·푸드코트·시식·진열대 미로·놀이방·장난감(카드 오락기)·피자.
    그림: 정웅 참조 사진 6장(design/refs/v4-ch3-mart) 무드로 힉스필드 7장 (img/mart-*.jpg).
    단장 = 두 두뇌(에일리언 아이솔레이션식): 감독(내 위치를 알지만 '근처'로만 보냄 + 오래 붙으면 물러나게) + 단장(눈·귀, 놓치면 마지막 본 곳).
-   처음엔 시식 코너 판매원 마네킹들 사이에 가만히 서 있다가, 내가 안 볼 때 사라짐 (12/11 정웅: 가만히 있다 갑자기 움직이면 무서울 듯).
+   처음엔 시식 코너 판매원 마네킹들 사이에 가만히 서 있다가, 첫 물건을 집으면(또는 메모 뒤 30초) 깨어나는 장면 → 추격 (wakeScene).
    숨는 곳 3 (끝까지 안전). 방송 = 단장이 가는 구역을 알려 주는 정보(게임에 쓰임). */
 const MX0 = -32, MX1 = 32, MZ0 = -48, MZ1 = 0, MH = 8;   // 12/19 정웅 3번 그림: 천장 높게(노출 천장)
 const inR = (x, z, r) => x > r[0] && x < r[2] && z > r[1] && z < r[3];
@@ -594,21 +604,43 @@ SP.mart = (g, opt) => {
   /** 진열대 위 박스 재고 (비닐 씌운 골판지) */
   const stockT = img('mart-stock.jpg');
   const stock = (x, z, w, d, rot = false) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 1.0, d), std({map: stockT, roughness: .8})); m.position.set(x, 2.95, z); if(rot) m.rotation.y = Math.PI / 2; g.add(m); };
-  /** 대특가 현수막 (빨강·노랑 번개, 앞뒤 두 장) */
-  const banT = ctex(1024, 288, (c, w, h) => { c.fillStyle = '#e02a24'; c.fillRect(0, 0, w, h); c.fillStyle = '#ffd31a'; c.beginPath(); c.moveTo(w * .36, 0); c.lineTo(w * .62, 0); c.lineTo(w * .52, h * .45); c.lineTo(w * .66, h * .45); c.lineTo(w * .38, h); c.lineTo(w * .46, h * .55); c.lineTo(w * .32, h * .55); c.fill();
-    c.fillStyle = '#fff'; c.fillRect(0, 0, w, 10); c.fillRect(0, h - 10, w, 10); c.textAlign = 'center'; c.font = 'bold 84px "Jua",sans-serif';
-    c.fillStyle = '#fff'; c.fillText('대특가', w * .16, h * .42); c.fillText('세일', w * .16, h * .78); c.fillText('행사', w * .84, h * .42); c.fillText('매장', w * .84, h * .78);
-    c.fillStyle = '#d0201a'; c.font = 'bold 96px "Jua",sans-serif'; c.fillText('초특가', w * .5, h * .62); });
-  const banner = (x, z, w = 6, ry = 0) => { for(const back of [0, 1]){ const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * .28), new THREE.MeshBasicMaterial({map: banT})); m.position.set(x, 5.4, z); m.rotation.y = ry + back * Math.PI; g.add(m); }
-    for(const s2 of [-1, 1]) box(g, .02, MH - 5.4 - w * .14, .02, std({color: 0x222222}), x + s2 * w * .45 * Math.cos(ry), (MH + 5.4 + w * .14) / 2, z - s2 * w * .45 * Math.sin(ry)); };
-  /** 곤돌라 끝 POP 판 (아이 눈높이에 딱 보이는 노란 판) */
-  const popT = ctex(256, 128, (c, w, h) => { c.fillStyle = '#ffd31a'; c.fillRect(0, 0, w, h); c.fillStyle = '#e02a24'; c.fillRect(0, 0, w, 30); c.fillStyle = '#fff'; c.font = 'bold 24px sans-serif'; c.textAlign = 'center'; c.fillText('★ 오늘만 ★', w / 2, 23);
-    c.fillStyle = '#d0201a'; c.font = 'bold 50px "Jua",sans-serif'; c.fillText('초특가상품', w / 2, 92); });
-  /** 걸린 표지 (구역 이름): 힉스필드 간판 그림 (12/19 정웅: 캔버스 글자판은 싸 보임), 그림 없는 건 캔버스 */
-  const SIGN = {'계산대': 'pay', '푸드코트': 'food', '시식 코너': 'taste', '과자 · 라면': 'snack', '생활용품': 'living', '피자 · 즉석 코너': 'pizza', '어린이 놀이방': 'play', '완구 · 오락': 'toys', '신선 · 유제품': 'fresh'};
-  const hang = (txt, x, z, col = '#d62828', ry = 0) => { const k = SIGN[txt], W = k ? 3.4 : 3.2, H = k ? 1.46 : .8;
-    const t = k ? img('sign-' + k + '.jpg') : ctex(512, 128, (c, w, h) => { c.fillStyle = col; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.font = 'bold 66px "Jua",sans-serif'; c.textAlign = 'center'; c.fillText(txt, w / 2, 88); });
-    for(const back of [0, 1]){ const m = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({map: t, color: 0xe8e0d0})); m.position.set(x, 4.5, z); m.rotation.y = ry + back * Math.PI; g.add(m); }   // 앞뒤 두 장 (한 장 양면이면 뒤에서 글자가 거꾸로)
+  /** 글꼴이 다 받아진 뒤 한 번 더 그리는 캔버스 질감 */
+  const ftex = (w, h, font, txt, draw) => { const t = ctex(w, h, draw); if(document.fonts) document.fonts.load(font, txt).then(() => { if(cur.g !== g) return; const x = t.image.getContext('2d'); x.clearRect(0, 0, w, h); draw(x, w, h); t.needsUpdate = true; }).catch(() => {}); return t; };
+  // 간판 (12/22 정웅: 생성 이미지 간판은 글씨체·모양이 AI 티) → 참조 사진(m1 가게 이마 간판, m2 놀이방 물결 판, m4 알약 모양 등)처럼 종류마다 모양이 다르게 직접 그림. 글꼴은 구글 무료 글꼴(OFL)
+  /** 천 현수막 (앞뒤 두 장): 세로 주름이 있는 노란 천 */
+  const banT = ftex(1024, 288, '90px "Black Han Sans"', '고객감사 대잔치낙원마트 개점 7주년', (c, w, h) => { c.fillStyle = '#f7c91c'; c.fillRect(0, 0, w, h); c.textAlign = 'center';
+    c.fillStyle = '#1f5c3e'; c.font = '44px "Do Hyeon",sans-serif'; c.fillText('낙원마트 개점 7주년', w / 2, 74); c.fillStyle = '#cf1f1a'; c.font = '138px "Black Han Sans",sans-serif'; c.fillText('고객감사 대잔치', w / 2, 220);
+    for(let i = 0; i < 26; i++){ const x = i * 41 + (i * 17 % 23); c.fillStyle = i % 2 ? 'rgba(90,50,0,.10)' : 'rgba(255,255,255,.12)'; c.fillRect(x, 0, 12, h); } });
+  const banner = (x, z, w = 6, ry = 0) => { for(const back of [0, 1]){ const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * .28), new THREE.MeshBasicMaterial({map: banT})); m.position.set(x, 4.8, z); m.rotation.y = ry + back * Math.PI; g.add(m); }
+    for(const s2 of [-1, 1]) box(g, .02, MH - 4.8 - w * .14, .02, std({color: 0x222222}), x + s2 * w * .45 * Math.cos(ry), (MH + 4.8 + w * .14) / 2, z - s2 * w * .45 * Math.sin(ry)); };
+  /** 곤돌라 끝 가격표: 매직으로 손수 쓴 종이 (넷을 돌려 씀) */
+  const POPS = [['라면 5개들이', '1,980'], ['고구마 과자', '900'], ['참치캔 3개', '3,450'], ['새콤 젤리', '500']].map(([n, p], i) => ftex(320, 240, '60px "Nanum Pen Script"', n + p + '원오늘만!', (c, w, h) => {
+    c.fillStyle = ['#fff6a8', '#ffffff', '#ffd9e4', '#fff6a8'][i]; c.fillRect(0, 0, w, h); c.strokeStyle = '#d0201a'; c.lineWidth = 7; c.strokeRect(9, 9, w - 18, h - 18); c.textAlign = 'center';
+    c.fillStyle = '#1c2a6b'; c.font = '66px "Nanum Pen Script",cursive'; c.fillText(n, w / 2, 78); c.fillStyle = '#d0201a'; c.font = '128px "Nanum Pen Script",cursive'; c.fillText(p, w / 2 - 14, 184); c.font = '48px "Nanum Pen Script",cursive'; c.fillText('원', w - 42, 184); }));
+  let popN = 0;
+  /** 입체 글자: 뒤로 여러 겹 어둡게 깔고 앞면 */
+  const block = (c, t, x, y, front, side, d = 9) => { c.fillStyle = side; for(let k = d; k > 0; k--) c.fillText(t, x + k, y + k); c.fillStyle = front; c.fillText(t, x, y); };
+  const SIGNK = {
+    /** 가게 이마 간판: 나무판 + 하나씩 붙인 크림색 글자 */
+    wood: t => [4.2, 1.05, ftex(1024, 256, '150px "Do Hyeon"', t, (c, w, h) => { c.fillStyle = '#6e452a'; c.fillRect(0, 0, w, h); for(let y = 0; y < h; y += 3){ c.fillStyle = `rgba(${y * 7 % 5 < 2 ? '30,14,4' : '190,130,80'},${.06 + y * 13 % 7 * .02})`; c.fillRect(0, y, w, 2); }
+      c.fillStyle = 'rgba(0,0,0,.35)'; for(const y of [84, 170]) c.fillRect(0, y, w, 3); c.textAlign = 'center'; c.font = '150px "Do Hyeon",sans-serif'; block(c, t, w / 2, 180, '#fbeecb', '#2a1408'); })],
+    /** 알약 모양 간판: 연한 테 + 흰 글자 */
+    pill: (t, col) => [3.8, .9, ftex(1024, 244, '130px "Do Hyeon"', t, (c, w, h) => { const cap = (m, f) => { c.fillStyle = f; c.beginPath(); c.arc(h / 2, h / 2, h / 2 - m, Math.PI / 2, Math.PI * 1.5); c.arc(w - h / 2, h / 2, h / 2 - m, -Math.PI / 2, Math.PI / 2); c.fill(); };
+      cap(2, '#f3efdc'); cap(16, col); c.textAlign = 'center'; c.fillStyle = '#fffbe8'; c.font = '132px "Do Hyeon",sans-serif'; c.fillText(t, w / 2, 168); })],
+    /** 놀이방·완구: 물결 테 판 + 알록달록 삐뚤빼뚤한 글자 */
+    kids: (t, col) => [4, 1.56, ftex(1024, 400, '150px "Jua"', t, (c, w, h) => { const sc = (m, f) => { c.fillStyle = f; c.fillRect(44, 44, w - 88, h - 88); for(let x = 60; x <= w - 60; x += 82.2) for(const y of [52, h - 52]){ c.beginPath(); c.arc(x, y, 46 - m, 0, 7); c.fill(); } for(let y = 52; y <= h - 52; y += 74) for(const x of [52, w - 52]){ c.beginPath(); c.arc(x, y, 46 - m, 0, 7); c.fill(); } };
+      sc(0, '#ffd84a'); sc(12, col); for(let i = 0; i < 34; i++){ c.fillStyle = ['#ffd84a', '#ff8fc0', '#9be0ff'][i % 3]; c.beginPath(); c.arc(70 + i * 137 % (w - 140), 50 + i * 83 % (h - 100), 4 + i % 4 * 2, 0, 7); c.fill(); }
+      c.font = '168px "Jua",sans-serif'; c.textAlign = 'center'; c.lineJoin = 'round'; const L = [...t], ws = L.map(ch => ch === ' ' ? 50 : c.measureText(ch).width * .98); let x = w / 2 - ws.reduce((a, b) => a + b) / 2;
+      L.forEach((ch, i) => { c.save(); c.translate(x + ws[i] / 2, h / 2 + (i % 2 ? 14 : -10)); c.rotate([-.09, .07, -.04, .1][i % 4]); c.strokeStyle = '#2a1650'; c.lineWidth = 34; c.strokeText(ch, 0, 58); c.strokeStyle = '#fff'; c.lineWidth = 18; c.strokeText(ch, 0, 58); c.fillStyle = ['#ff4f5e', '#ff9a1c', '#2fae4e', '#2a86e0', '#e0489a'][i % 5]; c.fillText(ch, 0, 58); c.restore(); x += ws[i]; }); })],
+    /** 통로 안내판: 번호 + 파는 물건 목록 */
+    aisle: (no, list) => [1.9, 1.9, ftex(512, 512, '80px "Do Hyeon"', no + list.join(''), (c, w, h) => { c.fillStyle = '#f6f2e2'; c.fillRect(0, 0, w, h); c.fillStyle = '#1f5c3e'; c.fillRect(0, 0, w, 178); c.fillStyle = '#f7c91c'; c.fillRect(0, 178, w, 12); c.textAlign = 'center'; c.font = '170px "Do Hyeon",sans-serif'; c.fillText(no, w / 2, 150);
+      c.fillStyle = '#23302a'; c.font = '78px "Do Hyeon",sans-serif'; list.forEach((t, i) => c.fillText(t, w / 2, 278 + i * 94)); })]};
+  const SIGN = {'계산대': ['pill', '#1f5c3e'], '푸드코트': ['wood'], '시식 코너': ['pill', '#b8322a'], '과자 · 라면': ['aisle', '12', ['라면', '과자', '통조림']], '생활용품': ['aisle', '14', ['휴지', '세제', '주방용품']],
+    '피자 · 즉석 코너': ['wood'], '어린이 놀이방': ['kids', '#6b3fa0'], '완구 · 오락': ['kids', '#1f7f9c'], '신선 · 유제품': ['pill', '#4c9a3a'], '♥ 행복한 가격 낙원마트 ♥': ['pill', '#b8322a']};
+  /** 걸린 표지: 앞뒤 두 장(한 장 양면이면 뒤에서 글자가 거꾸로) + 네모난 판은 두께 */
+  const hang = (txt, x, z) => { const [k, ...a] = SIGN[txt], [W, H, t] = k === 'aisle' ? SIGNK.aisle(...a) : SIGNK[k](txt, ...a);
+    for(const b of [0, 1]){ const m = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({map: t, color: 0xe8e0d0, transparent: true, alphaTest: .5})); m.position.set(x, 4.5, z + (b ? -.07 : .07)); m.rotation.y = b * Math.PI; g.add(m); }
+    if(k === 'wood' || k === 'aisle') box(g, W, H, .13, std({color: k === 'wood' ? 0x3a2214 : 0xb8b4a4}), x, 4.5, z);
     for(const s2 of [-1, 1]) box(g, .02, MH - 4.5 - H / 2, .02, std({color: 0x222222}), x + s2 * W * .4, (MH + 4.5 + H / 2) / 2, z); };
   // ── 입구 · 자동문 · 계산대 · 출구 셔터 ──
   const metalM = std({color: 0xb8bcc4, metalness: .6, roughness: .35}), darkM = std({color: 0x3a3c42, roughness: .7});
@@ -625,7 +657,7 @@ SP.mart = (g, opt) => {
   const exitSign = plane(g, 2.6, .5, new THREE.MeshBasicMaterial({map: ctex(320, 64, (c, w, h) => { c.fillStyle = '#2bb673'; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.font = 'bold 36px sans-serif'; c.textAlign = 'center'; c.fillText('출  구', w / 2, 46); })}), 26, 3.2, -.35, Math.PI);   // 12/20: 셔터(z -.2)보다 앞에 둬서 셔터가 올라가도 안 가려지게
   // 12/20 정웅: 계산 뒤 셔터가 올라가면 뒤가 그냥 벽이라 출구가 사라져 보였음 → 셔터 뒤에 밤 유리 자동문
   plane(g, 3.9, 2.8, new THREE.MeshBasicMaterial({map: ctex(256, 184, (c, w, h) => { c.fillStyle = '#0c1424'; c.fillRect(0, 0, w, h); c.fillStyle = '#1d2c48'; c.fillRect(0, h * .62, w, h * .38); c.fillStyle = '#ffd98a'; c.fillRect(w * .2, h * .5, 10, 6); c.fillRect(w * .7, h * .45, 14, 6); c.strokeStyle = '#9aa0a8'; c.lineWidth = 8; c.strokeRect(4, 4, w - 8, h - 8); c.beginPath(); c.moveTo(w / 2, 0); c.lineTo(w / 2, h); c.stroke(); })}), 26, 1.4, -.06, Math.PI);
-  hang('계산대', 0, -9.5); hang('♥ 행복한 가격 낙원마트 ♥', 0, -3, '#e8392a');
+  hang('계산대', 2.75, -9.5); hang('♥ 행복한 가격 낙원마트 ♥', 0, -3);
   // 카트 줄 + 메모가 든 카트 (입구 옆)
   const cartM = std({color: 0xc8ccd2, metalness: .7, roughness: .4, map: ctex(64, 64, (x, w, h) => { x.clearRect(0, 0, w, h); x.strokeStyle = '#ccd'; x.lineWidth = 3; for(let i = 0; i <= 64; i += 10){ x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 64); x.stroke(); x.beginPath(); x.moveTo(0, i); x.lineTo(64, i); x.stroke(); } }), transparent: true, alphaTest: .3, side: THREE.DoubleSide});
   // 카트 = 블렌더로 짠 철망 카트 (models/cart.json = glTF 한 파일, 아티팩트가 .glb를 못 내보내서. 12/19 tools/blender_cart.py). 못 불러오면 예전 네모 카트
@@ -636,8 +668,10 @@ SP.mart = (g, opt) => {
     for(const [wx, wz] of [[-.22, -.35], [.22, -.35], [-.22, .35], [.22, .35]]){ const w = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, .04, 8), darkM); w.rotation.z = Math.PI / 2; w.position.set(wx, .06, wz); c.add(w); } return c; };
   for(let r = 0; r < 2; r++) for(let i = 0; i < 7; i++){ const c = cart(); c.position.set(-8.5 - r * .9, 0, -1.6 - i * .42); c.rotation.y = Math.PI / 2; g.add(c); }
   ob(-9, -2.9, 2.4, 3.2, .1);
-  const memoCart = cart(); memoCart.position.set(-3, 0, -3); memoCart.rotation.y = .5; g.add(memoCart); ob(-3, -3, .7, .9, .05);
-  const memo = plane(g, .16, .2, std({color: 0xfffbe8, emissive: 0x332e22}), -3.05, 1.06, -2.85, 0, -Math.PI / 2); memo.rotation.z = .4;
+  // 12/22 정웅: 메모를 못 보고 지나침 → 시작하면 바로 앞을 막고 선 카트 손잡이에 메모. 그래도 돌아서 지나가면 계산대를 넘는 순간 저절로 읽음 (tick)
+  const memoCart = cart(); memoCart.position.set(0, 0, -4); g.add(memoCart); ob(0, -4, .7, .9, .05);
+  const memo = plane(g, .3, .38, new THREE.MeshBasicMaterial({map: ftex(240, 304, '40px "Nanum Pen Script"', '장 볼 거라면식권신발체육복', (c, w, h) => { c.fillStyle = '#fffbe6'; c.fillRect(0, 0, w, h); c.strokeStyle = '#b9cfe4'; c.lineWidth = 2; for(let y = 84; y < h; y += 44){ c.beginPath(); c.moveTo(12, y); c.lineTo(w - 12, y); c.stroke(); }
+    c.fillStyle = '#2a2a3a'; c.font = '54px "Nanum Pen Script",cursive'; c.fillText('장 볼 거', 24, 60); c.font = '44px "Nanum Pen Script",cursive'; ['라면', '식권', '신발', '체육복'].forEach((t, i) => c.fillText('- ' + t, 30, 122 + i * 44)); }), side: THREE.DoubleSide}), 0, 1.25, -3.45, 0, -.25);
   // ── 푸드코트 (왼쪽 앞) ──
   const steel = std({color: 0xc4c6c8, metalness: .6, roughness: .3});
   const tileT = ctex(128, 128, (c, w, h) => { c.fillStyle = '#f1ede4'; c.fillRect(0, 0, w, h); c.strokeStyle = '#cfc8b8'; c.lineWidth = 3; for(let i = 0; i <= w; i += 32){ c.beginPath(); c.moveTo(i, 0); c.lineTo(i, h); c.stroke(); c.beginPath(); c.moveTo(0, i); c.lineTo(w, i); c.stroke(); } }, 8, 4);
@@ -652,7 +686,7 @@ SP.mart = (g, opt) => {
     box(g, 2.4, .7, L + .3, std({color: col, roughness: .6}), X(1.2), 4.95, z); plane(g, L + .3, .7, std({color: col, roughness: .6}), X(2.41), 4.95, z, ry);   // 차양
     ob(X(1.05), z, 2.3, L); };
   stall(-1, -17, 'menu-food.jpg', 0xe08a1c);
-  hang('푸드코트', -22, -10.5, '#e08a1c');
+  hang('푸드코트', -22, -10.5);
   const chairCol = [0x9bbf3a, 0xf2b41c];
   for(const tx of [-26, -21.5]) for(const tz of [-13.5, -17.5, -21.5]){ box(g, 1.2, .05, .8, std({color: 0xe8dcc4, roughness: .5}), tx, .74, tz); box(g, .08, .72, .08, metalM, tx, .36, tz); ob(tx, tz, 1.2, .8, .15);
     for(const s of [-1, 1]){ const c = new THREE.Group(); c.position.set(tx, 0, tz + s * .75); c.rotation.y = s > 0 ? 0 : Math.PI + (Math.random() - .5) * .5; g.add(c); const m = std({color: chairCol[(Math.random() * 2) | 0], roughness: .5});
@@ -674,11 +708,11 @@ SP.mart = (g, opt) => {
     const hd = new THREE.Mesh(new THREE.BoxGeometry(len, .35, 1.0), new THREE.MeshBasicMaterial({color: 0xf4f8ff})); hd.position.set(x, 2.68, z); hd.rotation.y = ry; g.add(hd);
     Math.abs(Math.sin(ry)) > .5 ? ob(x, z, .9, len, .3) : ob(x, z, len, .9, .3); };
   fridge(0, MZ0 + .45, 31, 0); fridge(MX1 - .45, -14.5, 8, -Math.PI / 2); fridge(MX1 - .45, -33.5, 6, -Math.PI / 2);
-  hang('신선 · 유제품', 0, -45, '#2f6b4a');
+  hang('신선 · 유제품', 0, -45);
   // 오른쪽 가운데 생활용품 곤돌라 (빈 바닥 채움, 피자 앞은 비움)
-  hang('피자 · 즉석 코너', 27, -19.5, '#c0262c');
+  hang('피자 · 즉석 코너', 27, -19.5);
   // ── 시식 코너 (오른쪽 앞): 빨간 천 매대 3 + 앞치마 마네킹 판매원 (단장이 처음 이 사이에 서 있음) ──
-  hang('시식 코너', 22, -10.5, '#c0262c');
+  hang('시식 코너', 22, -10.5);
   const STAFF = [];
   const mannequin = (x, z, ry) => { const p = new THREE.Group(); p.position.set(x, 0, z); p.rotation.y = ry; g.add(p); const skin = std({color: 0xe9e1d6, roughness: .35});
     const leg = new THREE.Mesh(new THREE.CylinderGeometry(.13, .11, .9, 8), std({color: 0x2a2630})); leg.position.y = .45; p.add(leg);
@@ -695,7 +729,7 @@ SP.mart = (g, opt) => {
     const sm = std({map: t, roughness: .7}), fm = std({color: 0xdedad0, roughness: .6});
     const m = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.4, len), [sm, sm, fm, fm, fm, fm]); m.position.set(x, 1.2, z); if(rot) m.rotation.y = Math.PI / 2; g.add(m);
     rot ? stock(x, z, len, 1.1) : stock(x, z, 1.1, len);
-    for(const e of [-1, 1]){ const pm = new THREE.MeshBasicMaterial({map: popT}); const p = new THREE.Mesh(new THREE.PlaneGeometry(1.0, .5), pm);
+    for(const e of [-1, 1]){ const pm = new THREE.MeshBasicMaterial({map: POPS[((popN += 3) >> 1) % 4], color: 0xf0e8d8}); const p = new THREE.Mesh(new THREE.PlaneGeometry(.88, .66), pm);
       if(rot){ p.position.set(x + e * (len / 2 + .01), 1.0, z); p.rotation.y = e * Math.PI / 2; } else { p.position.set(x, 1.0, z + e * (len / 2 + .01)); p.rotation.y = e > 0 ? 0 : Math.PI; } g.add(p); }
     rot ? ob(x, z, len, 1.1, .3) : ob(x, z, 1.1, len, .3); };
   // 세로 줄 6개 × 마디 3개, 몇 마디는 비워서 고리를 만듦
@@ -703,7 +737,7 @@ SP.mart = (g, opt) => {
   GX.forEach(x => GZ.forEach(([z, l], k) => { if(!GAP.has(x + ',' + k)) gondola(x, z, l); }));
   gondola(-2, -40.5, 8, true); gondola(8, -40.5, 6, true);
   gondola(17, -24, 7); gondola(21, -26, 6); gondola(16, -33.5, 5, true);
-  hang('과자 · 라면', -5, -11, '#d62828'); hang('생활용품', 7, -11, '#2a62c9');
+  hang('과자 · 라면', -5, -11); hang('생활용품', 7, -11);
   // 대특가 현수막: 통로마다 같은 것이 겹겹이 (끝없이 반복되는 느낌 = 리미널)
   for(const [x, z] of [[-1, -13], [-1, -21], [-1, -29], [-1, -37], [7, -19], [7, -31], [-9, -25], [19, -29]]) banner(x, z);
   // 마스코트 입간판 (햄스터): 내가 안 볼 때 나를 향해 돌아서 있음
@@ -716,7 +750,7 @@ SP.mart = (g, opt) => {
   ob(-28.1, -37, 6, .1, .2); ob(-20.1, -37, 5.8, .1, .2);
   const matT = ctex(128, 128, (c, w, h) => { const cs = ['#e9c84a', '#5aa0d8', '#e88aa8', '#7cc46a']; for(let i = 0; i < 2; i++) for(let j = 0; j < 2; j++){ c.fillStyle = cs[i * 2 + j]; c.fillRect(i * 64, j * 64, 64, 64); } c.strokeStyle = 'rgba(0,0,0,.18)'; c.lineWidth = 2; c.strokeRect(0, 0, 64, 64); c.strokeRect(64, 64, 64, 64); }, 11, 8.5);
   plane(g, 14.5, 11, std({map: matT, roughness: .9}), -24.4, .005, -42.5, 0, -Math.PI / 2);   // 퍼즐 매트 바닥 (12/20)
-  hang('어린이 놀이방', -24, -36.5, '#3a9a48');
+  hang('어린이 놀이방', -24, -36.5);
   // 놀이방 실제 소품 (사진 무대 앞): 빨강·노랑·초록 기둥 + 아치 들보, 울타리 난간, 미끄럼틀, 볼풀
   for(const [x, c] of [[-30.5, 0], [-25.4, 1], [-22.6, 2], [-17.5, 3]]){ box(g, .35, 3.4, .35, fenceM[c], x, 1.7, -37); ob(x, -37, .35, .35, .1); }
   box(g, 13.4, .35, .3, std({color: 0xc89a5a, roughness: .7}), -24, 3.4, -37);
@@ -738,7 +772,7 @@ SP.mart = (g, opt) => {
   const arcadeT = new THREE.TextureLoader().load('img/mart-arcade.png'); arcadeT.encoding = THREE.sRGBEncoding;
   const arc = plane(g, 1.4, 1.87, new THREE.MeshStandardMaterial({map: arcadeT, transparent: true, alphaTest: .5, roughness: .6, side: THREE.DoubleSide}), 29, .935, -38, -Math.PI / 2);
   box(g, .7, 1.8, .9, std({color: 0xe8722a}), 29.45, .9, -38); ob(29.3, -38, .9, 1, .15);
-  hang('완구 · 오락', 24, -33, '#2a62c9');
+  hang('완구 · 오락', 24, -33);
   // ── 숨는 곳 3: 스티커 사진기(계산대 옆) · 놀이방 미끄럼틀 집 · 장난감 코너 사진 부스 ──
   const booth = (x, z, face, col, label) => { const b = new THREE.Group(); b.position.set(x, 0, z); b.rotation.y = face; g.add(b);
     const pm = std({color: col, roughness: .6}); box(b, 1.6, 2.3, .08, pm, 0, 1.15, -.8); box(b, .08, 2.3, 1.6, pm, -.8, 1.15, 0); box(b, .08, 2.3, 1.6, pm, .8, 1.15, 0); box(b, 1.68, .1, 1.68, pm, 0, 2.3, 0);
@@ -749,14 +783,30 @@ SP.mart = (g, opt) => {
   // ── 물건 4개 (메모를 읽어야 집을 수 있음) ──
   const ITEMS = [
     {id: 'ramen', name: '라면', x: -1, z: -28.8, y: .3, make: () => { const m = new THREE.Group(); for(let i = 0; i < 3; i++) for(let j = 0; j < 2; j++){ const b = box(m, .45, .12, .3, std({map: img('mart-shelf.jpg'), roughness: .6}), 0, .06 + i * .13, j * .32 - .16); b.material.map.repeat.set(.1, .1); b.material.map.offset.set(.05 + j * .3, .45); } return m; }},
-    {id: 'ticket', name: '식권', x: -26, z: -21.5, y: .78, make: () => { const m = new THREE.Group(); const p = plane(m, .16, .08, std({color: 0xffd84a, emissive: 0x3a3000}), 0, .01, 0, 0, -Math.PI / 2); return m; }},
-    {id: 'shoe', name: '신발', x: -26, z: -39.8, y: 0, make: () => { const m = new THREE.Group(); box(m, .1, .07, .2, std({color: 0xff5fa2}), 0, .035, 0); box(m, .1, .05, .08, std({color: 0xffffff}), 0, .09, -.05); return m; }},
+    // 12/22 정웅: 식권·신발·체육복이 잘 안 보임 → 크게, 세워서, 눈높이로 + 물건마다 반짝임
+    {id: 'ticket', name: '식권', x: -26, z: -21.5, y: .77, flat: true, make: () => { const m = new THREE.Group(); box(m, .46, .04, .16, std({color: 0x3a3c42}), 0, .02, 0);
+      plane(m, .44, .26, new THREE.MeshBasicMaterial({side: THREE.DoubleSide, map: ftex(352, 208, '90px "Do Hyeon"', '식권낙원마트 푸드코트3,000원', (c, w, h) => { c.fillStyle = '#ffd23a'; c.fillRect(0, 0, w, h); c.strokeStyle = '#b8322a'; c.lineWidth = 8; c.strokeRect(12, 12, w - 24, h - 24); c.setLineDash([9, 8]); c.lineWidth = 4; c.beginPath(); c.moveTo(w * .76, 14); c.lineTo(w * .76, h - 14); c.stroke(); c.setLineDash([]);
+        c.textAlign = 'center'; c.fillStyle = '#b8322a'; c.font = '98px "Do Hyeon",sans-serif'; c.fillText('식권', w * .39, 122); c.fillStyle = '#3a2a1a'; c.font = '27px "Do Hyeon",sans-serif'; c.fillText('낙원마트 푸드코트', w * .39, 170); })}), 0, .17, 0); return m; }},
+    {id: 'shoe', name: '신발', x: -23, z: -39.4, y: .46, make: () => { const m = new THREE.Group(), pink = std({color: 0xff4f9a, roughness: .5}), wh = std({color: 0xffffff, roughness: .5});
+      const ex = (pts, w, mat) => { const sh = new THREE.Shape(); sh.moveTo(...pts[0]); sh.splineThru(pts.slice(1).map(p => new THREE.Vector2(...p))); const e = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, {depth: w, bevelEnabled: true, bevelSize: .012, bevelThickness: .02, bevelSegments: 3, curveSegments: 16}), mat); e.position.z = -w / 2; m.add(e); };   // 옆모습을 그려 두께를 줌
+      ex([[-.15, .03], [-.165, .09], [-.155, .16], [-.1, .145], [-.05, .14], [-.01, .17], [.03, .13], [.09, .1], [.15, .08], [.175, .03], [0, .03], [-.15, .03]], .07, pink); box(m, .36, .035, .125, wh, .003, .018, 0);
+      ex([[.11, .035], [.12, .085], [.16, .072], [.18, .035], [.11, .035]], .076, wh);   // 앞코 고무
+      for(const x of [.015, .055]) box(m, .022, .012, .13, wh, x, .148 - (x - .015) * .75, 0).rotation.z = -.6;   // 끈
+      m.scale.setScalar(1.5); return m; }},
     // 12/19 정웅: 동전은 알아볼 수 없음 → 이름표 달린 체육복 (분실물 수레 위)
-    {id: 'coin', name: '체육복', x: 27.6, z: -36.6, y: 1.0, make: () => { const m = new THREE.Group(); const t = new THREE.TextureLoader().load('img/mart-gym.png'); t.encoding = THREE.sRGBEncoding;
-      plane(m, .62, .62, new THREE.MeshStandardMaterial({map: t, transparent: true, alphaTest: .5, roughness: .9}), 0, .12, .05, 0, -Math.PI / 2 + .55); return m; }}];   // 앞으로 기울여 이름표가 보이게
+    {id: 'coin', name: '체육복', x: 27.6, z: -36.6, y: 1.02, flat: true, make: () => { const m = new THREE.Group(), t = ctex(512, 512, () => {}), im = new Image();
+      im.onload = () => { const c = t.image.getContext('2d', {willReadFrequently: true}); c.drawImage(im, 0, 0, 512, 512); const d = c.getImageData(0, 0, 512, 512);   // 배경 지울 때 남은 흰 그림자를 없애고(어깨 줄은 남김) 깨진 이름표를 다시 씀
+        for(let i = 0; i < d.data.length; i += 4) if((i >> 2) / 512 > 180 && Math.min(d.data[i], d.data[i + 1], d.data[i + 2]) > 95) d.data[i + 3] = 0; c.putImageData(d, 0, 0);
+        c.fillStyle = '#fff'; c.fillRect(288, 256, 88, 50); c.fillStyle = '#1c2a6b'; c.font = '38px "Nanum Pen Script",cursive'; c.textAlign = 'center'; c.fillText('서 아', 332, 293); t.needsUpdate = true; }; im.src = 'img/mart-gym.png';
+      plane(m, .95, .95, new THREE.MeshStandardMaterial({map: t, transparent: true, alphaTest: .5, roughness: .9, side: THREE.DoubleSide, emissive: 0x20242c}), 0, .3, 0); return m; }}];
+  box(g, .44, .44, .44, std({color: 0xf6f2e6, roughness: .6}), -23, .22, -39.4); ob(-23, -39.4, .44, .44, .1);   // 신발이 놓인 발판
+  /** 반짝임: 1.6초에 한 번 별 모양으로 켜졌다 꺼짐 (멀리서도 물건 자리를 알 수 있게) */
+  const starT = ctex(64, 64, (c, w) => { const gr = c.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.25, 'rgba(255,240,190,.5)'); gr.addColorStop(1, 'rgba(255,230,160,0)'); c.fillStyle = gr; c.fillRect(0, 0, w, w); c.fillStyle = '#fff'; for(const a of [0, Math.PI / 2]){ c.save(); c.translate(32, 32); c.rotate(a); c.beginPath(); c.moveTo(-32, 0); c.lineTo(0, -3); c.lineTo(32, 0); c.lineTo(0, 3); c.fill(); c.restore(); } });
+  const glint = (p, y) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({map: starT, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending})); sp.position.set(.12, y, .06); sp.scale.setScalar(.001); p.add(sp); return sp; };
+  const memoGl = glint(memo, .16);
   // 분실물 수레: 옷 더미 위에 체육복
   { const lc = cart(); lc.position.set(27.6, 0, -36.6); g.add(lc); ob(27.6, -36.6, .7, .9, .05); }
-  ITEMS.forEach(it => { it.m = it.make(); it.m.position.set(it.x, it.y, it.z); g.add(it.m); it.got = false; });
+  ITEMS.forEach(it => { it.m = it.make(); it.m.position.set(it.x, it.y, it.z); g.add(it.m); it.got = false; it.gl = glint(it.m, it.flat ? .45 : .35); });
   // ── 빛: 구역 6개. 단장이 있는 구역은 깜빡이다 꺼짐 (보이지 않아도 어디 있는지 알 수 있는 증거) ──
   const ZONES = [{n: '계산대', c: [0, 4.6, -5]}, {n: '푸드코트', c: [-23, 4.6, -17]}, {n: '시식 코너', c: [23, 4.6, -18]}, {n: '과자·라면 코너', c: [-1, 4.6, -26]}, {n: '어린이 놀이방', c: [-24, 4.6, -42]}, {n: '완구 코너', c: [23, 4.6, -42]}];
   const zoneOf = (x, z) => z > -10 ? 0 : x < -13 ? (z > -32 ? 1 : 4) : x > 13 ? (z > -32 ? 2 : 5) : 3;
@@ -816,12 +866,12 @@ SP.mart = (g, opt) => {
     rm.step = (rm.step || 0) - dt; const d = Math.hypot(me.x - rm.x, me.z - rm.z);
     if(rm.step <= 0){ noise(.1, Math.min(.4, 3 / (d + 1)), 320); rm.step = sp > 2.5 ? .32 : .58; }
   };
-  const S = {fog: [0xcbbd9e, 26, 78], amb: [0xffefd6, .7], tone: 0, css: 'saturate(1.1) contrast(1.04) sepia(.12)', spawn: [0, -2.2, 0], eye: 1.05,   // D: 아이 눈높이 snd: {hum: .03, verb: [1.9, .22]},
+  const S = {fog: [0xcbbd9e, 26, 78], amb: [0xffefd6, .7], tone: 0, css: 'saturate(1.1) contrast(1.04) sepia(.12)', spawn: [0, -2.2, 0], eye: 1.05, snd: {hum: .03, verb: [1.9, .22]},   // D: 아이 눈높이
     hidden: false, memo: false, caught: 0, open: false,
     stand: (x, z) => !S.hidden && free(x, z),
     near(){
       if(S.hidden) return {label: 'E · 나가기', go: () => S.unhide()};
-      if(!S.memo && Math.hypot(me.x + 3, me.z + 3) < 1.5) return {label: 'E · 메모 보기', go: () => S.readMemo()};
+      if(!S.memo && Math.hypot(me.x, me.z + 4) < 1.9) return {label: 'E · 메모 보기', go: () => S.readMemo()};
       for(const h of HIDES) if(Math.hypot(me.x - h.x, me.z - h.z) < 1.6) return {label: 'E · 숨기', go: () => S.hide(h)};
       if(Math.hypot(me.x + 21.5, me.z + 17.5) < 1.4) return {label: 'E · 살펴보기', go: () => knot('trace_invite')};
       if(S.memo) for(const it of ITEMS) if(!it.got && Math.hypot(me.x - it.x, me.z - it.z) < 1.4) return {label: 'E · ' + it.name + ' 집기', go: () => S.take(it)};
@@ -829,8 +879,18 @@ SP.mart = (g, opt) => {
       if(S.open && Math.hypot(me.x - 26, me.z + 1.2) < 2) return {label: 'E · 나가기', go: () => S.leaveMart()};
       return null; },
     async readMemo(){ S.memo = true; memo.visible = false; await knot('mart_memo'); S.hud(); setTimeout(() => { if(rm.st === 'asleep') S.wake(); }, 30000); },
-    /** 단장 깨우기: 내가 그쪽을 안 볼 때 판매원들 사이에서 사라짐 */
+    /** 단장 깨우기: 다음에 손이 비는 순간 wakeScene */
     wake(){ S.wakeWant = true; },
+    /** 12/22 정웅: 쫓기 시작한 걸 모름 → 매장 불이 나가고, 시식 코너 감시 카메라 화면에서 판매원 사이에 서 있던 단장이 불이 깜빡일 때마다 가까워짐. 그 뒤 추격 시작 */
+    async wakeScene(){ busy = true; S.wakeWant = false; rm.st = 'off'; document.body.classList.add('talking'); $('prompt').style.display = 'none'; $('list').style.display = 'none'; hint('');
+      const dark = on => cv.style.filter = on ? 'brightness(0)' : 'grayscale(.9) contrast(1.35) brightness(.85)', cut = async (ms, fn) => { dark(true); noise(.2, .5, 240); fn(); await sleep(ms); dark(false); noise(.08, .3, 2600); };
+      cv.style.transition = 'none'; tone(784, .5, 'sine', .04); tone(622, .9, 'sine', .04, .35); await sleep(1300);
+      await cut(800, () => { S.shot = c => { c.position.set(22, 2.5, -10.6); c.lookAt(24.4, 1.2, -15); }; $('cctv').style.display = 'block'; }); await sleep(1900);
+      await cut(260, () => RM.m.position.set(24.4, 0, -13)); await sleep(1000);
+      await cut(260, () => RM.m.position.set(22.8, 0, -11.9)); tone(98, .9, 'sawtooth', .05); tone(104, .9, 'sawtooth', .04); await sleep(750);
+      dark(true); noise(.5, .7, 180); await sleep(700);
+      S.shot = null; $('cctv').style.display = 'none'; RM.m.position.set(rm.x, 0, rm.z); cv.style.filter = S.css; S.hud(); document.body.classList.remove('talking');
+      rm.st = 'patrol'; rm.goal = null; rm.menace = 0; S.paT = -1e9; jingle(true); busy = false; await sleep(100); cv.style.transition = ''; },
     hud(){ $('list').style.display = 'block'; $('list').innerHTML = '<b>장 볼 것</b>' + ITEMS.map(it => `<div class="${it.got ? 'got' : ''}">${it.got ? '☑' : '☐'} ${it.name}</div>`).join(''); },
     async take(it){ it.got = true; g.remove(it.m); tone(988, .25, 'sine', .04); S.hud();
       if(it.id === 'coin') await knot('coin_get');
@@ -854,19 +914,20 @@ SP.mart = (g, opt) => {
       rm.st = 'retreat'; rm.retreat = 8; rm.goal = null; rm.menace = 0; busy = false; },
     tick(dt){
       for(const d of AD){ const open = Math.hypot(me.x, me.z + .4) < 2.6 ? 1 : 0; d.userData.o = (d.userData.o || 0) + (open - (d.userData.o || 0)) * Math.min(1, dt * 4); d.position.x = d.userData.s * (.8 + d.userData.o * 1.4); }
-      ITEMS.forEach(it => { if(!it.got && it.id !== 'coin') it.m.rotation.y += dt * .8; });
+      const tw = Math.pow(Math.max(0, Math.sin(performance.now() / 510)), 6) * .75 + .001; memoGl.scale.setScalar(tw * .6);
+      ITEMS.forEach(it => { if(it.got) return; if(it.flat) it.m.rotation.y = Math.atan2(me.x - it.x, me.z - it.z); else it.m.rotation.y += dt * .8; it.gl.scale.setScalar(S.memo ? tw : .001); });
+      if(!S.memo && !busy && me.z < -8.6) S.readMemo();
       const all = ITEMS.every(i => i.got), blink = Math.sin(performance.now() / 160) > 0;
       if(REG5) REG5.scale.setScalar(all && !S.open && blink ? 1.5 : 1);   // 다 모으면 5번 번호판이 깜빡
       exitSign.material.color.setScalar(S.open && blink ? 1.6 : 1);
       S.walking = !busy && (keys.w || keys.s || keys.arrowup || keys.arrowdown || keys.pad_f || keys.pad_b);
       _fr.setFromProjectionMatrix(_pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
       for(const m of MASC) if(!_fr.containsPoint(m.position)) m.rotation.y = Math.atan2(me.x - m.position.x, me.z - m.position.z);   // 안 볼 때만 돎
-      // 깨어남: 내가 판매원들 쪽을 안 보고 있을 때만 (돌아보면 이미 없음)
-      if(S.wakeWant && rm.st === 'asleep'){
-        if(!_fr.containsPoint(_v.set(rm.x, 1.2, rm.z))){ rm.st = 'retreat'; rm.retreat = 6; rm.goal = null; jingle(true); } }
+      if(S.wakeWant && rm.st === 'asleep' && !busy && !S.hidden) S.wakeScene();
       rmTick(dt);
       if(rm.st !== 'asleep' && rm.st !== 'off'){ const d = Math.hypot(me.x - rm.x, me.z - rm.z);
-        $('red').style.opacity = rm.st === 'chase' && d < 9 ? (9 - d) / 9 * .85 : 0;
+        $('red').style.opacity = rm.st === 'chase' ? Math.max(.25, (9 - d) / 9 * .85) : 0;   // 멀어도 쫓기는 동안은 가장자리가 붉음
+        if(rm.st === 'chase' && (S.hb = (S.hb || 0) - dt) <= 0){ S.hb = .62; tone(58, .2, 'sine', .2); tone(50, .22, 'sine', .16, .17); }   // 쫓기는 동안 심장 소리
         if(rm.st === 'chase' && d < .9 && !S.hidden && !busy) S.caughtMe(); }
       const rz = rm.st === 'asleep' || rm.st === 'off' || rm.st === 'retreat' ? -1 : zoneOf(rm.x, rm.z);
       ZONES.forEach((zn, k) => { const dim = k === rz; zn.f = (zn.f ?? 1) + ((dim ? .15 : 1) - (zn.f ?? 1)) * Math.min(1, dt * 1.5);
@@ -916,7 +977,7 @@ function frame(t){ requestAnimationFrame(frame); const dt = Math.min(.05, (t - l
   me.bob += walking * dt * 7; stepT -= walking * dt; if(walking && stepT <= 0){ stepT = .46; noise(.09, .06, 500); }
   if(cur.after) cur.after(dt);
   cam.position.set(me.x, (cur.eye ?? 1.62) + me.gy + me.y + Math.sin(me.bob) * .03, me.z);
-  cam.rotation.set(0, 0, 0); cam.rotateY(me.yaw); cam.rotateX(me.pitch);
+  cam.rotation.set(0, 0, 0); cam.rotateY(me.yaw); cam.rotateX(me.pitch); if(cur.shot) cur.shot(cam);   // shot: 연출 장면의 카메라
   if(cur.tick) cur.tick(dt);
   if(RM.m) face(RM.m);
   const n = !busy && cur.near && cur.near(); $('prompt').style.display = n ? 'block' : 'none'; if(n) $('prompt').textContent = TOUCH ? n.label.replace('E · ', '') + ' (E 버튼)' : n.label;
