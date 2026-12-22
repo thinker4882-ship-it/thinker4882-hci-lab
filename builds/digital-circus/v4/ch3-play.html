@@ -68,7 +68,7 @@
 <div id="rot">
   <canvas id="gl"></canvas><canvas id="gl2"></canvas>
   <div id="vig"></div><div id="grain"></div><div id="edge"></div><div id="red"></div><div id="booth"></div><div id="aud"></div><div id="fade"></div>
-  <div class="ui" id="hint"></div><div id="list"></div><div id="cctv">CAM 03 · 시식 코너</div>
+  <div class="ui" id="hint"></div><div id="list"></div><div id="cctv"></div>
   <div class="ui" id="help">W·S 앞뒤 · A·D 돌기 · 끌어서 둘러보기<br>E 열기·살펴보기 · 스페이스 대사 넘기기</div>
   <div class="ui" id="prompt"></div>
   <div class="ui" id="pad"><span></span><button data-k="f">▲</button><span></span><button data-k="l">◀</button><button data-k="b">▼</button><button data-k="r">▶</button></div>
@@ -577,7 +577,7 @@ function maskTex(){ return ctex(128, 128, (x, w, h) => { x.fillStyle = '#efe9e0'
    공간: 한 층, 넓게, 여러 통로가 뚫린 미로 (12/11 정웅 결정). 구역 = 계산대·푸드코트·시식·진열대 미로·놀이방·장난감(카드 오락기)·피자.
    그림: 정웅 참조 사진 6장(design/refs/v4-ch3-mart) 무드로 힉스필드 7장 (img/mart-*.jpg).
    단장 = 두 두뇌(에일리언 아이솔레이션식): 감독(내 위치를 알지만 '근처'로만 보냄 + 오래 붙으면 물러나게) + 단장(눈·귀, 놓치면 마지막 본 곳).
-   처음엔 시식 코너 판매원 마네킹들 사이에 가만히 서 있다가, 첫 물건을 집으면(또는 메모 뒤 30초) 깨어나는 장면 → 추격 (wakeScene).
+   처음엔 시식 코너 판매원 마네킹들 사이에 가만히 서 있다가, 메모를 다 읽으면 깨어나는 장면 → 추격 (wakeScene).
    숨는 곳 3 (끝까지 안전). 방송 = 단장이 가는 구역을 알려 주는 정보(게임에 쓰임). */
 const MX0 = -32, MX1 = 32, MZ0 = -48, MZ1 = 0, MH = 8;   // 12/19 정웅 3번 그림: 천장 높게(노출 천장)
 const inR = (x, z, r) => x > r[0] && x < r[2] && z > r[1] && z < r[3];
@@ -843,13 +843,16 @@ SP.mart = (g, opt) => {
       if(!see && S.walking && !S.hidden && d < 6 && (rm.st === 'patrol' || rm.st === 'retreat')){ rm.st = 'search'; rm.last = [me.x, me.z]; rm.wait = 6; }
       if(rm.st === 'chase' && rm.seen > 1.4){ rm.st = 'search'; rm.wait = 7; }
       if(rm.st === 'search' && rm.wait <= 0){ rm.st = 'patrol'; rm.goal = null; }
+      // 12/22 정웅: 숨어도 앞에 계속 서 있으면 숨는 의미가 없음 → 부스 앞까지 와서 2.5초 들여다보다가 멀리 떠남 (떠나면 매장 불이 다시 켜져서 나가도 되는 때를 앎)
+      if(S.hidden && rm.st !== 'retreat'){ rm.sniff = d < 3 ? (rm.sniff || 0) + .1 : 0; if(rm.sniff > 2.5 || (rm.st !== 'chase' && rm.st !== 'search' && d < 12)){ rm.sniff = 0; rm.st = 'retreat'; rm.retreat = 15; rm.menace = 0; rm.goal = null; rm.aware = 0; } }
       // 감독: 오래 가까우면 잠깐 물러나게 (숨 돌릴 틈)
       rm.menace += d < 12 ? .1 : -.05; rm.menace = Math.max(0, rm.menace);
       if(rm.st !== 'chase' && rm.menace > 20){ rm.st = 'retreat'; rm.retreat = 15; rm.menace = 0; rm.goal = null; }
       if(rm.st === 'retreat' && rm.retreat <= 0){ rm.st = 'patrol'; rm.goal = null; }
       // 감독: 순찰 목표 = 내 근처 8~16칸 떨어진 곳 하나 (내 거리 지도를 빌림). 그 구역 이름을 방송으로 흘림
       if(rm.st === 'patrol' && (rm.goal == null || rm.wait <= 0)){ rm.wait = 9;
-        bfs(nodeAt(me.x, me.z)); const c = []; for(let n = 0; n < NN; n++) if(dist[n] >= 8 && dist[n] <= 16) c.push(n);
+        bfs(nodeAt(me.x, me.z)); const c = []; for(let n = 0; n < NN; n++) if(S.hidden ? dist[n] >= 25 : dist[n] >= 8 && dist[n] <= 16) c.push(n);   // 숨어 있는 동안은 먼 곳만 돎
+        
         if(c.length){ rm.goal = c[Math.random() * c.length | 0]; S.pa(zoneOf(cx(rm.goal % GW), cz(rm.goal / GW | 0))); } }
       if(rm.st === 'retreat' && rm.goal == null){ bfs(nodeAt(me.x, me.z)); let far = -1; for(let n = 0; n < NN; n++) if(dist[n] > (far < 0 ? 0 : dist[far])) far = n; rm.goal = far; }
       const tgt = rm.st === 'chase' ? nodeAt(me.x, me.z) : rm.st === 'search' ? nodeAt(rm.last[0], rm.last[1]) : rm.goal;
@@ -878,23 +881,27 @@ SP.mart = (g, opt) => {
       if(S.memo && !S.open && Math.hypot(me.x - REG[0], me.z - REG[1]) < 2.2) return {label: 'E · 계산하기', go: () => S.checkout()};
       if(S.open && Math.hypot(me.x - 26, me.z + 1.2) < 2) return {label: 'E · 나가기', go: () => S.leaveMart()};
       return null; },
-    async readMemo(){ S.memo = true; memo.visible = false; await knot('mart_memo'); S.hud(); setTimeout(() => { if(rm.st === 'asleep') S.wake(); }, 30000); },
-    /** 단장 깨우기: 다음에 손이 비는 순간 wakeScene */
-    wake(){ S.wakeWant = true; },
-    /** 12/22 정웅: 쫓기 시작한 걸 모름 → 매장 불이 나가고, 시식 코너 감시 카메라 화면에서 판매원 사이에 서 있던 단장이 불이 깜빡일 때마다 가까워짐. 그 뒤 추격 시작 */
-    async wakeScene(){ busy = true; S.wakeWant = false; rm.st = 'off'; document.body.classList.add('talking'); $('prompt').style.display = 'none'; $('list').style.display = 'none'; hint('');
+    async readMemo(){ S.memo = true; memo.visible = false; await knot('mart_memo'); await S.wakeScene(); },
+    /** 추격 시작 장면 (12/22 정웅: 메모를 다 읽은 바로 뒤에, 왜 쫓는지 한마디, 더 긴장감 있게). 놀라는 건 예측이 깨질 때라서:
+     *  감시 카메라 속 판매원 사이의 단장 → 방송 한마디 → 깜빡이면 그 자리가 비어 있음 → 계산대 카메라에 서 있음 → 내 눈앞 → 사라지고 추격 */
+    async wakeScene(){ busy = true; rm.st = 'off'; document.body.classList.add('talking'); $('prompt').style.display = 'none'; $('list').style.display = 'none'; hint('');
       const dark = on => cv.style.filter = on ? 'brightness(0)' : 'grayscale(.9) contrast(1.35) brightness(.85)', cut = async (ms, fn) => { dark(true); noise(.2, .5, 240); fn(); await sleep(ms); dark(false); noise(.08, .3, 2600); };
-      cv.style.transition = 'none'; tone(784, .5, 'sine', .04); tone(622, .9, 'sine', .04, .35); await sleep(1300);
-      await cut(800, () => { S.shot = c => { c.position.set(22, 2.5, -10.6); c.lookAt(24.4, 1.2, -15); }; $('cctv').style.display = 'block'; }); await sleep(1900);
-      await cut(260, () => RM.m.position.set(24.4, 0, -13)); await sleep(1000);
-      await cut(260, () => RM.m.position.set(22.8, 0, -11.9)); tone(98, .9, 'sawtooth', .05); tone(104, .9, 'sawtooth', .04); await sleep(750);
-      dark(true); noise(.5, .7, 180); await sleep(700);
-      S.shot = null; $('cctv').style.display = 'none'; RM.m.position.set(rm.x, 0, rm.z); cv.style.filter = S.css; S.hud(); document.body.classList.remove('talking');
+      const cam3 = (label, p, t) => { S.shot = c => { c.position.set(...p); c.lookAt(...t); }; $('cctv').textContent = label; $('cctv').style.display = 'block'; };
+      cv.style.transition = 'none'; await sleep(500);
+      await cut(900, () => cam3('CAM 03 · 시식 코너', [22, 2.5, -10.6], [24.4, 1.2, -15])); await sleep(700);
+      tone(784, .5, 'sine', .04); tone(622, .9, 'sine', .04, .35); await sleep(1000); hint('방송 · 두 분 중 한 분은 여기 남아 주시면 됩니다'); await sleep(2600); hint('');   // 서커스에서 단장이 말한 규칙 그대로
+      await cut(300, () => RM.m.position.set(0, -9, 0)); await sleep(1500);
+      await cut(500, () => { cam3('CAM 01 · 계산대', [4.6, 2.7, -4.2], [-.6, 1.2, -10]); RM.m.position.set(0, 0, -9.6); }); tone(98, .9, 'sawtooth', .04); await sleep(1100);
+      // 내 눈앞: 보는 쪽으로 빈 바닥이 있는 가장 가까운 자리. 없으면 등 뒤가 막힌 곳이니 이 컷은 건너뜀
+      dark(true); noise(.5, .6, 180); S.shot = null; $('cctv').style.display = 'none'; me.pitch = 0;
+      let hit = null; for(let a = 0; a < 6.28 && !hit; a += .4) for(const q of [1.25, 1]){ const x = me.x - Math.sin(me.yaw + a) * q, z = me.z - Math.cos(me.yaw + a) * q; if(free(x, z) && free((x + me.x) / 2, (z + me.z) / 2)){ hit = [x, z]; me.yaw += a; break; } }
+      for(let i = 0; i < 3; i++){ tone(58, .2, 'sine', .25); tone(50, .22, 'sine', .2, .17); await sleep(560); }
+      if(hit){ me.pitch = .42; RM.m.position.set(hit[0], 0, hit[1]); cv.style.filter = 'contrast(1.3) brightness(.55)'; tone(98, .8, 'sawtooth', .09); tone(104, .8, 'sawtooth', .09); noise(.4, .7, 2000); await sleep(650); dark(true); noise(.3, .6, 200); await sleep(700); }
+      me.pitch = 0; RM.m.position.set(rm.x, 0, rm.z); cv.style.filter = S.css; S.hud(); document.body.classList.remove('talking');
       rm.st = 'patrol'; rm.goal = null; rm.menace = 0; S.paT = -1e9; jingle(true); busy = false; await sleep(100); cv.style.transition = ''; },
     hud(){ $('list').style.display = 'block'; $('list').innerHTML = '<b>장 볼 것</b>' + ITEMS.map(it => `<div class="${it.got ? 'got' : ''}">${it.got ? '☑' : '☐'} ${it.name}</div>`).join(''); },
     async take(it){ it.got = true; g.remove(it.m); tone(988, .25, 'sine', .04); S.hud();
-      if(it.id === 'coin') await knot('coin_get');
-      if(rm.st === 'asleep') S.wake(); },
+      if(it.id === 'coin') await knot('coin_get'); },
     async checkout(){ const n = ITEMS.filter(i => i.got).length;
       if(n < ITEMS.length){ tone(330, .3, 'square', .03); hint(`${n} / ${ITEMS.length}`); setTimeout(() => hint(''), 1500); return; }
       busy = true; for(let i = 0; i < 4; i++){ tone(1568, .12, 'square', .03); await sleep(380); } S.open = true; noise(1.6, .3, 400);
@@ -923,7 +930,6 @@ SP.mart = (g, opt) => {
       S.walking = !busy && (keys.w || keys.s || keys.arrowup || keys.arrowdown || keys.pad_f || keys.pad_b);
       _fr.setFromProjectionMatrix(_pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
       for(const m of MASC) if(!_fr.containsPoint(m.position)) m.rotation.y = Math.atan2(me.x - m.position.x, me.z - m.position.z);   // 안 볼 때만 돎
-      if(S.wakeWant && rm.st === 'asleep' && !busy && !S.hidden) S.wakeScene();
       rmTick(dt);
       if(rm.st !== 'asleep' && rm.st !== 'off'){ const d = Math.hypot(me.x - rm.x, me.z - rm.z);
         $('red').style.opacity = rm.st === 'chase' ? Math.max(.25, (9 - d) / 9 * .85) : 0;   // 멀어도 쫓기는 동안은 가장자리가 붉음
