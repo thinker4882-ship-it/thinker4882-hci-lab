@@ -1,3 +1,5 @@
 elevator.mp3 = "Local Forecast - Elevator" by Kevin MacLeod (incompetech.com)
 Licensed under Creative Commons: By Attribution 4.0 License — http://creativecommons.org/licenses/by/4.0/
 원본 320kbps 스테레오를 80kbps 모노로 줄여 씀 (ffmpeg).
+
+shot-ready/one/two.mp3 = 힉스필드 Seed Audio 합성 음성(기본 목소리), 예식장 사진사 (12/25)
