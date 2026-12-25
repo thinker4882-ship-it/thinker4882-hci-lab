@@ -1141,9 +1141,9 @@ SP.moon = (g, opt) => {
       const h = height(me.x, me.z); if(v[1] < 0 && A.y <= h){ S.air = null; noise(.35, .2, 180); for(let r = .5; r < 9 && !S.stand(me.x, me.z); r += .5) for(let k = 0; k < 12; k++){ const x = me.x + Math.sin(k * .524) * r, z = me.z + Math.cos(k * .524) * r; if(S.stand(x, z)){ me.x = x; me.z = z; break; } } return h; } return A.y; },
     /** 기차가 한 걸음 가까워짐. 셋째엔 승강장에 서고 멈춘 시계가 막차 시각까지 돎 (움직이는 동안에도 걸어다닐 수 있음) */
     come(){ tr.visible = true; S.trTo = FAR[done]; if(done === 3) S.spin = 0; },
-    /** 처음: 나온 문의 셔터가 내려오며 안쪽의 서아와 갈라짐. 다 닫히기 전에 소리가 먼저 끊기고, 천천히 달로 돌아섬. 대사 없음 */
-    async intro(){ busy = true; document.body.classList.add('talking'); me.x = -4; me.z = 2.7; me.yaw = Math.PI; me.pitch = 0; const set = k => { shut.scale.y = Math.max(k, .02); shut.position.y = 2.5 - 1.25 * shut.scale.y; shut.material.map.repeat.y = 1.2 * shut.scale.y; }; set(.12); renderer.shadowMap.needsUpdate = true; await sleep(1700);
-      let n = 0; await anim(2.6, (k, t) => { set(.12 + .88 * k * k); if(t < 1.9 && t > n * .13){ n++; noise(.1, .5, 900); } }); g.remove(gone); lampD.intensity = 0; renderer.shadowMap.needsUpdate = true; await sleep(1900);
+    /** 처음: 나온 문의 셔터가 내려오며 안쪽의 서아와 갈라짐. 셔터 너머로 짧게 말을 나누고, 천천히 달로 돌아섬 */
+    async intro(){ busy = true; document.body.classList.add('talking'); me.x = -4; me.z = 2.7; me.yaw = Math.PI; me.pitch = 0; const set = k => { shut.scale.y = Math.max(k, .02); shut.position.y = 2.5 - 1.25 * shut.scale.y; shut.material.map.repeat.y = 1.2 * shut.scale.y; }; set(.12); renderer.shadowMap.needsUpdate = true; await sleep(1200); await knot('moon_in'); busy = true; document.body.classList.add('talking');
+      let n = 0; await anim(2.6, (k, t) => { set(.12 + .88 * k * k); if(t < 1.9 && t > n * .13){ n++; noise(.1, .5, 900); } }); g.remove(gone); lampD.intensity = 0; renderer.shadowMap.needsUpdate = true; await sleep(900); await knot('moon_shut'); busy = true; document.body.classList.add('talking'); await sleep(700);
       const a = me.yaw, b = Math.PI * 2 - .3; await anim(4.2, k => { me.yaw = a + (b - a) * ease(k); }); me.yaw = -.3; document.body.classList.remove('talking'); busy = false; },
     async lamp(){ const L = LAMP[done++], on = v => { L.l.intensity = v * 1.05; L.b.material.color.set(v ? 0xffe2b0 : 0x1a1814); L.gl.material.opacity = v * .8; }; for(const [v, ms] of [[1, 90], [0, 160], [1, 60], [0, 420], [1, 0]]){ on(v); if(v) noise(.06, .5, 500); await sleep(ms); } setTimeout(() => twinTo = done / 3, 2600); },
     /** 지구로: 기차 안에서 멀어지는 달을 보는 영상 → 하얘짐. 영상을 못 트는 기기는 하늘을 꽉 채우는 지구로 대신 */
