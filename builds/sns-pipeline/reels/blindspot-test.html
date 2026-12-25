@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8">
+<!-- 맹점 시험 화면: ?bg=line 이면 줄무늬. 두 표시 간격 750px = 폭 7cm 폰에서 약 4.9cm, 눈에서 약 18cm일 때 15도 -->
+<style>
+body{margin:0;width:1080px;height:1920px;background:#fff;position:relative;overflow:hidden;font-family:"Malgun Gothic",sans-serif;font-weight:700;text-align:center;word-break:keep-all}
+body.line{background:repeating-linear-gradient(0deg,#fff 0 24px,#d5d5d5 24px 34px)}
+p{position:absolute;left:90px;right:90px;margin:0;font-size:62px;line-height:1.45;background:#fff}
+#x{position:absolute;left:90px;top:860px;width:120px;height:120px;font:700 130px/120px Arial}
+#m{position:absolute;left:800px;top:865px;width:200px;height:200px;border-radius:50%;background:#d62f28;color:#fff;font-size:58px;line-height:196px}
+</style>
+<p style="top:400px">왼쪽 눈을 감고<br>오른쪽 눈으로 +만 보세요</p>
+<div id="x">+</div><div id="m">월요일</div>
+<p style="top:1300px">폰을 천천히 얼굴 쪽으로<br>한 뼘 거리쯤에서 멈추기</p>
+<script>if(location.search.includes('line'))document.body.className='line'</script>
