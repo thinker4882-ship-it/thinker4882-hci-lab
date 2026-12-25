@@ -2,4 +2,5 @@ elevator.mp3 = "Local Forecast - Elevator" by Kevin MacLeod (incompetech.com)
 Licensed under Creative Commons: By Attribution 4.0 License — http://creativecommons.org/licenses/by/4.0/
 원본 320kbps 스테레오를 80kbps 모노로 줄여 씀 (ffmpeg).
 
-shot-ready/one/two.mp3 = 힉스필드 Seed Audio 합성 음성(기본 목소리), 예식장 사진사 (12/25)
+shot-*.mp3, ph-*.mp3 = 일레븐랩스 합성 음성 'Min-woo'(사진사), mc-*.mp3 = 일레븐랩스 'Sanghoon'(사회자). 무료 계정으로 만듦: 공개·상업 사용 전에 조건 확인 (12/25)
+crowd.mp3 = 힉스필드 Mirelo SFX 2.0 효과음 (12/25)
