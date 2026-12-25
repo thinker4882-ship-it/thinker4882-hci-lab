@@ -25,7 +25,7 @@
   #edge{position:absolute;inset:0;pointer-events:none;z-index:2;opacity:0;transition:opacity 2s;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
     -webkit-mask-image:radial-gradient(ellipse at center,transparent 38%,#000 78%);mask-image:radial-gradient(ellipse at center,transparent 38%,#000 78%)}
   #fade{position:absolute;inset:0;background:#000;opacity:1;pointer-events:none;transition:opacity .5s;z-index:6}
-  #face,#ride{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;z-index:1}   /* 단장 얼굴 영상 (추격 시작 장면) · 달을 떠나는 기차 안 영상 */
+  #face,#ride,#pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;z-index:1}   /* 단장 얼굴 영상 (추격 시작 장면) · 달을 떠나는 기차 안 영상 */
   #red{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 40%,rgba(120,0,10,.55));opacity:0;pointer-events:none;z-index:2;transition:opacity .3s}
   /* 숨기(스티커 사진기 안): 커튼 틈으로만 보임 */
   #booth{position:absolute;inset:0;pointer-events:none;z-index:2;opacity:0;transition:opacity .4s;background:linear-gradient(90deg,#0a0a12 0 38%,rgba(10,10,18,.35) 46% 54%,#0a0a12 62%)}
@@ -72,7 +72,7 @@
 </head>
 <body>
 <div id="rot">
-  <canvas id="gl"></canvas><canvas id="gl2"></canvas><video id="face" src="img/ch3-face.mp4" muted playsinline preload="auto"></video><video id="ride" src="img/moon/ride.mp4" muted playsinline preload="none"></video>
+  <canvas id="gl"></canvas><canvas id="gl2"></canvas><video id="face" src="img/ch3-face.mp4" muted playsinline preload="auto"></video><video id="ride" src="img/moon/ride.mp4" muted playsinline preload="none"></video><img id="pic" alt="">
   <div id="vig"></div><div id="grain"></div><div id="edge"></div><div id="red"></div><div id="booth"></div><div id="aud"></div><div id="fade"></div>
   <div class="ui" id="hint"></div><div id="list"></div><div id="cctv"></div>
   <div class="ui" id="help">W·S 앞뒤 · A·D 돌기 · 끌어서 둘러보기<br>E 열기·살펴보기 · 스페이스 대사 넘기기</div>
@@ -88,7 +88,7 @@
     <h1>낙원 서비스 · 3장</h1>
     <p>눌러서 시작 (소리가 나요) · 폰은 가로로</p>
     <button class="go" id="go">서커스로 들어가기</button>
-    <div class="row"><button data-skip="escape">도망부터</button><button data-skip="cloud">구름 위 복도</button><button data-skip="keylap">복도 마지막 바퀴</button><button data-skip="mart">낙원마트</button><button data-skip="moon">달</button></div>
+    <div class="row"><button data-skip="escape">도망부터</button><button data-skip="cloud">구름 위 복도</button><button data-skip="keylap">복도 마지막 바퀴</button><button data-skip="mart">낙원마트</button><button data-skip="moon">달</button><button data-skip="hall">예식장</button></div>
     <p style="font-size:11px;opacity:.6">음악: "Local Forecast - Elevator" Kevin MacLeod (incompetech.com), CC BY 4.0</p>
   </div>
 </div>
@@ -129,7 +129,9 @@ addEventListener('resize', fit); fit();
 const loader = new THREE.TextureLoader();
 /** 그림 질감 (반복) */
 const PH = (() => { const c = document.createElement('canvas'); c.width = c.height = 2; const x = c.getContext('2d'); x.fillStyle = '#8a8070'; x.fillRect(0, 0, 2, 2); return c; })();   // 그림 오기 전 자리 (없으면 검게 보임)
-function tex(src, rx = 1, ry = 1){ const t = loader.load(src); if(!t.image){ t.image = PH; t.needsUpdate = true; } t.encoding = THREE.sRGBEncoding; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 4; return t; }
+/* 못 받은 그림은 세 번까지 다시 받음 (안 그러면 임시 색 판이 그대로 남음) */
+function retry(t, src, n = 3){ if(n) setTimeout(() => new THREE.ImageLoader().load(src, im => { t.image = im; t.needsUpdate = true; }, undefined, () => retry(t, src, n - 1)), 700); }
+function tex(src, rx = 1, ry = 1){ const t = loader.load(src, undefined, undefined, () => retry(t, src)); if(!t.image){ t.image = PH; t.needsUpdate = true; } t.encoding = THREE.sRGBEncoding; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 4; return t; }
 /** 캔버스로 그린 질감 */
 function ctex(w, h, draw, rx = 1, ry = 1){ const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
   const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 4; return t; }
@@ -1151,7 +1153,7 @@ SP.moon = (g, opt) => {
       await fadeTo(async () => { S.sit = 3; tr.visible = false;
         if(ok){ v.style.display = 'block'; v.play(); } else { white = cv; erTo = 1.25; S.far = true; S.shot = c => { c.position.set(TX, 90, TZ); c.lookAt(TX + ED.x * 50, 90 + ED.y * 50, TZ + ED.z * 50); }; } }, 900);
       noise(7.5, .22, 90); tone(55, 7, 'sine', .05); await sleep(5600); white.style.transition = 'filter 1.8s'; white.style.filter = 'brightness(6)'; await sleep(1900);
-      await fadeTo(async () => { for(const e of [v, cv]) e.style.transition = e.style.filter = ''; v.style.display = 'none'; v.pause(); document.body.classList.remove('talking'); enter('next', {title: '3장 · 예식장'}); }); },
+      await fadeTo(async () => { for(const e of [v, cv]) e.style.transition = e.style.filter = ''; v.style.display = 'none'; v.pause(); document.body.classList.remove('talking'); enter('hall'); setTimeout(() => cur.intro(), 700); }); },
     tick(dt){ S.dt = dt; me.sp = !S.air ? sp0 : S.air.i < 0 ? sp0 * 1.4 : 1.6;
       PIECE.forEach((P, i) => { if(!RIDE[i].used) P.m.position.y = P.gl.position.y = P.y + Math.sin(performance.now() / 900 + i * 2) * .12; });
       if(S.trTo !== undefined && !S.here){ const d = STOP - tr.position.x, r = d - S.trTo; tr.position.x += Math.min(r, Math.max(r * .32, .5) * dt);   // 남은 거리만큼 줄여 가며 미끄러져 옴
@@ -1169,6 +1171,139 @@ SP.moon = (g, opt) => {
   return S;
 };
 
+/* ═════════ 공간 5: 예식장 (사진 촬영) ═════════
+   로비 → 홀. 사진사 목소리 '찍겠습니다, 하나, 둘' 동안 걷고, 플래시가 터지면 멈춤 (무궁화 꽃이 피었습니다의 규칙만).
+   움직이면 1) 하객이 한꺼번에 돌아보고 안 돌려놓음 2) 촛불 반이 꺼지고 단장이 길에 나타나 플래시마다 신랑 자리로 3) 결혼사진 → 홀 문에서 다시.
+   거의 다 가면 신부가 둘. 대사로 서아를 고름. 정면 바닥이 -z 쪽 무대 */
+const SHOT = {ready: 'shot-ready', one: 'shot-one', two: 'shot-two'};
+/** 사진사 목소리 (녹음 mp3). 소리를 못 읽으면 짧은 음으로 대신 */
+async function voice(k){ if(!AC) return; try{ SHOT[k + 'B'] = SHOT[k + 'B'] || await fetch(`snd/${SHOT[k]}.mp3`).then(r => r.arrayBuffer()).then(b => AC.decodeAudioData(b)); const s = AC.createBufferSource(); s.buffer = SHOT[k + 'B']; s.connect(BUS.sfx); s.start(); }catch(e){ tone(k === 'two' ? 520 : 390, .25, 'triangle', .08); } }
+SP.hall = (g, opt) => {
+  const W = 5.5, H = 4, ZD = 11, ZB = -13, ZS = -9.2, BZ = -10.3, pic = n => tex('img/hall/' + n);
+  // ── 재료: 바랜 분홍 벽(금색 몰딩 아치), 붉은 장판, 천장 타일 ──
+  const pinkT = (rx, ry = 1) => ctex(384, 512, (x, w, h) => { x.fillStyle = '#d8b2a8'; x.fillRect(0, 0, w, h); for(let i = 0; i < 1600; i++){ x.fillStyle = `rgba(${Math.random() < .5 ? '110,60,50' : '255,235,225'},${Math.random() * .05})`; x.fillRect(Math.random() * w, Math.random() * h, 6, 14); }
+    for(const [c, lw, o] of [['#8a6a35', 9, 2], ['#d9bd7c', 5, 0]]){ x.strokeStyle = c; x.lineWidth = lw; x.beginPath(); x.moveTo(60, 400 + o); x.lineTo(60, 190 + o); x.arc(w / 2, 190 + o, w / 2 - 60, Math.PI, 0); x.lineTo(w - 60, 400 + o); x.closePath(); x.stroke(); }
+    x.fillStyle = '#c9a268'; x.fillRect(0, 434, w, 5); x.fillStyle = '#5a3a30'; x.fillRect(0, 478, w, 34); }, rx, ry);
+  const wall = (w, x, z, ry) => plane(g, w, H, std({map: pinkT(Math.max(1, Math.round(w / 3))), roughness: .9}), x, H / 2, z, ry);
+  const floorT = ctex(256, 256, (x, w, h) => { x.fillStyle = '#7c3a32'; x.fillRect(0, 0, w, h); for(let i = 0; i < 2600; i++){ x.fillStyle = `rgba(${Math.random() < .5 ? '40,14,12' : '190,120,100'},${Math.random() * .16})`; x.fillRect(Math.random() * w, Math.random() * h, 3, 2); } }, 6, 14);
+  const ceilT = ctex(256, 256, (x, w, h) => { x.fillStyle = '#cfc4b6'; x.fillRect(0, 0, w, h); x.strokeStyle = '#a89c8e'; x.lineWidth = 3; x.strokeRect(0, 0, w, h); for(let i = 0; i < 260; i++){ x.fillStyle = 'rgba(80,70,60,.25)'; x.fillRect(Math.random() * w, Math.random() * h, 2, 2); } }, 9, 26);
+  const CE = std({map: ceilT, emissive: 0xffffff, emissiveMap: ceilT, emissiveIntensity: .3});
+  plane(g, 2 * W, 32, std({map: floorT, roughness: .55}), 0, 0, 3, 0, -Math.PI / 2); plane(g, 2 * W, 32, CE, 0, H, 3, 0, Math.PI / 2).userData.noShadow = true;
+  wall(24, -W, -1, Math.PI / 2); wall(24, W, -1, -Math.PI / 2); wall(11, 0, ZB, 0);
+  wall(8, -4, ZD + 4, Math.PI / 2); wall(8, 4, ZD + 4, -Math.PI / 2); wall(8, 0, ZD + 8, Math.PI);
+  for(const [z, ry] of [[ZD - .06, Math.PI], [ZD + .06, 0]]){ wall(W - .95, -(W + .95) / 2, z, ry); wall(W - .95, (W + .95) / 2, z, ry); plane(g, 1.9, H - 2.4, std({color: 0xb08a80}), 0, 2.4 + (H - 2.4) / 2, z, ry); }
+  // ── 홀 문 (나무 두 짝) ──
+  const wood = std({map: ctex(128, 256, (x, w, h) => { x.fillStyle = '#6b4426'; x.fillRect(0, 0, w, h); for(let i = 0; i < 60; i++){ x.fillStyle = `rgba(30,14,6,${Math.random() * .2})`; x.fillRect(Math.random() * w, 0, 2, h); } x.strokeStyle = '#3c2412'; x.lineWidth = 5; x.strokeRect(20, 20, w - 40, 90); x.strokeRect(20, 134, w - 40, 100); }), roughness: .5});
+  const gold = std({color: 0xc9a25a, metalness: .6, roughness: .35}), white = std({color: 0xcdb6aa, roughness: .7});
+  const LEAF = [-1, 1].map(q => { const d = new THREE.Group(); d.position.set(q * .93, 0, ZD); g.add(d); box(d, .92, 2.38, .07, wood, -q * .46, 1.19, 0); box(d, .04, .5, .16, gold, -q * .82, 1.1, 0); return d; });
+  const leaf = k => LEAF.forEach((d, i) => d.rotation.y = (i ? 1 : -1) * k * 1.7);
+  // 문에 붙은 안내 종이
+  const sheet = new THREE.Mesh(new THREE.PlaneGeometry(.3, .42), std({map: ftex(180, 252, '20px "Nanum Myeongjo"', '예식안내', (x, w, h) => { x.fillStyle = '#efe8d6'; x.fillRect(0, 0, w, h); x.fillStyle = '#3a2a22'; x.textAlign = 'center'; x.font = '700 24px "Nanum Myeongjo",serif'; x.fillText('예식 안내', w / 2, 46); for(let i = 0; i < 6; i++) x.fillRect(34, 80 + i * 24, w - 68 - (i % 3) * 14, 5); })})); sheet.position.set(-.46, 1.5, .045); LEAF[1].add(sheet);
+  // ── 로비: 결혼사진 벽, 흰 상보 접수대 ──
+  plane(g, 2.7, 1.52, std({map: pic('frames.jpg')}), -2.5, 1.75, ZD + .09, 0);
+  box(g, 1, .78, 2.6, std({color: 0xe9e4da}), 3.2, .39, ZD + 3.6); box(g, .34, .03, .46, std({color: 0x7a2028}), 3.1, .8, ZD + 3.4);
+  // ── 천장 형광등: 로비는 켜져 있고, 홀은 몇 걸음 걸으면 꺼짐 ──
+  const tubeH = new THREE.MeshBasicMaterial({color: 0xfff6e6}), tubeL = tubeH.clone();
+  for(const z of [8, 3.5, -1, -5.5]) for(const x of [-2.7, 2.7]) box(g, 1.3, .05, .5, tubeH, x, H - .03, z); for(const z of [13, 16.5]) box(g, 1.3, .05, .5, tubeL, 0, H - .03, z);
+  const lobbyL = new THREE.PointLight(0xfff0e0, .85, 12, 1.4); lobbyL.position.set(0, 3.4, 15); const mid = new THREE.PointLight(0xfff0e0, .9, 26, 1.2); mid.position.set(0, 3.4, 1); g.add(lobbyL, mid);
+  // ── 무대: 계단 셋, 흰 아치, 커튼, 단상, 촛대 ──
+  const red = std({color: 0x6a2a28, roughness: .8}); for(let i = 0; i < 3; i++){ const z = -8.3 - i * .45; box(g, 9.4, .15 * (i + 1), z - ZB, red, 0, .075 * (i + 1), (z + ZB) / 2); }
+  const step = z => z > -8.3 ? 0 : z > -8.75 ? .15 : z > -9.2 ? .3 : .45;
+  { const s = new THREE.Shape(); s.moveTo(-5.5, 0); s.lineTo(5.5, 0); s.lineTo(5.5, H); s.lineTo(-5.5, H); s.closePath(); const h = new THREE.Path(); h.moveTo(-3.3, .01); h.lineTo(-3.3, 2.5); h.quadraticCurveTo(-3.2, 3.45, -2, 3.45); h.lineTo(2, 3.45); h.quadraticCurveTo(3.2, 3.45, 3.3, 2.5); h.lineTo(3.3, .01); h.closePath(); s.holes.push(h);
+    const m = new THREE.Mesh(new THREE.ExtrudeGeometry(s, {depth: .35, bevelEnabled: false, curveSegments: 10}), white); m.position.z = -12.2; g.add(m);
+    const pts = h.getPoints(10).slice(1, -1).map(p => new THREE.Vector3(p.x * 1.015, p.y * 1.01, -11.84)); g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, .035, 6), gold)); }
+  plane(g, 7, 3.6, std({map: pic('curtain.jpg')}), 0, 2.1, ZB + .12);
+  const cut = (n, w, h, o = {}) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial(Object.assign({map: pic(n), color: 0xb09a90, transparent: true, alphaTest: .06, side: THREE.DoubleSide}, o)));
+  { const l = cut('lectern.webp', 1.45, 1.34, {alphaTest: .4}); l.position.set(0, .45 + .64, -11.5); g.add(l); }
+  const FL = []; for(const q of [-1, 1]){ const c = new THREE.Group(); c.position.set(q * 2.65, .45, -10.9); g.add(c); box(c, .3, .06, .3, gold, 0, .03, 0); const p = new THREE.Mesh(new THREE.CylinderGeometry(.025, .04, 1.35, 8), gold); p.position.y = .7; c.add(p); box(c, .8, .03, .03, gold, 0, 1.36, 0);
+    for(let i = -2; i <= 2; i++){ const y = 1.38 + (2 - Math.abs(i)) * .05, k = new THREE.Mesh(new THREE.CylinderGeometry(.018, .018, .2, 6), white); k.position.set(i * .19, y + .1, 0); c.add(k); const f = new THREE.Sprite(new THREE.SpriteMaterial({map: glowT(), color: 0xffc070, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending})); f.position.set(i * .19, y + .25, 0); f.scale.setScalar(.34); c.add(f); FL.push(f); } }
+  const warm = new THREE.PointLight(0xffa860, .75, 15, 1.3); warm.position.set(0, 2.1, -9.6); g.add(warm);
+  const spot = new THREE.SpotLight(0xfff0e0, .5, 16, .5, .6, 1.2); spot.position.set(0, 3.9, -6); spot.target.position.set(0, .8, BZ); spot.castShadow = true; spot.shadow.mapSize.set(512, 512); g.add(spot, spot.target);
+  // 벽등
+  for(const q of [-1, 1]) for(const z of [7, 2, -3]){ box(g, .06, .3, .1, gold, q * (W - .04), 2.05, z); const f = new THREE.Sprite(new THREE.SpriteMaterial({map: glowT(), color: 0xffb870, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .8})); f.position.set(q * (W - .16), 2.25, z); f.scale.setScalar(.75); g.add(f); }
+  // 흰 천 길 · 사진기 (사람은 없음)
+  plane(g, 1.35, 18.2, std({color: 0xe8e2d8, roughness: .95}), 0, .012, .8, 0, -Math.PI / 2);
+  const camX = 2.9, camZ = -7.6; for(let i = 0; i < 3; i++){ const a = i * 2.09, l = new THREE.Mesh(new THREE.CylinderGeometry(.015, .015, 1.4, 5), wood); l.position.set(camX + Math.sin(a) * .2, .68, camZ + Math.cos(a) * .2); l.rotation.set(-Math.cos(a) * .28, 0, Math.sin(a) * .28); g.add(l); }
+  box(g, .32, .3, .34, std({color: 0x2a1d16}), camX, 1.5, camZ); const lens = new THREE.Mesh(new THREE.CylinderGeometry(.07, .08, .14, 12), gold); lens.rotation.x = Math.PI / 2; lens.position.set(camX, 1.5, camZ + .22); g.add(lens); box(g, .42, .44, .3, std({color: 0x120c10, roughness: 1}), camX, 1.46, camZ - .26);
+  const flashL = new THREE.PointLight(0xffffff, 0, 40, 1); flashL.position.set(camX, 2, camZ + .4); g.add(flashL);
+  // ── 접이의자 8줄 × 좌우 4 (한 번에 그리기) ──
+  const SEATS = []; for(let r = 0; r < 8; r++) for(let c = 0; c < 8; c++) SEATS.push([(c < 4 ? -1 : 1) * (1.35 + (c % 4) * 1.02), 7.3 - r * 1.85]);
+  const inst = (geo, mat, list, put) => { const m = new THREE.InstancedMesh(geo, mat, list.length), o = new THREE.Object3D(); list.forEach((s, i) => { o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); put(o, s, i); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.frustumCulled = false; g.add(m); return m; };
+  const metal = std({color: 0xb5aa98, metalness: .5, roughness: .45}), bar = new THREE.BoxGeometry(.025, 1, .025);
+  [0x5f8f78, 0xc86a5c].forEach((col, k) => { const L = SEATS.filter((s, i) => (i + (i >> 3)) % 2 === k), m = std({color: col, roughness: .6}); inst(new THREE.BoxGeometry(.44, .05, .42), m, L, (o, s) => o.position.set(s[0], .44, s[1])); inst(new THREE.BoxGeometry(.42, .2, .03), m, L, (o, s) => o.position.set(s[0], .8, s[1] + .24)); });
+  for(const q of [-1, 1]) for(const f of [0, 1]) inst(bar, metal, SEATS, (o, s) => { o.position.set(s[0] + q * .21, f ? .22 : .45, s[1] + (f ? -.1 : .14)); o.rotation.x = f ? -.35 : .2; o.scale.y = f ? .47 : .92; });
+  // ── 하객: 네 사람 그림 × 자리. 뒷모습 / 고개만 돌아간 뒷모습 / 앞모습 ──
+  const TB = pic('g-back.webp'), TT = pic('g-turn.webp'), TF = pic('g-front.webp'), gm = t => new THREE.MeshBasicMaterial({map: t, color: 0x9a857c, alphaTest: .5, side: THREE.DoubleSide}), backM = gm(TB), frontM = gm(TF), OB = new THREE.Object3D();
+  const CX = [190, 467, 747, 1025], rnd = SEATS.map((s, i) => i).sort(() => Math.random() - .5);
+  const GU = CX.map((c, k) => { const geo = new THREE.PlaneGeometry(.6, 1.1), uv = geo.attributes.uv; for(let i = 0; i < 4; i++) uv.setX(i, (c + (uv.getX(i) - .5) * 278) / 1200);
+    const at = rnd.filter((s, i) => i % 4 === k), mk = m => { const q = new THREE.InstancedMesh(geo, m, at.length); q.frustumCulled = false; q.count = 0; g.add(q); return q; }; return {at, b: mk(backM), f: mk(frontM)}; });
+  /** 하객 자리마다 나를 향해 살짝 틀어 세움. 지나친 하객은 앞모습으로 */
+  const guests = () => GU.forEach(G => { const n = Math.round(S.crowd * G.at.length); G.b.count = G.f.count = n; for(let i = 0; i < n; i++){ const [x, z] = SEATS[G.at[i]], ahead = z < me.z - .1; OB.position.set(x, .93, z); OB.rotation.y = ahead ? Math.max(-1, Math.min(1, Math.atan2(me.x - x, me.z - z))) : Math.PI + Math.max(-1, Math.min(1, Math.atan2(x - me.x, z - me.z)));
+      OB.scale.setScalar(ahead ? 1 : 0); OB.updateMatrix(); G.b.setMatrixAt(i, OB.matrix); OB.scale.setScalar(ahead ? 0 : 1); OB.updateMatrix(); G.f.setMatrixAt(i, OB.matrix); } G.b.instanceMatrix.needsUpdate = G.f.instanceMatrix.needsUpdate = true; });
+  // ── 신부 둘 · 단장(울상 가면) ──
+  const tBack = pic('bride-back.webp'), tVeil = pic('bride-front.webp'), tSeoa = pic('seoa.webp');
+  const BR = [0, 1].map(() => { const b = cut('bride-back.webp', 1.5, 2); b.material.map = tBack; b.position.set(0, .45 + .9, BZ); g.add(b); return b; });
+  const boss = cut('rm-sad.webp', 1.95, 2.6, {alphaTest: .3}); boss.geometry.translate(0, 1.28, 0); boss.visible = false; g.add(boss);
+  const sp0 = me.sp, base = 'saturate(.88) contrast(1.05)', pc = $('pic');
+  for(const n of ['w1.jpg', 'fail.jpg']) new Image().src = 'img/hall/' + n;
+  const S = {fog: [0x1c0f10, 9, 34], amb: [0xffe2d4, .55], tone: 1.05, spawn: [.4, 18, 0], css: base, snd: {hum: .02, verb: [1.4, .22]}, crowd: 0, miss: 0, shots: 0, mode: 'lobby', q: null,
+    stand(x, z){ if(z > ZD + .35) return Math.abs(x) < 3.6 && z < 18.6 && !(x > 2.4 && Math.abs(z - ZD - 3.6) < 1.6);
+      if(z > ZD - .6) return S.open && Math.abs(x) < .7; if(S.mode === 'game' && z > 9.6) return false;
+      if(z > 8.3) return Math.abs(x) < 5; if(z > -7) return Math.abs(x) < .72;
+      return Math.abs(x) < 4 && z > (Math.abs(x) < .9 ? -9.6 : -9.9) && !(Math.hypot(x - camX, z - camZ) < .6); },
+    near(){
+      if(S.mode === 'lobby' && !S.open && Math.abs(me.x) < 1.2 && me.z < ZD + 1.8) return {label: S.read ? 'E · 홀 문 열기' : 'E · 종이 읽기', go: () => S.door()};
+      if(S.mode === 'pick') for(let i = 0; i < 2; i++) if(Math.hypot(me.x - BR[i].position.x, me.z - BZ) < 1.55 && Math.abs(me.x - BR[i].position.x) < 1) return {label: 'E · 면사포 걷기', go: () => S.pick(i)};
+      if(S.mode === 'leave' && Math.abs(me.x) < 1.2 && me.z > 9.2) return {label: 'E · 같이 나가기', go: () => S.out()};
+      return null; },
+    /** 홀 문: 종이를 먼저 읽고, 한 번 더 누르면 열림 */
+    async door(){ if(!S.read){ await knot('hall_sheet'); S.read = true; return; } S.open = true; noise(.5, .4, 300); tone(90, .6, 'sawtooth', .02); for(let k = 0; k <= 1; k += .05){ leaf(k); await sleep(22); } renderer.shadowMap.needsUpdate = true; },
+    /** 몇 걸음 걸으면 문이 닫히고 천장 불이 꺼짐 → 촬영 시작 */
+    async begin(){ S.mode = 'wait'; busy = true; leaf(0); noise(.4, .7, 260); await sleep(700); for(const v of [0, 1, 0]){ S.lamp(v); noise(.08, .4, 1500); await sleep(v ? 90 : 160); } await sleep(700); await knot('hall_see'); S.go(); },
+    lamp(v){ tubeH.color.set(v ? 0xfff6e6 : 0x2a2422); mid.intensity = v ? .9 : .1; CE.emissiveIntensity = v ? .3 : .07; hemi.intensity = v ? .55 : .2; },
+    /** 촬영 처음부터 (실패 뒤에도 여기로) */
+    go(){ S.crowd = 0; S.miss = 0; S.shots = 0; backM.map = TB; boss.visible = false; FL.forEach(f => f.visible = true); warm.intensity = .75; warm.color.set(0xffa860); BR[0].visible = true; BR[1].visible = false; BR.forEach(b => { b.position.x = 0; b.material.map = tBack; }); me.x = 0; me.z = Math.min(me.z, 8.8); me.sp = .85; S.mode = 'game'; S.q = S.plan(); busy = false; },
+    /** 촬영 한 번의 시간표. 뒤로 갈수록 빨라짐. 넷째는 '둘' 없이 터지고, 대신 봐주는 시간이 김 */
+    plan(){ const k = Math.max(.68, 1 - S.shots * .07), odd = S.shots === 3, a = .6 * k, b = a + 1.45 * k, c = b + .95 * k, f = odd ? b + .75 : c + .85 * k; return {t: 0, i: 0, ev: [[a, () => { voice('ready'); S.cap('찍겠습니다'); }], [b, () => { voice('one'); S.cap('하나'); }], ...(odd ? [] : [[c, () => { voice('two'); S.cap('둘'); }]]), [f, () => S.flash()], [f + (odd ? 1 : .45), () => { S.at = [me.x, me.z]; }], [f + (odd ? 2 : 1.6), () => { S.at = null; S.next(); }]]}; },
+    cap(t){ hint(t && '사진사 · ' + t); },
+    pop(){ flashL.intensity = 3; cv.style.transition = 'none'; cv.style.filter = 'brightness(5)'; noise(.12, .6, 5000); noise(.3, .3, 700); setTimeout(() => { flashL.intensity = 0; cv.style.transition = 'filter .7s'; cv.style.filter = base; }, 90); },
+    /** 플래시: 하객이 늘고, 단장은 신랑 자리로 한 걸음. 거의 다 왔으면 신부가 둘 */
+    flash(){ S.cap(''); S.pop(); S.shots++; S.crowd = Math.min(1, [0, .12, .3, .5, .7, .85][S.shots] ?? 1); if(boss.visible) boss.position.z = Math.max(BZ, boss.position.z - 2.6), boss.position.x = boss.position.z < -8 ? 1.3 : .95; boss.position.y = step(boss.position.z);
+      if(me.z < -5.8) S.last = true; },
+    /** 다 찍음: 필름 감는 소리 = 이제 움직여도 됨 */
+    next(){ for(let i = 0; i < 5; i++) setTimeout(() => noise(.03, .3, 2600), i * 55); if(S.last){ S.last = false; S.two(); } else S.q = S.plan(); },
+    /** 플래시 때 움직임. 첫 촬영은 봐주고 알려 줌 */
+    async moved(){ S.at = null; S.q = null; busy = true; if(S.shots === 1 && !S.warned){ S.warned = true; S.cap('움직이시면 흔들려요. 다시 찍겠습니다'); await sleep(2400); S.cap(''); S.q = S.plan(); busy = false; return; }
+      S.miss++; if(S.miss === 1){ S.crowd = Math.max(S.crowd, .6); await sleep(380); backM.map = TT; noise(.25, .6, 380); noise(.18, .35, 2600); await sleep(1700); }
+      if(S.miss === 2){ await sleep(300); S.crowd = 1; noise(.5, .5, 900); FL.forEach((f, i) => f.visible = i % 2 === 0); warm.intensity = .45; warm.color.set(0xff7a50); boss.position.set(.95, 0, Math.max(-6.5, me.z - 4.2)); boss.position.y = step(boss.position.z); boss.visible = true; tone(58, 2.2, 'sawtooth', .05); tone(61, 2.2, 'sine', .07); await sleep(2100); }
+      if(S.miss >= 3) return S.fail(); S.last = me.z < -5.8; if(S.last) return S.next(); S.q = S.plan(); busy = false; },
+    /** 세 번째: 단장이 신랑 자리에 서고 결혼사진이 찍힘 → 홀 문에서 다시 */
+    async fail(){ busy = true; S.last = false; boss.position.set(1.05, .45, BZ + .05); boss.visible = true; me.pitch = .02; for(let i = 0; i < 30; i++){ me.yaw *= .85; await sleep(16); } await sleep(500); await knot('hall_fail'); busy = true; document.body.classList.add('talking'); S.pop(); await sleep(120); await S.show('fail.jpg', 4200); document.body.classList.remove('talking'); },
+    /** 그림 한 장을 화면 가득 보이고 어두워진 뒤 다시 시작 */
+    async show(n, ms, back = () => { me.z = 8.8; me.yaw = 0; S.go(); }){ pc.src = 'img/hall/' + n; pc.style.display = 'block'; tone(65, ms / 1000, 'sine', .06); await sleep(ms); await fadeTo(async () => { pc.style.display = 'none'; back(); busy = true; }); busy = false; },
+    /** 신부 둘: 자리는 매번 섞임. 나란히 돌아서서 한마디씩 */
+    async two(){ S.mode = 'wait'; busy = true; S.cap(''); S.pop(); S.true = Math.random() < .5 ? 0 : 1; BR.forEach((b, i) => { b.position.x = i ? 1.15 : -1.15; b.visible = true; b.material.map = tVeil; }); boss.visible = false; me.x = 0; me.z = Math.min(me.z, -5.6); noise(.4, .4, 500); await sleep(1500); await knot(S.true ? 'hall_two_r' : 'hall_two_l'); me.sp = 1.7; S.mode = 'pick'; },
+    /** 면사포를 걷음 */
+    async pick(i){ busy = true; document.body.classList.add('talking'); S.mode = 'wait'; noise(.6, .25, 3200); await sleep(500);
+      if(i !== S.true){ S.pop(); pc.src = 'img/hall/w1.jpg'; pc.style.display = 'block'; noise(.5, .8, 700); tone(98, 1.6, 'sawtooth', .08); await EV.laughH(); await knot('hall_wrong'); await S.show('w1.jpg', 300, () => { me.x = 0; me.z = -5.6; me.yaw = me.pitch = 0; }); document.body.classList.remove('talking'); return S.two(); }
+      S.girl = BR[i]; S.girl.material.map = tSeoa; tone(523, 1.2, 'sine', .05); BR[1 - i].visible = false; await sleep(900); await knot('hall_right'); me.sp = 2.2; S.mode = 'leave'; S.open = false; warm.color.set(0xffb070); tubeH.color.set(0x8a8078); mid.intensity = .5; },
+    async out(){ busy = true; flick(); await fadeTo(async () => enter('next', {title: '3장 · 귀환'})); },
+    tick(dt){
+      if(S.mode === 'lobby' && S.open && me.z < 8.9) S.begin();
+      if(S.q && !busy){ const q = S.q; q.t += dt; while(S.q === q && q.i < q.ev.length && q.t >= q.ev[q.i][0]) q.ev[q.i++][1](); }
+      if(S.at && !busy && Math.hypot(me.x - S.at[0], me.z - S.at[1]) > .03) S.moved();
+      if(S.crowd) guests(); else GU.forEach(G => G.b.count = G.f.count = 0);
+      me.gy = step(me.z); if(boss.visible) face(boss); BR.forEach(face);
+      if(S.mode === 'leave' && S.girl){ const b = S.girl.position, dx = me.x - b.x, dz = me.z - b.z, d = Math.hypot(dx, dz); if(d > 1.4){ const k = Math.min(1, 2.1 * dt / d); b.x += dx * k; b.z += dz * k; } b.y = step(b.z) + .9; }
+      FL.forEach((f, i) => f.scale.setScalar(.32 + Math.sin(performance.now() / 90 + i * 2.3) * .03)); },
+    leave(){ me.sp = sp0; me.gy = 0; hint(''); pc.style.display = 'none'; cv.style.transition = ''; cv.style.filter = ''; }};
+  EV.laughH = async () => { for(let i = 0; i < 7; i++){ noise(.12, .5, 900); noise(.1, .35, 500); await sleep(180); } };
+  /** 맞힌 뒤: 하객이 사라지고 단장만 신랑 자리에 남음 */
+  EV.hall_empty = async () => { S.pop(); S.crowd = 0; boss.position.set(S.girl.position.x > 0 ? -1.3 : 1.3, .45, BZ + .1); boss.visible = true; FL.forEach(f => f.visible = true); await sleep(1600); };
+  S.intro = async () => { await sleep(900); await knot('hall_in'); };
+  return S;
+};
+
 /* ═════════ 다음 판 자리 (끝 카드) ═════════ */
 SP.next = (g, opt) => ({fog: [0x000000, 1, 2], amb: [0xffffff, 0], spawn: [0, 0, 0], stand: () => false, snd: {hum: 0},
   tick(){ if(!this.shown){ this.shown = true; setTimeout(() => { $('cardT').textContent = opt.title || '다음'; $('cardS').textContent = '다음 판에서 이어져요'; $('card').style.display = 'flex'; }, 2500); } }});
@@ -1179,6 +1314,7 @@ async function start(skip){
   if(skip === 'cloud' || skip === 'keylap'){ const o = skip === 'keylap' ? {streak: GOAL} : Q.get('anom') ? {anom: Q.get('anom'), streak: 1} : {first: true}; enter('cloud', o); $('fade').style.opacity = 0; busy = false; return; }
   if(skip === 'mart'){ enter('mart'); $('fade').style.opacity = 0; busy = false; return; }
   if(skip === 'moon'){ enter('moon'); $('fade').style.opacity = 0; await cur.intro(); return; }
+  if(skip === 'hall'){ enter('hall'); $('fade').style.opacity = 0; await cur.intro(); return; }
   enter('circus', {escape: skip === 'escape'}); $('fade').style.opacity = 0;
   if(skip === 'escape') return;
   // 시작: 대사 없이 왈츠 → 수백 명이 한 박자로 치는 박수 → 단장
@@ -1186,7 +1322,7 @@ async function start(skip){
 }
 $('go').onclick = () => start();
 document.querySelectorAll('[data-skip]').forEach(b => b.onclick = () => start(b.dataset.skip));
-if(Q.get('skip')) start(Q.get('skip'));   // 확인용: ?skip=escape · cloud(&anom=이상이름) · keylap · mart
+if(Q.get('skip')) start(Q.get('skip'));   // 확인용: ?skip=escape · cloud(&anom=이상이름) · keylap · mart · moon · hall
 
 /* ───────── 매 프레임 ───────── */
 let last = performance.now(), stepT = 0;
