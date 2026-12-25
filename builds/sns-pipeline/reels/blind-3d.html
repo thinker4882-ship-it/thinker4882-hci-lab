@@ -1,0 +1,81 @@
+<!doctype html><meta charset="utf-8">
+<!-- 맹점 릴스 시험판: 조잡한 3D(three.js, MIT, 기본 도형만 써서 모델 파일이 필요 없음). render.mjs가 window.seek(초)로 한 장씩 찍는다 -->
+<style>
+body{margin:0;width:1080px;height:1920px;overflow:hidden;position:relative;background:#f3b21b}
+canvas{position:absolute;inset:0}
+#t{position:absolute;left:40px;right:40px;text-align:center;font:900 104px/1.25 "Malgun Gothic",sans-serif;color:#fff;-webkit-text-stroke:22px #111;paint-order:stroke fill;white-space:pre-line;word-break:keep-all}
+</style><div id="t"></div>
+<script type="module">
+import * as T from './lib/three.module.js'
+const W=1080,H=1920,PX=7.279/H                       // z=0 평면에서 1px의 길이
+const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);r.shadowMap.enabled=true;document.body.prepend(r.domElement)
+const cam=new T.PerspectiveCamera(40,W/H,.1,100);cam.position.z=10
+const mat=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.55,flatShading:true,...o})
+/** 도형 하나를 부모에 붙인다 */
+const add=(p,g,c,x=0,y=0,z=0,o)=>{const m=new T.Mesh(g,mat(c,o));m.position.set(x,y,z);m.castShadow=true;p.add(m);return m}
+const S=(a,n=12)=>new T.SphereGeometry(a,n,n*.7|0),B=(...a)=>new T.BoxGeometry(...a)
+/** 조명이 있는 장면을 만든다 */
+const mk=bg=>{const s=new T.Scene();s.background=new T.Color(bg);s.add(new T.HemisphereLight('#fff','#a77',2.1));const d=new T.DirectionalLight('#fff',2.4);d.position.set(-4,6,9);d.castShadow=true;d.shadow.mapSize.set(2048,2048);s.add(d);return s}
+
+// 장면 1: 줄무늬 벽, 꽃, 부장님
+const s1=mk('#f3b21b')
+for(let i=-20;i<20;i++){const m=new T.Mesh(new T.PlaneGeometry(16,.24),new T.MeshBasicMaterial({color:i%2?'#f3b21b':'#fff0c9'}));m.position.set(0,i*.24,-.9);s1.add(m)}
+const flower=new T.Group();s1.add(flower);flower.position.set((150-540)*PX,0,0)
+for(let i=0;i<6;i++)add(flower,S(.075,8),'#ffffff',Math.cos(i*1.047)*.11,Math.sin(i*1.047)*.11)
+add(flower,S(.075,8),'#ff7a00',0,0,.06)
+const boss=new T.Group(),head=new T.Group();s1.add(boss);boss.add(head)
+add(head,S(.4),'#f2a27c')
+for(const k of[-1,1]){add(head,S(.09,8),'#f2a27c',k*.4,-.02,0);add(head,S(.115,10),'#ffffff',k*.15,.08,.33);add(head,S(.045,8),'#111111',k*.13,.07,.44)
+  const b=add(head,B(.2,.06,.06),'#3a2114',k*.15,.21,.4);b.rotation.z=k*.45}
+add(head,S(.08,8),'#e0603f',0,-.02,.43)
+const mouth=add(head,B(.26,.12,.08),'#5a0c10',0,-.2,.34);const teeth=add(head,B(.22,.035,.09),'#ffffff',0,-.155,.35)
+for(let i=-2;i<3;i++){const h=add(head,B(.05,.03,.42),'#3a2114',i*.1,.38-Math.abs(i)*.035,.02);h.rotation.y=.5}
+const body=add(boss,new T.CylinderGeometry(.36,.62,1.5,8),'#343a55',0,-1.2,0)
+add(boss,B(.26,.4,.1),'#ffffff',0,-.62,.36);const tie=add(boss,B(.13,.75,.08),'#d62f28',0,-.88,.46);tie.rotation.x=-.12
+const arm=new T.Group();boss.add(arm);arm.position.set(-.42,-.75,.25);add(arm,new T.CapsuleGeometry(.12,.5,3,8),'#343a55',0,0,.28).rotation.x=1.57;add(arm,S(.15,8),'#f2a27c',0,0,.7);add(arm,new T.CapsuleGeometry(.05,.2,3,6),'#f2a27c',0,.05,.9).rotation.x=1.57
+const REST=(900-540)*PX
+
+// 장면 2: 거대한 눈과 페인트칠하는 일꾼
+const s2=mk('#d62f28'),eye=new T.Group();s2.add(eye);eye.position.y=-.55
+add(eye,S(1.75,48),'#ffffff',0,0,0,{flatShading:false,roughness:.25})
+/** 눈 표면(각도 a) 위에 원판을 붙인다 */
+const disc=(rad,c,a,lift)=>{const m=add(eye,new T.CircleGeometry(rad,40),c,Math.sin(a)*(1.75+lift),0,Math.cos(a)*(1.75+lift));m.rotation.y=a;m.castShadow=false;return m}
+const AI=-.42,AH=.62
+disc(.72,'#0b7f8a',AI,.0);disc(.62,'#19c3c9',AI,.02);disc(.32,'#0a0a0a',AI,.04)
+const hole=disc(.36,'#1a0b0b',AH,.03),paint=disc(.42,'#ffffff',AH,.05)
+const w=new T.Group();s2.add(w);w.position.set(1.1,-1.35,2.1)
+add(w,S(.2,10),'#f2a27c',0,.36);add(w,new T.SphereGeometry(.24,10,6,0,6.3,0,1.5),'#ffd21c',0,.4);add(w,B(.36,.45,.24),'#2458d3');for(const k of[-1,1]){add(w,S(.035,6),'#111111',k*.07,.37,.19);add(w,B(.12,.3,.14),'#222222',k*.1,-.36)}
+const roll=new T.Group();w.add(roll);roll.position.set(-.2,.1,.1);add(roll,B(.05,.75,.05),'#444444',0,.38);const rr=add(roll,new T.CylinderGeometry(.09,.09,.42,10),'#ffffff',0,.78);rr.rotation.z=1.57
+
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ease=x=>{x=cl(x);return 1-(1-x)**3},back=x=>{x=cl(x);return 1+2.7*(x-1)**3+1.7*(x-1)**2},mix=(a,b,k)=>a+(b-a)*k
+const el=document.getElementById('t')
+// [시작, 끝, 위치(px), 글]
+const CAP=[[0,2.2,180,'부장님을\n없애드립니다'],[2.6,5.4,260,'왼쪽 눈을 감고\n왼쪽 꽃만 보세요'],[5.4,9.4,260,'폰을 천천히\n얼굴 쪽으로'],[9.4,12,260,'어?\n머리 어디 갔죠'],[12,14.6,150,'당신 눈에는\n구멍이 있습니다'],[14.6,17.6,150,'뇌가 몰래\n칠해둔 거예요'],[17.6,20,180,'아쉽지만\n내일 또 봅니다']]
+/** t초의 화면을 그린다 */
+window.seek=t=>{
+  const c=CAP.find(c=>t>=c[0]&&t<c[1]);el.textContent=c?c[3]:'';if(c){el.style.top=c[2]+'px';el.style.transform=`scale(${mix(.6,1,back((t-c[0])/.25))})`}
+  const second=t>=12&&t<17.6
+  if(!second){
+    const end=t>=17.6,u=end?t-17.6:t
+    const k=end?back(u/.45):t<2.2?back(t/.3):1-ease((t-2.2)/.45)          // 1=코앞, 0=제자리
+    const yell=k>.05,q=yell?1:0
+    boss.position.set(mix(REST,0,k),mix(-.03,-.55,k)-(end||t<.3?mix(3,0,cl(k)):0),mix(0,5.6,k))
+    boss.rotation.set(0,q*Math.sin(t*9)*.16,q*Math.sin(t*13)*.09)
+    boss.scale.setScalar(mix(.82,1,cl(k)))   // 제자리에선 머리가 맹점(약 265px) 안에 들어가야 사라짐
+    head.rotation.z=q*Math.sin(t*17)*.13;head.scale.y=1+q*Math.sin(t*26)*.07
+    mouth.scale.y=yell?1.4+Math.sin(t*30)*.9:.5;teeth.visible=yell
+    arm.visible=yell;arm.rotation.x=Math.sin(t*20)*.25
+    flower.visible=t>2.2&&!end;flower.scale.setScalar(back((t-2.3)/.35)||.001)
+    r.render(s1,cam)
+  }else{
+    const u=t-12,p=ease((u-2.7)/2)
+    eye.scale.setScalar(back(u/.4));eye.rotation.y=Math.sin(u*1.3)*.05
+    paint.scale.setScalar(Math.max(.001,p));hole.visible=p<.999
+    w.position.x=mix(3.2,1.1,back((u-1)/.5));w.rotation.z=Math.sin(u*8)*.06
+    roll.rotation.z=-.03+(u>2.6&&p<1?Math.sin(u*16)*.45:0)
+    r.render(s2,cam)
+  }
+  return true
+}
+seek(+new URLSearchParams(location.search).get('t')||0);window.ready=true
+</script>
