@@ -45,6 +45,10 @@
   #pad{left:calc(3% + var(--sa-l));bottom:calc(4% + var(--sa-b));display:none;grid-template-columns:repeat(3,var(--b));grid-template-rows:repeat(2,var(--b));gap:6px}
   #pad button,#ebtn{width:var(--b);height:var(--b);border-radius:16px;border:0;background:rgba(255,255,255,.72);font-size:calc(var(--b) * .36);padding:0;touch-action:none}
   #ebtn{right:calc(4% + var(--sa-r));bottom:calc(6% + var(--sa-b));display:none;font-family:Jua;width:calc(var(--b) * 1.25);height:calc(var(--b) * 1.25);border-radius:50%}
+  #jbtn{right:calc(4% + var(--sa-r));bottom:calc(6% + var(--sa-b) + var(--b) * 1.45);display:none;font-family:Jua;width:calc(var(--b) * 1.25);height:calc(var(--b) * 1.25);border-radius:50%;border:0;background:rgba(255,255,255,.72);font-size:calc(var(--b) * .3);padding:0;touch-action:none}
+  body.touch.moon #jbtn{display:block} body.talking #jbtn,body.talking #tk{visibility:hidden}
+  #tk{left:calc(4% + var(--sa-l));top:4%;display:none;font:clamp(18px,6vmin,30px) "Do Hyeon",sans-serif} body.moon #tk{display:flex}
+  #tk span{width:1.7em;line-height:2em;text-align:center;color:rgba(230,223,200,.35);border:1px dashed rgba(230,223,200,.45)} #tk span.on{background:#e6dfc8;color:#2f5a78;border-color:#e6dfc8}
   body.touch #pad{display:grid} body.touch #ebtn{display:block} body.touch #help{display:none}
   body.talking #pad,body.talking #ebtn{visibility:hidden}
   /* 대화창: 어두운 반투명. 높이는 화면의 36%를 넘지 않게 (폰 가로에서 화면을 덮지 않음) */
@@ -75,6 +79,8 @@
   <div class="ui" id="prompt"></div>
   <div class="ui" id="pad"><span></span><button data-k="f">▲</button><span></span><button data-k="l">◀</button><button data-k="b">▼</button><button data-k="r">▶</button></div>
   <button class="ui" id="ebtn">E</button>
+  <button class="ui" id="jbtn">뛰기</button>
+  <div class="ui" id="tk" role="img" aria-label="기차표 조각"><span>지</span><span>구</span><span>행</span></div>
   <div class="ui" id="talk"><span id="who"></span><div id="line"></div><div id="next">▼</div></div>
   <div id="paper"></div>
   <div id="card"><h2 id="cardT"></h2><p id="cardS"></p></div>
@@ -159,11 +165,12 @@ const hemi = new THREE.HemisphereLight(0xffffff, 0x222222, .5); scene.add(hemi);
 const me = {x: 0, z: 0, y: 0, vy: 0, yaw: 0, pitch: 0, bob: 0, sp: 3.4, L: 0, gy: 0};   // L: 층(0·1, 2=무빙워크), gy: 발 높이
 const keys = {};
 let busy = true;          // 대화·연출 중엔 못 움직임
-addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; if(e.key === 'e' || e.key === 'E') act(); if((e.key === ' ' || e.key === 'Enter') && advance){ e.preventDefault(); advance(); } });
+addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; if(e.key === ' ' && !advance && !e.repeat && cur && cur.jump){ e.preventDefault(); cur.jump(); } if(e.key === 'e' || e.key === 'E') act(); if((e.key === ' ' || e.key === 'Enter') && advance){ e.preventDefault(); advance(); } });
 addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
 document.querySelectorAll('#pad button').forEach(b => { b.addEventListener('pointerdown', e => { e.stopPropagation(); keys['pad_' + b.dataset.k] = true; });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => keys['pad_' + b.dataset.k] = false)); });
 $('ebtn').addEventListener('pointerdown', e => { e.stopPropagation(); act(); });
+$('jbtn').addEventListener('pointerdown', e => { e.stopPropagation(); if(cur && cur.jump) cur.jump(); });
 const rotated = () => matchMedia('(orientation:portrait) and (max-width:600px)').matches;
 let drag = null;
 cv2.style.pointerEvents = 'none';
@@ -1094,7 +1101,18 @@ SP.moon = (g, opt) => {
 
   const RIDE = [{x: coin.position.x, z: coin.position.z, r: 1.9}, {x: car.position.x, z: car.position.z, r: 4.6}, {x: SL.x, z: SL.z + .6, r: 2}]; let done = 0;
   const anim = (sec, fn) => new Promise(ok => { S.an = {t: 0, sec, fn, ok}; }), ease = k => k * k * (3 - 2 * k);
-  const S = {fog: [0x000000, 400, 900], amb: [0x8fa6d8, .13], tone: 1.15, spawn: [-4, 2.5, -.3], eye: 1.62, snd: {hum: 0, wind: 0, music: 0, verb: [.4, 0]}, css: 'contrast(1.05) saturate(.92)', sit: 0, rides: RIDE, train: tr,
+  // ── 달 뛰기: 놀이기구는 발사대. 타는 중에 때맞춰 뛰면 날아가 공중의 기차표 조각을 잡음. 놓치면 살살 내려앉아 다시 탐 ──
+  const G = 1.62, WIN = [2.2, 3.2, 2.2];   // 달 중력(m/s²) · 놀이기구마다 잡히는 거리(옆)
+  /** 놀이기구 i에서 지금 뛰면 나가는 방향과 빠르기 [vx, vy, vz]. up = 지금이 얼마나 좋은 때인가 0~1 */
+  const kick = (i, yaw, up) => { const h = [4, 5, 3 + 3 * up][i], v = [2 + 1.9 * up, 3, 1.4 + 2.6 * up][i]; return [-Math.sin(yaw) * h, v, -Math.cos(yaw) * h]; };
+  /** 가장 잘 뛰었을 때 제일 높은 곳 = 조각 자리 */
+  const apex = (i, x, z, lift, yaw) => { const [vx, vy, vz] = kick(i, yaw, 1), t = vy / G; return [x + vx * t, height(x, z) + lift + vy * vy / (2 * G), z + vz * t]; };
+  const PIECE = [apex(0, coin.position.x, coin.position.z, .3, coin.rotation.y), apex(1, car.position.x - 2.72, car.position.z + .55, .2, 0), apex(2, SL.x, SL.z - 4, 0, 0)].map((p, i) => {
+    const t = ftex(128, 160, '96px "Do Hyeon"', '지구행', (x, w, h) => { x.fillStyle = '#e6dfc8'; x.beginPath(); x.moveTo(8, 8); for(let k = 0; k <= 8; k++) x.lineTo(w - 10 - (k % 2) * 8, 8 + k * 18); for(let k = 8; k >= 0; k--) x.lineTo(10 + (k % 2) * 8, 8 + k * 18); x.fill(); x.fillStyle = '#2f5a78'; x.fillRect(22, 18, w - 44, 7); x.fillRect(22, h - 25, w - 44, 7); x.textAlign = 'center'; x.font = '88px "Do Hyeon",sans-serif'; x.fillText('지구행'[i], w / 2, 112); });
+    const m = new THREE.Sprite(new THREE.SpriteMaterial({map: t, color: 0xa8a49a, transparent: true, depthWrite: false})); m.position.set(p[0], p[1] + 1.4, p[2]); m.scale.set(1.2, 1.5, 1);
+    const gl = new THREE.Sprite(new THREE.SpriteMaterial({map: glowT(), color: 0xffd890, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .55})); gl.position.copy(m.position); gl.scale.setScalar(4.6); g.add(gl, m); return {m, gl, p, y: m.position.y}; });
+  document.body.classList.add('moon'); const sp0 = me.sp, TKS = [...$('tk').children]; TKS.forEach(e => e.classList.remove('on'));
+  const S = {fog: [0x000000, 400, 900], amb: [0x8fa6d8, .13], tone: 1.15, spawn: [-4, 2.5, -.3], eye: 1.62, pieces: PIECE, air: null, snd: {hum: 0, wind: 0, music: 0, verb: [.4, 0]}, css: 'contrast(1.05) saturate(.92)', sit: 0, rides: RIDE, train: tr,
     stand: (x, z) => !S.sit && Math.hypot(x, z + 35) < 62 && !O.some(r => x > r[0] && x < r[2] && z > r[1] && z < r[3]),
     near(){
       if(S.here && Math.hypot(me.x - STOP, me.z - (TZ - hd - 2.1)) < 1.9) return {label: 'E · 타기', go: () => S.board()};
@@ -1102,14 +1120,25 @@ SP.moon = (g, opt) => {
       const x = me.x - TX, z = me.z - TZ; if(Math.abs(x) > hw || Math.abs(z) > hd) return null;
       if(done > 0 && Math.hypot(x - hw + .4, z - .5) < 1.3) return {label: 'E · 살펴보기', go: () => knot('trace_photo')};
       return null; },
-    /** 놀이기구 하나 타기 (둘러볼 수 있음). 타는 동안 지구가 커지고, 끝나면 대합실 불 하나가 켜짐 */
-    async ride(i){ busy = true; RIDE[i].used = true; const back = [me.x, me.z]; S.lift = 0; me.pitch = 0; erTo = SIZE[done + 1]; noise(.3, .5, 200);
-      if(i === 0){ me.x = coin.position.x; me.z = coin.position.z; me.yaw = coin.rotation.y; await anim(9, (k, t) => { const q = Math.sin(t * 2.4) * Math.min(1, t, 9 - t); h1.rotation.x = q * .2; h1.position.y = 1.18 + q * .06; S.lift = .3 + q * .1; me.pitch += Math.cos(t * 2.4) * .0025; }); h1.rotation.x = 0; }
+    /** 뛰기: 땅에선 낮게 겅중, 놀이기구 위에선 그 힘으로 멀리 */
+    jump(){ if(S.air) return; if(S.on){ const o = S.on; if(o.t < o.from) return; S.air = {i: o.i, v: kick(o.i, o.yaw, o.up), y: me.gy}; S.on = null; const a = S.an; S.an = null; a.ok(); S.lift = 0; noise(.25, .3, 300); tone(150, .5, 'sine', .06); return; }
+      if(!busy) S.air = {i: -1, v: [0, 2, 0], y: me.gy}; noise(.12, .12, 260); },
+    /** 놀이기구 하나 타기. 타는 동안 뛰기를 누르면 날아감. 끝까지 안 뛰면 제자리에 내려 줌 */
+    async ride(i){ busy = true; const back = [me.x, me.z]; me.pitch = i ? .05 : .12; noise(.3, .5, 200); const on = S.on = {i, t: 0, from: i === 2 ? 3.4 : .8, up: 1, yaw: 0};
+      $('prompt').dataset.t = TOUCH ? '뛰기' : '스페이스 · 뛰기';
+      if(i === 0){ me.x = coin.position.x; me.z = coin.position.z; on.yaw = me.yaw = coin.rotation.y; await anim(18, (k, t) => { const e = Math.min(1, t, 18 - t), q = Math.sin(t * 2.1) * e; on.t = t; on.up = Math.max(0, Math.cos(t * 2.1)) * e; h1.rotation.x = q * .2; h1.position.y = 1.18 + q * .1; S.lift = .3 + q * .16; }); h1.rotation.x = 0; }
       if(i === 1){ const c = CH[1], off = car.rotation.y; let last = 0; me.yaw = c.a + Math.PI / 2 + off;
-        await anim(17, (k, t) => { const r = -ease(k) * Math.PI * 4; me.yaw += r - last; last = r; car.rotation.y = off + r; CH.forEach((h, n) => h.h.position.y = 1.17 + Math.sin(t * 1.7 + n * 2) * .16 * Math.min(1, t, 17 - t)); const a = c.a + car.rotation.y; const b = a + Math.PI / 2; me.x = car.position.x + Math.sin(a) * 2.35 + Math.sin(b) * .55; me.z = car.position.z + Math.cos(a) * 2.35 + Math.cos(b) * .55;   // 기둥이 눈앞을 가리지 않게 조금 뒤에 앉음
-          S.lift = c.h.position.y - .85; }); }
-      if(i === 2){ me.x = SL.x; me.yaw = -EA; await anim(3, k => { me.z = SL.z + 1.4 - k * 1.4; S.lift = ease(k) * 1.5; }); await anim(3, () => {}); await anim(4.5, k => { const q = k * k; me.z = SL.z - q * 4.4; S.lift = 1.5 - q * 1.9; }); back[1] = SL.z - 5.2; back[0] = SL.x; }
-      if(i < 2){ $('fade').style.opacity = 1; await sleep(650); } S.lift = 0; [me.x, me.z] = back; me.yaw = Math.atan2(me.x - TX, me.z - TZ); me.pitch = 0; $('fade').style.opacity = 0; renderer.shadowMap.needsUpdate = true; await sleep(900); await S.lamp(); busy = false; S.come(); },
+        await anim(34, (k, t) => { const e = Math.min(1, t / 3, (34 - t) / 3); on.t = t; const w = S.car = (S.car || 0) - .45 * e * S.dt; me.yaw += w - last; last = w; car.rotation.y = off + w; CH.forEach((h, n) => h.h.position.y = 1.17 + Math.sin(t * 1.7 + n * 2) * .16 * e); const a = c.a + car.rotation.y, b = on.yaw = a + Math.PI / 2; me.x = car.position.x + Math.sin(a) * 2.72 + Math.sin(b) * .55; me.z = car.position.z + Math.cos(a) * 2.72 + Math.cos(b) * .55;   // 기둥이 눈앞을 가리지 않게 조금 뒤·바깥에 앉음
+          S.lift = c.h.position.y - .85; }); S.car = 0; }
+      if(i === 2){ me.x = SL.x; me.yaw = 0; await anim(8, (k, t) => { on.t = t; if(t < 2.2){ const q = t / 2.2; me.z = SL.z + 1.4 - q * 1.4; S.lift = ease(q) * 2.1; } else if(t > 3.4){ const q = Math.min(1, (t - 3.4) / 3.4) ** 2; on.up = q; me.z = SL.z - q * 4.1; S.lift = 2.1 - q * 1.95; } }); }
+      $('prompt').dataset.t = ''; renderer.shadowMap.needsUpdate = true;
+      if(!S.air){ S.on = null; S.lift = 0; if(i < 2) [me.x, me.z] = back; else me.z = SL.z - 5.2; busy = false; } else busy = false; },
+    /** 조각을 잡음: 표가 채워지고, 내려앉으면 대합실 불 하나 · 기차 한 걸음 · 지구가 커짐 */
+    async got(i){ const P = PIECE[i]; RIDE[i].used = true; P.gl.visible = false; tone(300, .2, 'sine', .04); for(let k = 0; k < 14; k++){ P.m.position.lerp(cam.position, .3); P.m.scale.multiplyScalar(.86); await sleep(16); } P.m.visible = false; TKS[i].classList.add('on'); [523, 659, 784].forEach((f, n) => tone(f, .9, 'sine', .07, n * .09)); erTo = SIZE[done + 1]; while(S.air) await sleep(100); await S.lamp(); S.come(); },
+    /** 공중: 앞뒤로 조금 움직일 수 있고, 떨어지는 자리가 물건 속이면 가장 가까운 빈 땅으로 */
+    fly(dt){ const A = S.air, v = A.v; A.t = (A.t || 0) + dt; v[1] -= G * dt; A.y += v[1] * dt; me.x += v[0] * dt; me.z += v[2] * dt;
+      const P = PIECE[A.i]; if(P && !RIDE[A.i].used && Math.hypot(me.x - P.p[0], me.z - P.p[2]) < WIN[A.i] && Math.abs(A.y - P.p[1]) < 1.3) S.got(A.i);
+      const h = height(me.x, me.z); if(v[1] < 0 && A.y <= h){ S.air = null; noise(.35, .2, 180); for(let r = .5; r < 9 && !S.stand(me.x, me.z); r += .5) for(let k = 0; k < 12; k++){ const x = me.x + Math.sin(k * .524) * r, z = me.z + Math.cos(k * .524) * r; if(S.stand(x, z)){ me.x = x; me.z = z; break; } } return h; } return A.y; },
     /** 기차가 한 걸음 가까워짐. 셋째엔 승강장에 서고 멈춘 시계가 막차 시각까지 돎 (움직이는 동안에도 걸어다닐 수 있음) */
     come(){ tr.visible = true; S.trTo = FAR[done]; if(done === 3) S.spin = 0; },
     /** 처음: 나온 문의 셔터가 내려오며 안쪽의 서아와 갈라짐. 다 닫히기 전에 소리가 먼저 끊기고, 천천히 달로 돌아섬. 대사 없음 */
@@ -1123,18 +1152,19 @@ SP.moon = (g, opt) => {
         if(ok){ v.style.display = 'block'; v.play(); } else { white = cv; erTo = 1.25; S.far = true; S.shot = c => { c.position.set(TX, 90, TZ); c.lookAt(TX + ED.x * 50, 90 + ED.y * 50, TZ + ED.z * 50); }; } }, 900);
       noise(7.5, .22, 90); tone(55, 7, 'sine', .05); await sleep(5600); white.style.transition = 'filter 1.8s'; white.style.filter = 'brightness(6)'; await sleep(1900);
       await fadeTo(async () => { for(const e of [v, cv]) e.style.transition = e.style.filter = ''; v.style.display = 'none'; v.pause(); document.body.classList.remove('talking'); enter('next', {title: '3장 · 예식장'}); }); },
-    tick(dt){
+    tick(dt){ S.dt = dt; me.sp = !S.air ? sp0 : S.air.i < 0 ? sp0 * 1.4 : 1.6;
+      PIECE.forEach((P, i) => { if(!RIDE[i].used) P.m.position.y = P.gl.position.y = P.y + Math.sin(performance.now() / 900 + i * 2) * .12; });
       if(S.trTo !== undefined && !S.here){ const d = STOP - tr.position.x, r = d - S.trTo; tr.position.x += Math.min(r, Math.max(r * .32, .5) * dt);   // 남은 거리만큼 줄여 가며 미끄러져 옴
         if(S.trTo === 0 && r < .02){ S.here = true; ob(STOP, tr.position.z, TL, TB, .2); noise(.5, .3, 160); } }
       if(S.spin !== undefined && !ck.run){ S.spin = Math.min(1, S.spin + dt / 7); const m = 180 + 520 * ease(S.spin) | 0; ck.h = Math.floor(m / 60); ck.m = m % 60; ckDraw(); if(S.spin === 1) ck.run = true; }
       if(S.an){ const a = S.an; a.t = Math.min(a.sec, a.t + dt); a.fn(a.t / a.sec, a.t); if(a.t >= a.sec){ S.an = null; a.ok(); } else if(a.sec > 8.5 && !S.sit) renderer.shadowMap.needsUpdate = true; }   // 말이 움직이는 동안만 그림자를 다시 구움
-      me.gy = S.sit ? -.45 : height(me.x, me.z) + (S.lift || 0);
+      me.gy = S.sit ? -.45 : S.air ? S.fly(dt) : height(me.x, me.z) + (S.lift || 0);
       er += (erTo - er) * Math.min(1, dt * (S.far ? .3 : .22)); earth.position.copy(cam.position).addScaledVector(ED, 150); const r = 150 * Math.sin(er); earth.scale.setScalar(r); earth.rotation.y += dt * .004; halo.position.copy(earth.position); halo.scale.setScalar(r * 2 / .8);
       const o = twin.material; o.opacity += (twinTo * .7 - o.opacity) * Math.min(1, dt * .8);
       // 들리는 건 내 숨소리뿐 (시계가 돌면 초침이 더해짐)
       S.br = (S.br ?? 1) - dt; if(S.br <= 0){ S.br = 4.4; noise(1.3, .16, 420); setTimeout(() => cur === S && noise(1.7, .1, 300), 1700); }
       if(ck.run){ const s = Math.floor(performance.now() / 1000); if(s !== S.sec){ S.sec = s; ckDraw(s * Math.PI / 30); if(Math.hypot(me.x - TX, me.z - TZ) < 8) noise(.03, .5, 900); } } },
-    leave(){ if(BUS) BUS.muff.frequency.setTargetAtTime(20000, AC.currentTime, .2); me.gy = 0; }};
+    leave(){ if(BUS) BUS.muff.frequency.setTargetAtTime(20000, AC.currentTime, .2); me.gy = 0; me.sp = sp0; document.body.classList.remove('moon'); $('prompt').dataset.t = ''; }};
   if(BUS) BUS.muff.frequency.setTargetAtTime(520, AC.currentTime, .05);   // 문을 넘는 순간 소리가 끊김 (몸으로 전해지는 소리만)
   return S;
 };
@@ -1163,13 +1193,13 @@ let last = performance.now(), stepT = 0;
 function frame(t){ requestAnimationFrame(frame); const dt = Math.min(.05, (t - last) / 1000); last = t;
   if(!cur) return;
   const walking = move(dt);
-  me.bob += walking * dt * 7; stepT -= walking * dt; if(walking && stepT <= 0){ stepT = .46; noise(.09, .06, 500); }
+  if(cur.air) stepT = .1; else me.bob += walking * dt * 7; stepT -= cur.air ? 0 : walking * dt; if(walking && !cur.air && stepT <= 0){ stepT = .46; noise(.09, .06, 500); }
   if(cur.after) cur.after(dt);
   cam.position.set(me.x, (cur.eye ?? 1.62) + me.gy + me.y + Math.sin(me.bob) * .03, me.z);
   cam.rotation.set(0, 0, 0); cam.rotateY(me.yaw); cam.rotateX(me.pitch); if(cur.shot) cur.shot(cam);   // shot: 연출 장면의 카메라
   if(cur.tick) cur.tick(dt);
   if(RM.m) face(RM.m);
-  const n = !busy && cur.near && cur.near(); $('prompt').style.display = n ? 'block' : 'none'; if(n) $('prompt').textContent = TOUCH ? n.label.replace('E · ', '') + ' (E 버튼)' : n.label;
+  const n = $('prompt').dataset.t ? {label: $('prompt').dataset.t} : !busy && !cur.air && cur.near && cur.near(); $('prompt').style.display = n ? 'block' : 'none'; if(n) $('prompt').textContent = TOUCH && n.label.startsWith('E · ') ? n.label.slice(4) + ' (E 버튼)' : n.label;
   renderer.render(scene, cam);
   if(KS.children.length){ r2.render(KS, cam); } else if(cv2.dataset.on){ r2.clear(); }
   cv2.dataset.on = KS.children.length ? '1' : '';
