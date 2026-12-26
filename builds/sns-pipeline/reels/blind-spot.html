@@ -27,14 +27,14 @@ function retina(t){const g=C.g,s=tw(t),B=t>V(20),z=B?1.05+io(on(t,V(29.9),.6))*.
   if(B){for(const q of CELLS)if(!q.near)cable(q,1,1,s);g.beginPath();g.arc(HOLE[0],HOLE[1],95,0,7);g.fillStyle='rgba(6,6,9,.75)';g.fill()}
   const m=V(30.1);if(t>m&&t<m+1.5){const k=io(on(t,m,.6)),d=io(on(t,V(31.3),.4)),w=mix(420,30,d);g.save();g.translate(mix(-200,HOLE[0],k),mix(700,HOLE[1],k));g.rotate(d*7+Math.sin(s*9)*.06);if(d<1)put('hat',0,0,w,{mid:1,lift:3*(1-d)});g.restore()}
   g.restore()
-  if(t>V(32.7)){put('hand',mix(1700,960,back(on(t,V(32.7),.3))),1235,620,{mid:1,lift:4,rot:Math.sin(s*9)*.02});if(t>V(33.32))sign(400,1560,'맹점',190,{bg:RED,fg:'#fff8ea',rot:-.05,k:mix(1.6,1,back(on(t,V(33.32),.2)))})}}
+  if(t>V(32.7)){put('hand',mix(1700,960,back(on(t,V(32.7),.3))),1235,620,{mid:1,lift:4,rot:Math.sin(s*9)*.02});if(t>V(33.32))sign(330,1475,'맹점',160,{bg:RED,fg:'#fff8ea',rot:-.05,k:mix(1.6,1,back(on(t,V(33.32),.2)))})}}
 // ───── 옆에서 자른 모습: 왼쪽이 앞(빛), 가운데가 세포와 벽, 오른쪽이 뒤(뇌) ─────
 const CX=575,FOOT=[790,1025,1260,1495,1730],GY=1120
 /** 굵은 전선 한 가닥 */
 function wire(path){const g=C.g;g.lineCap=g.lineJoin='round';for(const [w,c] of[[34,'rgba(20,12,4,.25)'],[28,INK],[21,'#c98a1c'],[9,'#f3c95c']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();path(g);g.stroke()}}
 function arrow(x,y,k=1){const g=C.g;g.save();g.translate(x,y);g.scale(k,k);for(const [dx,dy,c] of[[6,9,'rgba(0,0,0,.25)'],[0,0,'#ffe27a']]){g.fillStyle=c;g.beginPath();[[-95,-14],[45,-14],[45,-36],[95,0],[45,36],[45,14],[-95,14]].forEach(([a,b])=>g.lineTo(a+dx,b+dy));g.closePath();g.fill();if(!dx){g.strokeStyle=INK;g.lineWidth=5;g.stroke()}}g.restore()}
 function side(t){const g=C.g,s=tw(t),pull=out(on(t,V(17.2),.55)),gat=io(on(t,V(22.4),.65)),hit=V(24.16),punch=out(on(t,hit-.08,.4)),z=1+io(on(t,V(26.3),.5))*.22-io(on(t,V(29.2),.2))*.0,sh=t>hit&&t<hit+.25?(Math.floor(t*30)%2-.5)*22:0
-  g.save();g.translate(540+sh,GY);g.scale(z,z);g.translate(-mix(540,530,z-1),-GY)
+  g.save();g.translate(480+sh,GY);g.scale(z,z);g.translate(-mix(540,530,z-1),-GY)
   g.fillStyle='#a9cbc6';g.fillRect(-300,-300,W+600,H+600);g.fillStyle='#bfdad3';for(let i=0;i<9;i++){g.beginPath();g.moveTo(-300,300+i*210);g.lineTo(660,330+i*210);g.lineTo(660,400+i*210);g.lineTo(-300,410+i*210);g.fill()}
   g.fillStyle=NAVY;g.fillRect(690,-300,900,H+600)
   // 벽
@@ -50,21 +50,21 @@ function side(t){const g=C.g,s=tw(t),pull=out(on(t,V(17.2),.55)),gat=io(on(t,V(2
   if(punch>0){for(let i=0;i<5;i++){const y=GY+(i-2)*21;wire(g=>{g.moveTo(326,y);g.lineTo(mix(326,835,punch),y+punch*(i-2)*-3)})}}
   // 밀려난 세포
   if(t>=hit&&t<hit+.95){const k=(t-hit)/.95;g.save();g.translate(mix(520,180,k),FOOT[2]-60-900*k+1700*k*k);g.rotate(-5*k);put('sknock',0,0,230,{mid:1,lift:3});g.restore()}
-  if(t>V(26.4)){const e=back(on(t,V(26.4),.22));g.save();g.setLineDash([26,18]);g.lineDashOffset=-s*60;g.strokeStyle=RED;g.lineWidth=11;g.beginPath();g.ellipse(CX-15,GY,115*e,138*e,0,0,7);g.stroke();g.restore();if(t>V(28)){sign(300,GY+128,'세포 자리 없음',50,{bg:RED,fg:'#fff8ea',rot:-.04,k:mix(1.5,1,back(on(t,V(28),.2)))})}put('sdizzy',250,mix(2200,1690,back(on(t,V(27),.3))),230,{lift:1})}
+  if(t>V(26.4)){const e=back(on(t,V(26.4),.22));g.save();g.setLineDash([26,18]);g.lineDashOffset=-s*60;g.strokeStyle=RED;g.lineWidth=11;g.beginPath();g.ellipse(CX-15,GY,115*e,138*e,0,0,7);g.stroke();g.restore();if(t>V(28)){sign(350,GY+128,'세포 자리 없음',50,{bg:RED,fg:'#fff8ea',rot:-.04,k:mix(1.5,1,back(on(t,V(28),.2)))})}put('sdizzy',235,mix(2200,1505,back(on(t,V(27),.3))),185,{lift:1})}
   g.restore()
-  if(t>V(12.7)&&t<V(26.3))sign(150,610,'앞',92,{k:mix(1.5,1,back(on(t,V(12.7),.2))),rot:-.04});if(t>V(14.4)&&t<V(26.3))sign(920,610,'뒤',92,{k:mix(1.5,1,back(on(t,V(14.4),.2))),rot:.04})}
+  if(t>V(12.7)&&t<V(26.3))sign(150,610,'앞',92,{k:mix(1.5,1,back(on(t,V(12.7),.2))),rot:-.04});if(t>V(14.4)&&t<V(26.3))sign(850,610,'뒤',92,{k:mix(1.5,1,back(on(t,V(14.4),.2))),rot:.04})}
 /** 정면과 옆모습을 종이 판 돌리듯 뒤집는다 */
 function eye(t){const g=C.g,f=[V(10.0),V(29.55)],d=.4,k=f.map(a=>io(on(t,a,d))),turn=k.find(x=>x>0&&x<1),sideOn=k[0]>=.5&&k[1]<.5
   if(turn==null)return sideOn?side(t):retina(t);g.fillStyle=INK;g.fillRect(0,0,W,H);const w=Math.abs(Math.cos(turn*Math.PI))||.001;g.save();g.translate(540,960);g.transform(w,(1-w)*.12*(turn<.5?1:-1),0,1-(1-w)*.12,0,0);g.beginPath();g.rect(-540,-960,W,H);g.clip();g.translate(-540,-960);sideOn?side(t):retina(t);g.restore()}
 // ───── 직접 해보기: 폭 6.8cm 폰에서 점과 신사 사이 약 4.9cm → 눈에서 17~18cm일 때 시선 15.5도(맹점 한가운데) ─────
-const DOT=[125,800],MAN=[905,860]
+const DOT=[125,640],MAN=[905,700]   // 하트 버튼(y 858부터)보다 위, 멈춤 아이콘(y 810~1130 가운데)과도 안 겹치게
 const STOP=V(41.85+11.7),GO=V(41.85+18.7+3)   // '지금!'이라고 말하는 순간, 뇌가 벽지를 들고 나오는 순간
 function board(t){const g=C.g,s=tw(t),end=t>=GO;wall(0,0,W,H)
   if(!end){const st=t>=STOP,e=back(on(t,STOP,.2));if(st){const p=1+.035*Math.sin((t-STOP)*7);g.strokeStyle=RED;g.lineWidth=26;g.strokeRect(13,13,W-26,H-26);sign(540,345,'▮▮ 지금 멈추세요',100,{bg:RED,fg:'#fff8ea',rot:-.015,k:mix(1.5,1,e)*p})}else sign(540,345,'직접 해보기',84,{rot:-.012})
     g.fillStyle='rgba(10,6,2,.35)';g.beginPath();g.arc(DOT[0]+5,DOT[1]+7,42,0,7);g.fill();g.fillStyle=CREAM;g.beginPath();g.arc(...DOT,44,0,7);g.fill();g.fillStyle=RED;g.beginPath();g.arc(...DOT,34,0,7);g.fill()
     put('hat',...MAN,112,{mid:1,lift:.3})
-    const a=[1.8,3.28,4.92,8.8,11.3].map(x=>V(41.85+x));['왼쪽 눈을 감아요','빨간 점만 봐요','폰을 당겼다 밀었다','신사가 사라지면 성공'].forEach((x,i)=>{const now=t>=a[i]&&t<a[i+1],y=1085+i*128;sign(70,y,i<3?`${i+1}`:'!',62,{bg:now?RED:INK,fg:'#fff8ea',align:'left'});sign(172,y,x,62,{bg:now?'#fffaf0':'#e6d9bc',align:'left'})})}
-  else{const k=on(t,GO+.55,.24),e=back(on(t,GO,.28)),caught=t>GO+1.35;if(k<1)put('hat',...MAN,112,{mid:1,lift:.3});if(k>0)patch(MAN[0]-60,MAN[1],k);put(caught?'bcaught':'bpaint',mix(-500,560,e),1420,caught?460:560,{lift:2,rot:caught?0:Math.sin(s*9)*.03});if(t>V(65.9)){const k=back(on(t,V(65.9),.22));sign(540,mix(2100,1600,k),'curio.dig',62,{rot:-.02});dot(540,mix(2100,1600,k))}}}
+    const a=[1.8,3.28,4.92,8.8,11.3].map(x=>V(41.85+x));['왼쪽 눈을 감아요','빨간 점만 봐요','폰을 당겼다 밀었다','신사가 사라지면 성공'].forEach((x,i)=>{const now=t>=a[i]&&t<a[i+1],y=1195+i*120;sign(70,y,i<3?`${i+1}`:'!',62,{bg:now?RED:INK,fg:'#fff8ea',align:'left'});sign(172,y,x,62,{bg:now?'#fffaf0':'#e6d9bc',align:'left'})})}
+  else{const k=on(t,GO+.55,.24),e=back(on(t,GO,.28)),caught=t>GO+1.35;if(k<1)put('hat',...MAN,112,{mid:1,lift:.3});if(k>0)patch(MAN[0]-60,MAN[1],k);put(caught?'bcaught':'bpaint',mix(-500,560,e),1330,caught?460:560,{lift:2,rot:caught?0:Math.sin(s*9)*.03});if(t>V(65.9)){const k=back(on(t,V(65.9),.22));sign(540,mix(2100,1500,k),'curio.dig',62,{rot:-.02});dot(540,mix(2100,1500,k))}}}
 /** 서명의 점만 빨갛게 덮는다 */
 function dot(x,y){const g=C.g;g.save();g.translate(x,y);g.rotate(-.02);g.font='900 62px "Noto Serif KR"';g.textBaseline='middle';const w=g.measureText('curio.dig').width;g.fillStyle=CREAM;const a=g.measureText('curio').width,b=g.measureText('.').width;g.fillStyle=RED;g.fillText('.',-w/2+a,-2.5);g.restore()}
 const camA=[[0,2090,900,1.25],[1.15,2240,890,1.02],[2.3,2300,900,1.14]],R=V(34.64),T=V(38.12),camG=[[R,2330,890,1.5],[R+1.1,2230,900,1.05],[T,2210,920,1.05],[T+2.2,2230,900,1.1],[T+2.45,2190,1010,1.7],[T+4,2190,1010,1.78]]
@@ -79,5 +79,7 @@ const scenes=[
   people:s=>{if(t<T)return;const x=mix(-560,390,on(t,T,.95)),f=Math.floor(s*8)%2;if(t<T+.98)put('bsneak',x,600-f*16,560,{lift:1,rot:f*.05-.02});else if(t<T+2.25)put('bpaint',395,600,520,{lift:1,rot:Math.sin(s*10)*.035});else put('bcaught',395,600,430*(1+.08*Math.sin(on(t,T+2.25,.2)*3.14)),{lift:1.4})}})},{cam:camG}],
 [V(43.6),board]]
 const words=`여러분이 0|보는 .56|세상에는 .8/*구멍이 1.76|뚫려 2.16|있습니다 2.48;눈마다 3.52|*하나씩요 4.28;눈 5.68|안쪽에는 5.84;빛을 6.92|느끼는 7.28|*세포가 7.6/빼곡히 8.24|서 8.68|있는데요 8.8;*옆에서 10.04|보면 10.4|이렇습니다 10.84;빛은 12.28|*앞에서 12.76|들어오고 13.16;뇌는 14|*뒤에 14.48|있어요 14.72;그런데 15.84|세포들이 16.16/전선을 17.16|*앞으로 17.84|꺼내 18.24|놨습니다 18.4;뇌는 19.52|*뒤에 20.08/있는데 20.32|말이죠 20.64;그래서 21.76|전선을 22.36/한데 22.8|모아 23.12;벽을 23.76|*뚫고 24.16/뒤로 24.72|보냅니다 25.04;전선이 26.32|지나가는 26.8|자리에는 27.28/세포가 28|*못 28.4|*서겠죠? 28.56;그래서 29.68|여기에 30.4/걸리면 30.8|*안 31.36|*보여요 31.68;이게 32.72|*맹점입니다 33.32;그런데 34.64|이 35.28|구멍 35.52/본 36.4|적 36.56|없으시죠? 36.76;뇌가 38.12|옆에 38.6|있는 38.92/벽지를 39.2|보고 39.68;*몰래 40.16|발라 40.6|놨거든요 40.8;직접 41.85|확인해 42.25|볼까요? 42.57;그 63.57|*벽지 63.81;방금 64.65|뇌가 65.29/바른 65.57|거예요 65.89`
-await C.film({boxes,scenes,words,speed:SP,mute:[[V(43.6),V(63.57)]]})
+// 표지: blind-spot.html?v=cover. 프로필 칸은 가운데 3:4(y 240~1680)만 보이므로 글과 그림을 그 안에 둔다
+const cover=[[0,()=>{const cam=[2330,880,1.12];room(cam,0,{clear:1,pose:'shrug',hole:()=>blob(HX-110,60,300,'#060609',{rim:28,seed:12}),people:()=>{put('bcaught',300,640,430,{lift:2})}});sign(540,400,'내 눈에',120,{rot:-.03});sign(540,570,'구멍이 있다고?',132,{bg:RED,fg:'#fff8ea',rot:.012})}]]
+if(location.search.includes('cover'))await C.film({boxes,scenes:cover,words:'- 9',speed:1});else await C.film({boxes,scenes,words,speed:SP,mute:[[V(43.6),V(63.57)]]})
 </script>

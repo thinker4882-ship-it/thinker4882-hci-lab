@@ -208,6 +208,17 @@
 - 화면은 1.5~3초마다 바꾼다.
 - 3초 대본은 단어 하나까지 정해 두고, 나머지는 장면 단위로 짠다.
 
+### 5-1. 릴스 화면 배치 (12/26, 정웅 폰 캡처를 1080×1920으로 옮긴 값)
+| 자리 | 무엇이 가리나 | 규칙 |
+|---|---|---|
+| 아래 y 1613부터 | 계정 이름·설명글 | 글과 중요한 그림 X |
+| 오른쪽 x 933부터, y 858 아래 | 하트·댓글·공유 버튼 | 중요한 것 X, 배경은 OK |
+| 위 y 130까지(여유 있게 214) | 뒤로 가기·+ | 글 X |
+| 가운데 x 450~630, y 810~1130 | **멈췄을 때** 소리·▶ 아이콘 | '멈추세요' 화면에서는 여기도 비움 |
+- 자막은 y 280~510, 주인공은 y 520~1550. 만든 뒤 `sh reels/tools/ig-ui.sh 그림 결과`로 겹쳐 본다.
+- 프로필 칸은 표지의 가운데 3:4(y 240~1680)만 보인다(여러 안내가 같음, 공식 문서는 못 찾음). 표지 글은 그 안에.
+- 흔히 도는 '위 14%·아래 35%·옆 6%'는 광고용 안내로 알려져 있고 자료마다 숫자가 다르다. 일반 릴스는 위 표를 쓴다. 폰마다 조금 다를 수 있다.
+
 ## 출처
 - [쓰레드 바이럴 공식 (Mirra)](https://www.mirra.my/ko/blog/threads-viral-guide-mirra-2026) · [스레드 뭘 써요? (브런치)](https://brunch.co.kr/@afternoon38/36)
 - [Buffer: good hooks](https://buffer.com/resources/good-hooks/) · [Threads Creator Newsletter](https://successlab.beehiiv.com/p/how-to-nail-your-long-form-posts) · [ContentStudio: Threads](https://contentstudio.io/blog/how-to-go-viral-on-threads)
