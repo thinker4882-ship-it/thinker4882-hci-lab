@@ -36,8 +36,8 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset
 .stage>i{background:#000;opacity:0;pointer-events:none}.lid{transform:scaleY(0)}.lid.t{transform-origin:top}.lid.b{transform-origin:bottom}
 .row{display:flex;flex-wrap:wrap;gap:10px}
 </style></head><body>
-<header><h1>귀환과 팽이 그림 보드 2판</h1>
-<p>열쇠는 뺐고, 자막은 네 문장으로 바꿨어. 축하 화면과 마지막 전단은 버튼을 누르면 소리와 함께 움직여.</p></header>
+<header><h1>귀환과 팽이 그림 보드 3판</h1>
+<p>첫 전단을 글자가 있는 진짜 전단으로 다시 만들었고, 캠핑 자막을 라면 문장으로 바꿨어. 축하 화면과 전단은 버튼을 누르면 소리와 함께 움직여.</p></header>
 <main>
 <section><h2>축하 화면, 그리고 빨래방</h2>
 <div class="stage" id="cong"><canvas id="conf" width="448" height="252"></canvas><div class="win"><b>낙원 서비스</b><strong>축하드립니다!</strong><span><u></u></span></div><img src="s0-laundry.jpg" alt="빨래방 안. 세탁기와 자판기, 게시판이 보인다" hidden><i class="lid t"></i><i class="lid b"></i><i class="blk"></i></div>
@@ -45,9 +45,9 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset
 <ol><li>게임 시스템 창이 뜨고 팡파레와 종이 꽃가루가 터진다. 막대가 다 차면 화면이 어두워진다.</li><li>소리가 뚝 끊긴다. 눈을 깜빡이며 뜨면 빨래방이고, 형광등 소리만 난다.</li><li>확인한다. 휴대폰, 바깥 정류장, 열리는 앞문, 서로.</li><li>둘 다 주저앉는다. 잠깐 아무도 말하지 않는다.</li><li>빨래를 챙겨 문을 나선다. 화면이 까매지고 첫 그림이 켜진다.</li></ol></section>
 <section><h2>함께 산 날들</h2><p>장면마다 한두 군데만 살짝 움직여.</p><div id="life"></div></section>
 <section><h2>아이가 종이를 발견한다</h2><div id="find"></div>
-<article><h3>아이의 눈으로 본 전단</h3><canvas id="fly" width="1344" height="756" role="img" aria-label="아이의 두 손이 낙원 서비스 전단을 들고 있다"></canvas><p></p>
-<div class="row"><button data-m="a">1. 안내하는 단장</button><button data-m="b">2. 단장 얼굴</button><button data-m="ab">3. 1에서 2로 바뀜</button></div>
-<p>음악이 점점 커지다가 전단만 지지직거리고, 가장 커진 순간에 뚝 끊기며 까매져. 셋 다 약 8초야. 주변은 도트인데 전단만 진짜 사진처럼 또렷하게 뒀어.</p></article></section>
+<article><h3>아이의 눈으로 본 전단</h3><canvas id="fly" width="2688" height="1512" role="img" aria-label="아이의 두 손이 낙원 서비스 전단을 들고 있다"></canvas><p></p>
+<div class="row"><button data-m="ab">전단 보기</button></div>
+<p>음악이 점점 커지다가 전단만 지지직거리고, 가장 커진 순간에 뚝 끊기며 까매져. 약 8초야. 지지직거리는 사이에 전단이 단장 얼굴로 바뀌어.</p></article></section>
 </main>
 <script>{
 const fix='Pixel art animation. Locked static camera, no zoom, no pan, no cut. Keep the exact pixel art style, faces, colors and composition of the input image. Only these small things move: ';
@@ -58,10 +58,10 @@ const life=[
 ['s3-wedding','진짜 결혼식','따스한 봄이 찾아왔을 때, 우리는 결혼식을 올렸다.','꽃잎이 떨어지고 하객이 제각각 박수친다','저마다 박자가 다른 박수와 웃음','flower petals drift down, the guests clap each at their own different rhythm, the veil moves a little.'],
 ['s4-baby','아이를 처음 본 순간','예쁜 아이도 축복처럼 찾아왔다.','커튼이 흔들리고 아기가 숨을 쉰다','거의 조용함, 아기 숨소리','the curtain sways a little, the baby breathes, the IV drip falls, morning light slowly brightens.'],
 ['s5-comfort','깨지고 온 날','상사에게 깨지고 온 날이면 서로를 위로해 주기도 했다.','등을 토닥이는 손, 문틈의 아이가 고개를 내민다','음악이 작아진다, 가방 내려놓는 소리, 토닥이는 소리','the woman gently pats the man\u2019s back, he lets out one slow breath, the toddler in the doorway blinks.'],
-['s6-camp','캠핑','가족끼리 하는 캠핑도 무척 즐거웠다.','냄비 김, 나뭇잎 사이 햇빛, 웃는 아이','음악이 돌아와 가장 커진다, 새소리, 라면 끓는 소리','steam rises from the pot, sunlight flickers through the pine needles, the child chews and laughs.']];
+['s6-camp','캠핑','아이는 캠핑장에서 먹는 라면을 제일 좋아했다.','냄비 김, 나뭇잎 사이 햇빛, 웃는 아이','음악이 돌아와 가장 커진다, 새소리, 라면 끓는 소리','steam rises from the pot, sunlight flickers through the pine needles, the child chews and laughs.']];
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const pr=(t,p)=>`<details><summary>${t}</summary><pre>${esc(p)}</pre><button class="cp">프롬프트 복사</button></details>`;
-document.getElementById('life').innerHTML=life.map(([f,h,c,m,s,p])=>`<article><h3>${h}</h3><img src="${f}.png" alt="${h}"><p class="cap">${c}</p><dl><dt>움직임</dt><dd>${m}</dd><dt>소리</dt><dd>${s}</dd></dl>${f=='s6-camp'?'<p>다른 문장 후보: "그날은 셋이서 캠핑을 갔다." / "아이는 캠핑장에서 먹는 라면을 제일 좋아했다."</p>':''}${pr('Flow 프롬프트 (시작 그림과 끝 그림에 같은 그림을 넣기)',fix+p+end)}</article>`).join('');
+document.getElementById('life').innerHTML=life.map(([f,h,c,m,s,p])=>`<article><h3>${h}</h3><img src="${f}.png" alt="${h}"><p class="cap">${c}</p><dl><dt>움직임</dt><dd>${m}</dd><dt>소리</dt><dd>${s}</dd></dl>${pr('Flow 프롬프트 (시작 그림과 끝 그림에 같은 그림을 넣기)',fix+p+end)}</article>`).join('');
 document.getElementById('find').innerHTML=`<article><img src="s7-child.png" alt="쪼그려 앉아 바닥의 종이를 보는 아이, 뒤에서 웃는 부모"><p></p><p>자막이 없어진다. 셋이 같이 있다가 아이가 바닥에 떨어진 종이를 보고 가까이 간다. 부모는 눈치채지 못한다. 아이가 손을 뻗으면 아이의 시점으로 바뀐다.</p>${pr('Flow 프롬프트 (시작 그림은 캠핑, 끝 그림은 이 그림)','Pixel art animation in the exact style of the input images. The small child in the yellow jacket notices a paper leaflet lying on the ground, gets up from the chair, walks a few steps toward the camera and squats down in front of the leaflet, looking at it with curiosity. The camera slowly moves a little closer and lower. The man and the woman keep chatting and laughing at the table and do not notice. Calm, ordinary, no scary mood. No text, no morphing faces.')}</article>`;
 document.querySelectorAll('.cp').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.previousElementSibling.textContent);b.textContent='복사했어'}catch{b.textContent='글을 길게 눌러 복사해 줘'}}));
 const $=q=>document.querySelector(q),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -87,11 +87,12 @@ $('#go').addEventListener('click',()=>{snd();ps=mk();[[523,0],[523,.16],[523,.32
   blk.style.opacity=0;lids.forEach(l=>{l.style.opacity=1;l.style.transform=`scaleY(${(1-open)/2+.002*(open<1)})`});
   if(t>12)return false},reset)});}
 // 전단: 배경은 도트로 낮추고 종이만 원본. 지지직은 종이 네모 안에서만
-{const c=$('#fly'),g=c.getContext('2d'),R=[404,58,528,660],A=new Image(),B=new Image(),lo=document.createElement('canvas'),z=lo.getContext('2d');lo.width=672;lo.height=378;
-const base=im=>{z.drawImage(im,0,0,672,378);g.imageSmoothingEnabled=false;g.drawImage(lo,0,0,1344,756);g.imageSmoothingEnabled=true;g.drawImage(im,...R,...R)};
+{const c=$('#fly'),g=c.getContext('2d'),R=[404,58,528,660],A=new Image(),B=new Image(),lo=document.createElement('canvas'),z=lo.getContext('2d');lo.width=672;lo.height=378;g.scale(2,2);
+const dr=(im,x,y,w,h,...d)=>{const k=im.width/1344;g.drawImage(im,x*k,y*k,w*k,h*k,...d)};   // 그림 크기가 달라도 1344칸 좌표로 자름
+const base=im=>{z.drawImage(im,0,0,672,378);g.imageSmoothingEnabled=false;g.drawImage(lo,0,0,1344,756);g.imageSmoothingEnabled=true;dr(im,...R,...R)};
 const zap=(im,p)=>{base(im);const[x,y,w,h]=R;g.save();g.beginPath();g.rect(x-50,y,w+100,h);g.clip();
- if(Math.random()<p*.45){z.imageSmoothingEnabled=true;z.drawImage(im,...R,0,0,33,41);g.imageSmoothingEnabled=false;g.drawImage(lo,0,0,33,41,x,y,w,h)}
- for(let i=0;i<h;i+=14){if(Math.random()>p)continue;g.drawImage(im,x,y+i,w,14,x+(Math.random()-.5)*110*p,y+i,w,14);if(Math.random()<.16){g.fillStyle=['#39ff88','#ff2d6b','#101010','#f4f4f4'][Math.random()*4|0];g.fillRect(x+Math.random()*(w-90),y+i,40+Math.random()*80,14)}}g.restore()};
+ if(Math.random()<p*.45){z.imageSmoothingEnabled=true;{const k=im.width/1344;z.drawImage(im,...R.map(v=>v*k),0,0,33,41)};g.imageSmoothingEnabled=false;g.drawImage(lo,0,0,33,41,x,y,w,h)}
+ for(let i=0;i<h;i+=14){if(Math.random()>p)continue;dr(im,x,y+i,w,14,x+(Math.random()-.5)*110*p,y+i,w,14);if(Math.random()<.16){g.fillStyle=['#39ff88','#ff2d6b','#101010','#f4f4f4'][Math.random()*4|0];g.fillRect(x+Math.random()*(w-90),y+i,40+Math.random()*80,14)}}g.restore()};
 A.onload=()=>base(A);A.src='s9a-flyer.jpg';B.src='s9b-flyer.jpg';
 document.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{const m=b.dataset.m,I=m=='b'?B:A;if(!A.complete||!B.complete)return;snd();
  // 음악: 같은 가락이 점점 빨라지고 두꺼워짐
