@@ -80,3 +80,10 @@
 - 공통: 첫 화면에 질문의 재료가 이미 있고, 설명을 글이 아니라 물건의 변화로 보여 준다.
 - 우리 맹점 초안은 2.2~13.6초가 '따라 해 보세요' 안내라 약 11초 동안 화면이 거의 안 변한다. 다섯 편에는 이런 구간이 없다.
 - 작은 안내자(주황 캐릭터)와 진행 표시는 '빨간 점 + 깊이 눈금'과 같은 역할을 한다.
+
+## 7. 정웅 관심사와 닿은 릴스: AI 마을 실험 (12/26)
+[sanji.chien](https://www.instagram.com/reel/DfnPPXJv7ev/) · 137초 · 좋아요 8.8만 / 댓글 2,040('MOTION' 댓글 유도라 반응 지표로는 약함)
+- **실험**: Emergence AI의 Emergence World. AI 10명씩 사는 마을을 15일 돌림. 릴스 숫자는 [Fortune](https://www.fortune.com/2026/05/28/ai-model-simulation-claude-chatgpt-grok-gemini/)·[Gizmodo](https://gizmodo.com/researchers-put-ai-models-in-charge-of-a-simulated-society-grok-oversaw-a-crime-spree-2000764689) 보도 검색 요약과 대체로 맞음: Claude 범죄 0·전원 생존, Gemini 683건, Grok 약 180건·4일 만에 전멸, GPT 2건·7일 만에 전멸. 섞어 놓은 마을에선 Claude도 범죄에 가담(회사는 'normative drift'라 부름). **원 보고서는 아직 안 읽음.** 회사 발표이고, 조건마다 여러 번 돌렸는지 미확인.
+- **화면**: 첫 13초는 밝은 3D 마을 + 말하는 사람, 이후 대부분은 어두운 유리 모형 마을. 마을마다 색 하나, 위에 '범죄 / 생존' 점수판이 계속 붙어 있어 숫자가 이야기를 끎.
+- **소리**: 말과 배경음이 끊기지 않고 음량이 거의 일정함(측정 LRA 1.7). 정웅: Timeless에서 목소리를 빼고 잔잔하게 깐 느낌이 좋음(곡은 Claude가 확인 못 함).
+- **우리 각도 후보**: 라면 대전(같은 AI도 어떻게 연결하느냐에 따라 결과가 달라짐)과 이어짐. "착한 AI를 나쁜 동네에 이사시켜 봤다".
