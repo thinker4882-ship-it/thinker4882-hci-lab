@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>귀환과 팽이 그림 보드</title>
+<meta name="claude:search" content="게임 결말의 그림 보드. 빨래방 귀환부터 도트 그림 여섯 장면, 아이가 바닥에서 무언가를 발견하는 마지막까지 순서대로 보여 준다. 장면마다 움직임, 소리, 자막 예시와 영상 모델에 넣을 프롬프트가 있고, 열쇠가 지지직하는 효과를 눌러 볼 수 있다. 스토리보드, 콘티.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#000;color:#f2ede4;font:16px/1.65 'Noto Sans KR',sans-serif}
+header,section{max-width:1100px;margin:auto;padding:28px 16px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.1;margin:0 0 10px}
+h2{font-size:26px;margin:0 0 8px}h3{font-size:19px;margin:0 0 4px}
+p{margin:0 0 12px;max-width:70ch;color:#d3cbbe}
+section{border-top:1px solid #3a342b}
+ol{padding-left:1.3em;margin:0;max-width:70ch}li{margin:6px 0}
+article{margin:0 0 48px}
+img,canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.cap{font:30px/1.3 'Nanum Pen Script',cursive;text-align:center;padding:12px 0 16px;color:#fff;max-width:none;margin:0}
+dl{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:4px 12px;margin:8px 0 12px}
+dt{color:#f2b84b;font-weight:700}dd{margin:0}
+details{border:1px solid #3a342b;border-radius:4px;padding:0 14px}
+summary{min-height:44px;line-height:44px;cursor:pointer}
+pre{white-space:pre-wrap;font:14px/1.6 ui-monospace,Consolas,monospace;color:#e9e2d6;margin:0 0 12px;overflow-wrap:anywhere}
+button{font:inherit;min-height:44px;padding:0 18px;background:#f2b84b;color:#1a1206;border:0;border-radius:4px;font-weight:700;cursor:pointer;margin:0 0 14px}
+button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:28px}
+</style></head><body>
+<header><h1>귀환과 팽이 그림 보드</h1>
+<p>예식장을 나선 뒤부터 끝까지의 흐름이야. 자막은 예시이고, 귀환 부분의 대사는 여기 안 적었어.</p></header>
+<main>
+<section><h2>빨래방으로 돌아온다</h2><p>지금 있는 0장 빨래방을 다시 써. 여기는 도트가 아니라 게임 화면 그대로야.</p>
+<ol><li>팡파레와 함께 "축하드립니다!"</li><li>소리가 뚝 끊기고 형광등 소리만 남는다. 빨래가 그대로 있다.</li><li>확인한다. 휴대폰, 바깥 정류장, 열리는 앞문, 서로.</li><li>둘 다 주저앉는다. 잠깐 아무도 말하지 않는다.</li><li>빨래를 챙겨 집으로 간다.</li><li>집 문 앞. 열쇠 찰랑, 찰칵. 화면이 까매지고 첫 그림이 켜진다.</li></ol></section>
+<section><h2>함께 산 날들</h2><p>한 장면이 멈춘 그림처럼 있고, 한두 군데만 살짝 움직여. 열쇠 소리는 장면마다 한 번씩 들려.</p><div id="life"></div></section>
+<section><h2>아이가 뭔가를 발견한다</h2><div id="find"></div>
+<div class="two"><article><h3>끝 1. 열쇠가 지지직</h3><canvas id="key" width="672" height="378" role="img" aria-label="바닥에 떨어진 열쇠로 손을 뻗는 아이"></canvas><p></p><button id="zap">지지직 보기</button>
+<p>손이 닿기 직전에 열쇠만 깨지고, 곧바로 멀쩡해진다. 그 뒤 까만 화면. 영상 없이 코드로 만들어서 길이와 세기를 마음대로 바꿀 수 있어.</p></article>
+<article><h3>끝 2. 주워 보니 낙원 전단</h3><img src="s9-flyer.png" alt="아이의 두 손이 구겨진 주식회사 낙원 전단을 들고 있다"><p></p>
+<p>아이가 종이를 주워 펴 본다. 0장 게시판에 붙어 있던 그 전단이다. 뒤에서는 부모가 계속 웃고 있다. 까만 화면.</p><div id="fly"></div></article></div></section>
+</main>
+<script>{
+const fix='Pixel art animation. Locked static camera, no zoom, no pan, no cut. Keep the exact pixel art style, faces, colors and composition of the input image. Only these small things move: ';
+const end=' Everything else stays perfectly still. The last frame matches the first frame so it loops. No new objects, no text, no morphing.';
+const life=[
+['s1-beer','늦은 밤 맥주','월세방에서 늦게까지 마셨다','선풍기가 돌고 빨래가 살짝 흔들린다','선풍기, 캔 부딪치는 소리, 탁자 위 열쇠 찰랑','the electric fan blades spin, the shirts on the drying rack sway slightly, the two people breathe and tap their beer cans together once.'],
+['s2-propose','불꽃 축제 프러포즈','불꽃놀이 보러 갔다가 반지를 꺼냈다','불꽃이 터지고 그 빛이 얼굴과 강물에 번진다','불꽃 소리가 멀리서 늦게 온다, 가방의 열쇠 찰랑','fireworks bloom and fade above the river, their light flickers softly on the two people and on the water, the woman blinks.'],
+['s3-wedding','진짜 결혼식','봄에 결혼했다','꽃잎이 떨어지고 하객이 제각각 박수친다','저마다 박자가 다른 박수와 웃음','flower petals drift down, the guests clap each at their own different rhythm, the veil moves a little.'],
+['s4-baby','아이를 처음 본 순간','아이가 태어났다','커튼이 흔들리고 아기가 숨을 쉰다','거의 조용함, 아기 숨소리, 작은 열쇠 소리','the curtain sways a little, the baby breathes, the IV drip falls, morning light slowly brightens.'],
+['s5-comfort','깨지고 온 날','많이 깨지고 온 날도 있었다','등을 토닥이는 손, 문틈의 아이가 고개를 내민다','음악이 멈춘다, 열쇠를 내려놓는 소리, 토닥이는 소리','the woman gently pats the man\u2019s back, he lets out one slow breath, the toddler in the doorway blinks.'],
+['s6-camp','캠핑','셋이서 캠핑을 갔다','냄비 김, 나뭇잎 사이 햇빛, 웃는 아이','음악이 돌아와 가장 커진다, 새소리, 라면 끓는 소리','steam rises from the pot, sunlight flickers through the pine needles, the child chews and laughs.']];
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const pr=(t,p)=>`<details><summary>${t}</summary><pre>${esc(p)}</pre><button class="cp">프롬프트 복사</button></details>`;
+document.getElementById('life').innerHTML=life.map(([f,h,c,m,s,p])=>`<article><h3>${h}</h3><img src="${f}.png" alt="${h}"><p class="cap">${c}</p><dl><dt>움직임</dt><dd>${m}</dd><dt>소리</dt><dd>${s}</dd></dl>${pr('Flow 프롬프트 (시작 그림과 끝 그림에 같은 그림을 넣기)',fix+p+end)}</article>`).join('');
+document.getElementById('find').innerHTML=`<article><img src="s7-child.png" alt="쪼그려 앉아 바닥을 보는 아이, 뒤에서 웃는 부모"><p></p><p>자막이 없어진다. 셋이 같이 있다가 아이만 일어나 몇 걸음 걸어가서 쪼그려 앉는다. 부모는 눈치채지 못한다. 음악은 그대로 밝다.</p>${pr('Flow 프롬프트 (시작 그림은 캠핑, 끝 그림은 이 그림)','Pixel art animation in the exact style of the input images. The small child in the yellow jacket notices something on the ground, gets up from the chair, walks a few steps toward the camera and squats down, looking at the ground with curiosity. The camera slowly moves a little closer and lower. The man and the woman keep chatting and laughing at the table and do not notice. Calm, ordinary, no scary mood. No text, no morphing faces.')}</article>`;
+document.getElementById('fly').innerHTML=pr('Flow 프롬프트 (시작 그림과 끝 그림에 이 그림)',fix+'the two small hands tremble slightly, the crumpled paper flutters a little at its edges, sunlight flickers on the ground. The printed picture and the Korean letters on the paper must stay completely unchanged.'+end);
+document.querySelectorAll('.cp').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.previousElementSibling.textContent);b.textContent='복사했어'}catch{b.textContent='글을 길게 눌러 복사해 줘'}}));
+// 열쇠 지지직: 열쇠가 있는 네모 안만 가로 줄로 잘라 어긋나게 다시 그림
+const c=document.getElementById('key'),g=c.getContext('2d'),im=new Image(),R=[250,88,176,184];
+im.onload=()=>g.drawImage(im,0,0);im.src='s8-key.png';
+const btn=document.getElementById('zap');let run=0;
+btn.addEventListener('click',()=>{if(run||!im.complete)return;run=1;const t0=performance.now();let last=0;
+ const f=t=>{const e=t-t0;if(e>900){g.drawImage(im,0,0);run=0;return}
+  if(t-last>70){last=t;g.drawImage(im,0,0);
+   if(e<240||e>380)for(let y=0;y<R[3];y+=8){if(Math.random()<.45)continue;const d=Math.round((Math.random()-.5)*44);g.drawImage(im,R[0],R[1]+y,R[2],8,R[0]+d,R[1]+y,R[2],8);if(Math.random()<.18){g.fillStyle=['#39ff88','#0b1a10','#f4f4f4'][Math.random()*3|0];g.fillRect(R[0]+Math.random()*R[2]|0,R[1]+y,24,8)}}}
+  requestAnimationFrame(f)};requestAnimationFrame(f)});
+}</script></body></html>
