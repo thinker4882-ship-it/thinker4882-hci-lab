@@ -1,0 +1,57 @@
+<!doctype html><meta charset="utf-8">
+<!-- 할아버지 편 앞 13초, 종이 콜라주. 그림 두 장(assets/blind-collage)의 조각을 코드로 오려 움직인다. 영상 모델은 쓰지 않는다.
+     움직임 원칙(초당 12장, 종이 그림자, 종이 쪽지 자막)은 lemo-opuscar의 vintage-collage 설명을 참고했고 코드는 새로 씀. 글꼴은 PC의 Noto Serif KR(OFL). -->
+<style>body{margin:0;background:#111}canvas{display:block}</style><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+const W=1080,H=1920,g=c.getContext('2d'),TEAL='#1f7277',OCHRE='#c79a34',RED='#c8463f',CREAM='#ecdfc2',INK='#221c17',NAVY='#26374f'
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,k)=>a+(b-a)*k,out=k=>1-(1-cl(k))**3,back=k=>{k=cl(k);return 1+2.4*(k-1)**3+1.4*(k-1)**2}
+const rnd=n=>{const x=Math.sin(n*127.1+3.7)*43758.5453;return x-Math.floor(x)}
+const load=s=>new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.src=s})
+const S={}
+/** 그림 한 장에서 네모 칸을 오려 조각으로 만든다. 초록 바탕은 투명하게 지운다 */
+function cut(img,name,x,y,w,h){const k=document.createElement('canvas');k.width=w;k.height=h;const q=k.getContext('2d');q.drawImage(img,x,y,w,h,0,0,w,h);const d=q.getImageData(0,0,w,h),a=d.data
+  let x0=w,y0=h,x1=0,y1=0
+  for(let i=0;i<a.length;i+=4){const over=a[i+1]-Math.max(a[i],a[i+2]);if(over>12){a[i+3]*=1-cl((over-12)/110);a[i+1]=Math.max(a[i],a[i+2])}
+    if(a[i+3]<150)a[i+3]=0;else{const px=i/4%w,py=i/4/w|0;x0=Math.min(x0,px);x1=Math.max(x1,px);y0=Math.min(y0,py);y1=Math.max(y1,py)}}
+  q.putImageData(d,0,0);const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(k,-x0,-y0);S[name]=o}
+/** 조각을 놓는다. x,y는 바닥 가운데, w는 화면 폭, lift가 클수록 종이가 떠 보인다 */
+function put(n,x,y,w,rot=0,flip=1,lift=1,mid=0){const s=S[n],k=w/s.width;g.save();g.translate(x,y);g.rotate(rot);g.shadowColor='rgba(20,14,8,.42)';g.shadowBlur=10+lift*12;g.shadowOffsetX=6+lift*7;g.shadowOffsetY=8+lift*9;g.scale(k*flip,k);g.drawImage(s,-s.width/2,mid?-s.height/2:-s.height);g.restore()}
+const tile=document.createElement('canvas');tile.width=tile.height=256;{const q=tile.getContext('2d'),d=q.createImageData(256,256);for(let i=0;i<65536;i++){const v=rnd(i)*255;d.data.set([v,v,v,26],i*4)}q.putImageData(d,0,0)}
+/** 종이 질감을 얹는다 */
+const grain=()=>{g.save();g.globalCompositeOperation='overlay';g.fillStyle=g.createPattern(tile,'repeat');g.fillRect(0,0,W,H);g.restore()}
+/** 찢은 색종이. 위쪽 가장자리가 y를 따라 찢기고 흰 속살이 보인다 */
+function torn(y,col,seed=1,slope=0){for(const [dy,cc] of[[-9,'#f4ecd9'],[0,col]]){g.beginPath();g.moveTo(-200,H+200);for(let x=-200;x<=W+200;x+=12)g.lineTo(x,y+slope*(x-540)+dy+(rnd(x+seed*99+(dy?7:0))-.5)*13);g.lineTo(W+200,H+200);g.fillStyle=cc;g.save();if(dy){g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=22;g.shadowOffsetY=-6}g.fill();g.restore()}}
+const bg=col=>{g.fillStyle=col;g.fillRect(-200,-200,W+400,H+400)}
+/** 해처럼 큰 색종이 원 */
+const disc=(x,y,r,col)=>{g.save();g.shadowColor='rgba(0,0,0,.3)';g.shadowBlur=20;g.shadowOffsetY=10;g.beginPath();for(let i=0;i<=70;i++){const a=i/70*6.2832,q=r+(rnd(i%70+r)-.5)*9;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}g.fillStyle=col;g.fill();g.restore()}
+/** 종이 쪽지 자막 */
+function slip(txt,t){const k=t<1/12?1.1:1;g.save();g.translate(540,1475);g.scale(k,k);g.rotate((rnd(txt.length*7)-.5)*.05);g.font='900 76px "Noto Serif KR"';const w=g.measureText(txt).width+76;g.shadowColor='rgba(20,14,8,.45)';g.shadowBlur=16;g.shadowOffsetX=7;g.shadowOffsetY=10
+  g.beginPath();for(let x=-w/2;x<=w/2;x+=14)g.lineTo(x,-62+rnd(x+w)*7);for(let x=w/2;x>=-w/2;x-=14)g.lineTo(x,58+rnd(x+w+5)*7);g.fillStyle='#f8f1e0';g.fill();g.shadowColor='transparent';g.fillStyle=txt.includes('가짜')?RED:INK;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,0,0);g.restore()}
+/** 걷는 종이 인형: 한 걸음마다 좌우로 기운다 */
+const walk=(n,x,y,w,t,ph=0)=>{const s=Math.sin(t*15+ph);put(n,x,y-Math.abs(s)*w*.06,w,s*.07,1,.4)}
+const cam=(z,x=540,y=960)=>{g.translate(540,960);g.scale(z,z);g.translate(-x,-y)}
+/** 신사 조각을 종이 부스러기로 흩는다 */
+function scatter(n,x,y,w,t){const s=S[n],k=w/s.width,q=s.width/7;for(let i=0;i<7;i++)for(let j=0;j*q<s.height;j++){const r=rnd(i*13+j*7),a=(i-3)*150+(r-.7)*500,vy=-500-r*700,px=x+(i-3)*q*k+a*t,py=y-s.height*k+(j+.5)*q*k+vy*t+1500*t*t;g.save();g.translate(px,py);g.rotate((r-.5)*14*t);g.scale(Math.cos(t*9+r*6),1);g.shadowColor='rgba(0,0,0,.3)';g.shadowBlur=8;g.shadowOffsetY=6;g.drawImage(s,i*q,j*q,q,q,-q*k/2,-q*k/2,q*k,q*k);g.restore()}}
+// 장면마다 [시작 초, 그리기(장면 안 시간 t, 부드러운 시간 s)]
+const SC=[
+[0,(t,s)=>{cam(1.02+s*.07,480,1000);bg(TEAL);torn(1210,OCHRE,1);put('sit',470,1430,820,Math.sin(t*3)*.006)}],
+[1.33,(t,s)=>{cam(1+s*.05);bg(OCHRE);disc(540,820,430,CREAM);torn(1230,RED,2,.03);walk('blue',mix(-250,420,out(t/.45)),1290,430,t);walk('yellow',mix(-650,820,out((t-.12)/.5)),1290,430,t,1.4)}],
+[2.07,(t,s)=>{cam(1.08+s*.05,600,1010);bg(TEAL);torn(1210,OCHRE,1);put('sit',350,1430,820);torn(1235,'#7a5636',3);['red','purple','yellow','blue'].forEach((n,i)=>walk(n,mix(-150,360+i*225,cl(t/.95+i*.05)),1262,185,t,i))}],
+[3.24,(t,s)=>{cam(1+s*.06);bg('#9fc3c4');disc(800,430,190,'#f0c65a');torn(1250,CREAM,4,-.05);const f=(t*12|0)%2?'up':'down',f2=f=='up'?'down':'up';put(f2,mix(60,900,t/1.1),560-t*120,300,-.1,1,2.5,1);put(f,mix(1000,250,t/1.0),900-t*160,430,.08,-1,2.5,1);put(f2,mix(-120,760,t/1.05),1180-t*230,640,-.14,1,3.5,1)}],
+[4.3,(t,s)=>{cam(1.02+s*.03);bg(RED);disc(300,560,330,'#e0ac3c');torn(1180,'#7a5636',5);put('pot',850,1190,330);const x=mix(-120,1250,cl(t/1.4));put('cart',x,1290-(t*12%2|0)*9,1050,(t*12%2|0)*.012-.006,1,.6)}],
+[5.75,(t,s)=>{cam(1+back(s/.25)*.1);bg(NAVY);disc(540,800,470,'#e0ac3c');put('wow',540,1330,900,((t*12|0)%2-.5)*.012)}],
+[6.68,(t,s)=>{cam(1);bg(CREAM);disc(540,850,360,RED);put('wow',540,1130,560,((t*12|0)%2-.5)*.02);const k=i=>back((t-i*.17)/.22);put('hand',mix(1500,900,k(0)),560,560,-.35,1,2,1);put('hand',mix(-420,180,k(1)),620,560,.35,-1,2,1);put('hand',mix(1500,910,k(2)),1090,560,.12,1,2,1);put('hand',mix(-420,170,k(3)),1110,560,-.12,-1,2,1);put('hand',540,mix(-380,260,k(4)),500,-1.571,1,2,1)}],
+[8.22,(t,s)=>{cam(1.05);bg(TEAL);torn(1190,OCHRE,7);put('wow',540,1330,860)}],
+[9.45,(t,s)=>{cam(1.05+back(s/.3)*.12+s*.03,540,900);bg('#e0ac3c');for(let i=0;i<18;i++){g.save();g.translate(540,850);g.rotate(i/18*6.283+t*.12);g.beginPath();g.moveTo(0,0);g.lineTo(-110,-1500);g.lineTo(110,-1500);g.fillStyle='#ecc768';g.fill();g.restore()}put('smirk',540,1330,860,t<1/12?.05:0)}],
+[10.85,(t,s)=>{cam(1.28+s*.05,560,1010);bg(TEAL);torn(1210,'#7a5636',3);if(t<.72)put('bow',330,1240,300,t<.25?0:((t*12|0)%2-.5)*.02);else scatter('bow',330,1240,300,t-.72);put('hand',mix(1500,800,back(t/.6))-(t>.62&&t<.9?70:0),880,800,.04,1,2.5,1)}],
+[12.62,(t,s)=>{cam(1.04+s*.05,520,1000);bg(TEAL);torn(1210,OCHRE,1);put('sip',480,1430,880,t<1/12?-.03:0)}]]
+const SP=1.3,CAP=[[0,'아흔 살 할아버지 방에'],[1.74,'모르는 사람들이'],[2.7,'걸어 들어왔습니다'],[4.22,'새가 날아다니고'],[5.58,'마차까지 지나갔어요'],[7.5,'이쯤 되면 다들'],[8.7,'할아버지를 의심하겠죠'],[10.7,'그런데 할아버지는'],[12.28,'이미 알고 있었습니다'],[14.12,'저거'],[15,'다 가짜라는 걸요'],[16.45,'']]
+// 컷마다 종이 넘기는 소리, 흩어질 때 톡
+window.SFX=[...SC.slice(1).map(x=>[x[0],'paint']),[11.57,'land'],[6.85,'land'],[7.2,'land']]
+/** t초의 화면을 그린다. 조각은 초당 12장, 카메라는 매 장 움직인다 */
+window.seek=t=>{const q=SC.findLast(x=>x[0]<=t+.001),s=t-q[0];g.setTransform(1,0,0,1,0,0);g.save();q[1](Math.floor(s*12+.01)/12,s);g.restore();const k=CAP.findLast(x=>x[0]/SP<=t+.001);if(k[1])slip(k[1],t-k[0]/SP);grain()}
+const A=await load('assets/blind-collage/grandpa.png'),B=await load('assets/blind-collage/props.png')
+for(const a of[['sit',60,0,400,490],['wow',520,20,470,470],['smirk',10,530,470,470],['sip',570,500,440,510]])cut(A,...a)
+for(const a of[['blue',60,50,190,310],['yellow',290,50,195,310],['purple',540,50,185,310],['red',775,50,200,310],['cart',10,415,500,250],['up',535,425,205,200],['down',770,480,215,160],['hand',30,735,440,240],['pot',520,745,230,190],['bow',780,695,215,280]])cut(B,...a)
+await document.fonts.load('900 76px "Noto Serif KR"');seek(0);window.ready=true
+</script>
