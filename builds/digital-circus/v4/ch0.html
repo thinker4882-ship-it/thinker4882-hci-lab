@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap">
 <style>
   :root{ --ink:#1d2433; --paper:rgba(250,250,252,.9); --tag:#2e3a59; --line:rgba(46,58,89,.25); --hi:#ffd166; }
-  html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:'Noto Sans KR',system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+  html,body{word-break:keep-all;overflow-wrap:break-word;margin:0;height:100%;background:#000;overflow:hidden;font-family:'Noto Sans KR',system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
   canvas#view{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
   .layer{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:0;transition:opacity .9s}
   #cg{object-fit:contain;background:#000}  /* 창틀까지 다 보이게 (패드 4:3에서도 잘리지 않음) */
@@ -148,6 +148,8 @@ function showStand(on, speaking){
   stand.style.opacity = on ? 1 : 0;
   if(on){ stand.src = `img/vn-seoa-${seoaFace}.png`; stand.classList.toggle('dark', !speaking); }
 }
+/** 글자 찍기: 남은 글자도 안 보이게 미리 깔아 두어, 찍히는 도중에 단어가 아랫줄로 튀지 않음 (12/26 정웅) */
+function typeTo(el, text, i){ el.textContent = text.slice(0, i); if(i < text.length){ const r = document.createElement('span'); r.style.visibility = 'hidden'; r.textContent = text.slice(i); el.appendChild(r); } }
 /** 대사 한 줄 (글자 하나씩, 누르면 다음) */
 function showLine(who, text){
   return new Promise(res => {
@@ -155,7 +157,7 @@ function showLine(who, text){
     showStand(vnStand, who === '서아');
     let i = 0, done = false;
     const finish = () => { done = true; box_.classList.add('done'); };
-    const tick = setInterval(() => { if(i >= text.length){ clearInterval(tick); finish(); return; } textEl.textContent += text[i++]; if(i%2) SFX.blip(); }, 34);
+    const tick = setInterval(() => { if(i >= text.length){ clearInterval(tick); finish(); return; } typeTo(textEl, text, ++i); if(i%2) SFX.blip(); }, 34);
     advance = () => { if(!done){ clearInterval(tick); textEl.textContent = text; finish(); } else { advance = null; res(); } };
   });
 }

@@ -11,7 +11,7 @@
      폰 (12/19 정웅: 폰 가로 화면에 배치가 안 맞음, 패드 기준이라) → 모든 크기를 화면 '짧은 변' 기준(vmin)으로, 노치·주소창 여백(safe-area) 반영 */
   *{box-sizing:border-box}
   :root{--b:clamp(44px,12vmin,62px);--sa-l:env(safe-area-inset-left,0px);--sa-r:env(safe-area-inset-right,0px);--sa-b:env(safe-area-inset-bottom,0px)}
-  html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:'Gowun Dodum',sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+  html,body{word-break:keep-all;overflow-wrap:break-word;margin:0;height:100%;overflow:hidden;background:#000;font-family:'Gowun Dodum',sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
   /* 폰을 세로로 들면 화면 전체를 90도 돌려 가로로 (1·2장과 같은 방식) */
   #rot{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;overflow:hidden}
   @media (orientation:portrait) and (max-width:600px){ #rot{width:100vh;width:100dvh;height:100vw;transform:translateX(100vw) rotate(90deg);transform-origin:top left} }
@@ -206,12 +206,14 @@ async function loadInk(){
   const src = await r.text(), c = new inkjs.Compiler(src); story = c.Compile(); if(c.errors.length) throw new Error(c.errors.join('\n'));
   story2 = new inkjs.Compiler(src).Compile();
 }
+/** 글자 찍기: 남은 글자도 안 보이게 미리 깔아 두어, 찍히는 도중에 단어가 아랫줄로 튀지 않음 (12/26 정웅) */
+function typeTo(el, text, i){ el.textContent = text.slice(0, i); if(i < text.length){ const r = document.createElement('span'); r.style.visibility = 'hidden'; r.textContent = text.slice(i); el.appendChild(r); } }
 /** 한 줄 찍기 (글자가 하나씩) */
 async function say(who, text){
   $('talk').style.display = 'block'; $('who').textContent = who; $('who').style.background = COLOR[who] || '#666'; $('next').style.display = 'none';
   if(who === '문서') addPaper(text);
   let skip = false; advance = () => skip = true;
-  for(let i = 1; i <= text.length; i++){ if(skip) i = text.length; $('line').textContent = text.slice(0, i); if(i % 3 === 0) blip(who); await sleep(26); }
+  for(let i = 1; i <= text.length; i++){ if(skip) i = text.length; typeTo($('line'), text, i); if(i % 3 === 0) blip(who); await sleep(26); }
   $('next').style.display = 'block'; await new Promise(r => advance = r); advance = null;
 }
 /** 문서 종이: 첫 줄 제목, 나머지는 읽는 대로 쌓이고 방금 줄에 형광펜 */

@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap">
 <style>
   *{box-sizing:border-box}
-  html,body{margin:0;height:100%;overflow:hidden;background:#bfe6ff;font-family:'Gowun Dodum',sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+  html,body{word-break:keep-all;overflow-wrap:break-word;margin:0;height:100%;overflow:hidden;background:#bfe6ff;font-family:'Gowun Dodum',sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
   /* 폰을 세로로 들면 화면 전체를 90도 돌려 가로로 플레이 (1장과 같은 방식) */
   #rot{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;overflow:hidden}
   @media (orientation:portrait) and (max-width:600px){ #rot{width:100vh;width:100dvh;height:100vw;transform:translateX(100vw) rotate(90deg);transform-origin:top left} }
@@ -502,6 +502,8 @@ async function roomShot(){
 /* ───────── 대화 (Ink) ───────── */
 let talking = false, advance = null;
 const COLOR = {'나': '#6aaee0', '서아': '#f08fa8', '하루': '#6cc3a0', '유리': '#f0b93f', '주민': '#9ab', '시스템': '#889', '단장': '#a3262a'};
+/** 글자 찍기: 남은 글자도 안 보이게 미리 깔아 두어, 찍히는 도중에 단어가 아랫줄로 튀지 않음 (12/26 정웅) */
+function typeTo(el, text, i){ el.textContent = text.slice(0, i); if(i < text.length){ const r = document.createElement('span'); r.style.visibility = 'hidden'; r.textContent = text.slice(i); el.appendChild(r); } }
 /** 한 줄 찍기 */
 const FACE = {'하루': 'haru', '유리': 'yuri'};
 async function say(who, text, cut = false){   // cut: 말이 끊김 → 끝나자마자 다음 줄로
@@ -512,7 +514,7 @@ async function say(who, text, cut = false){   // cut: 말이 끊김 → 끝나�
   if(who === '문서') addPaper(text);   // 대사창과 별도로 종이 한 장에 줄이 쌓임 (문서 내용은 비밀 대본에만 있음)
   $('who').textContent = who; $('who').style.background = COLOR[who] || '#9ab'; $('choices').innerHTML = ''; $('next').style.display = 'none';
   let skip = false; advance = () => skip = true;
-  for(let i = 1; i <= text.length; i++){ if(skip){ i = text.length; } $('line').textContent = text.slice(0, i); if(i % 3 === 0) (who === '???' ? tone(90 + Math.random() * 60, .06, 'sawtooth', .03) : SFX.blip()); await sleep(who === '???' ? 70 : 28); }
+  for(let i = 1; i <= text.length; i++){ if(skip){ i = text.length; } typeTo($('line'), text, i); if(i % 3 === 0) (who === '???' ? tone(90 + Math.random() * 60, .06, 'sawtooth', .03) : SFX.blip()); await sleep(who === '???' ? 70 : 28); }
   if(cut){ advance = null; await sleep(380); return; }
   $('next').style.display = 'block'; await new Promise(r => advance = r); advance = null;
 }
