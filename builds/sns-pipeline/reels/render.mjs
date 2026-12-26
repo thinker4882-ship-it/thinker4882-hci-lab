@@ -1,7 +1,7 @@
 // HTML의 window.seek(초)를 한 장씩 찍어 mp4로 묶는다. 설치 없이 Edge + ffmpeg만 쓴다.
 // 사용: node render.mjs blind-3d.html 20 [fps] [찍을 초들 "1,3,8" = 낱장만]
 import {spawn} from 'node:child_process';import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import os from 'node:os'
-const [file,dur,fps=30,stills]=process.argv.slice(2),dir=import.meta.dirname,name=path.basename(file,'.html')
+const [file,dur,fps=30,stills]=process.argv.slice(2),dir=import.meta.dirname,name=path.basename(file).replace('.html','').replace('?v=','-')   // 'x.html?v=a' → x-a
 const MIME={'.html':'text/html','.js':'text/javascript','.png':'image/png'}
 const srv=http.createServer((q,s)=>{const f=path.join(dir,decodeURIComponent(new URL(q.url,'http://x').pathname));if(!f.startsWith(dir+path.sep)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':MIME[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s)})
 await new Promise(r=>srv.listen(0,'127.0.0.1',r))
