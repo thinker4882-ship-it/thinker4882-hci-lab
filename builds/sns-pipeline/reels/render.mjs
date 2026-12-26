@@ -30,10 +30,10 @@ try{
   if(stills)for(const t of stills.split(','))fs.writeFileSync(path.join(dir,'out',`${name}-t${t}.${px?'png':'jpg'}`),await shot(+t))
   else{
     const sfx=await ev('window.SFX||null'),wav=path.join(prof,'s.wav');if(sfx)fs.writeFileSync(wav,sound(sfx,+dur))
-    const ff=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-c:v',px?'png':'mjpeg','-framerate',fps,'-i','-',...(sfx?['-i',wav,'-c:a','aac','-b:a','160k']:[]),...(px?['-vf','scale=1080:1920:flags=neighbor']:[]),'-c:v','libx264','-pix_fmt','yuv420p','-crf','19','-movflags','+faststart',path.join(dir,'out',name+'.mp4')],{stdio:['pipe','inherit','inherit']})
+    const ff=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-c:v',px?'png':'mjpeg','-framerate',fps,'-i','-',...(sfx?['-i',wav,'-c:a','aac','-b:a','160k']:[]),...(px?['-vf','scale=1080:1920:flags=neighbor']:[]),'-c:v','libx264','-pix_fmt','yuv420p','-crf','19','-movflags','+faststart',path.join(dir,'out',name+(process.env.FROM?'-'+process.env.FROM:'')+'.mp4')],{stdio:['pipe','inherit','inherit']})
     const done=new Promise(r=>ff.on('close',r))
-    for(let i=0;i<dur*fps;i++)if(!ff.stdin.write(await shot(i/fps)))await new Promise(r=>ff.stdin.once('drain',r))
+    for(let i=Math.round((process.env.FROM||0)*fps);i<dur*fps;i++)if(!ff.stdin.write(await shot(i/fps)))await new Promise(r=>ff.stdin.once('drain',r))
     ff.stdin.end();code=await done
   }
 }catch(e){console.error(e);code=1}
-await cmd('Browser.close').catch(()=>{});srv.close();setTimeout(()=>{fs.rmSync(prof,{recursive:true,force:true,maxRetries:5});process.exit(code)},800)
+await cmd('Browser.close').catch(()=>{});srv.close();setTimeout(()=>{try{fs.rmSync(prof,{recursive:true,force:true,maxRetries:5})}catch{}process.exit(code)},800)
