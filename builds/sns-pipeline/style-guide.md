@@ -224,7 +224,9 @@
 - **대체 Julian**(힉스필드 `elevenlabs_v4`, preset `95429266-c0ac-4137-a209-63b8812b0f23`): "대체는 가능". 200자쯤 0.92크레딧, 동시에 2개까지. 힉스필드 약관은 결과물의 상업 이용을 제한하지 않음(일레븐랩스 쪽 별도 조건은 미확인).
 - **Supertonic 비교 결과 (12/26 정웅)**: 같은 대사로 남자 목소리 M1~M5를 들어 봄. "여전히 현석이 가장 좋고, 그나마 쓴다면 **M3·M4·M5**". 25초 음성을 CPU로 약 9초에 만듦.
   - 설정: `lang="ko"`, `total_steps=12`, `speed=1.05`. 비교하려고 18.4초로 맞춤(M3은 1.12배, M4 1.27배, M5 1.36배).
-  - 이 PC에서는 윈도우 C++ 런타임(14.32)이 오래돼 `onnxruntime`이 바로 꺼짐 → 가상 환경에 `msvc-runtime`을 깔고 그 DLL을 먼저 불러오면 됨.
+  - **다시 쓰는 법**: `cd vendor/supertonic && python/python.exe -X utf8 say.py M3 대본.txt 결과.wav`. 모델까지 들어 있어 인터넷 없이 됨(578MB, git 제외라 이 PC에만 있음).
+  - 이 PC의 윈도우 C++ 런타임(14.32)이 오래돼 `onnxruntime`이 바로 꺼짐 → `say.py`가 새 DLL을 먼저 불러와 피함.
+- **OmniVoice(VoiceStudio 기본 엔진)는 접음 (12/26 정웅)**: 한 개 뽑아 본 뒤 다 지움. GTX 1650 Ti(4GB)에서 많이 느리고, 모델이 비상업용이며, 설명으로 목소리 만들기는 중국어·영어로만 학습됨.
 - **무료 후보 조건 (12/26)**: 둘 다 내 컴퓨터에서 돌려 크레딧이 안 든다.
   - **Supertonic 3**([보관 레포](https://github.com/supertone-oss-archive/supertonic), [모델](https://huggingface.co/Supertone/supertonic-3)): 한국어 지원, 기본 목소리 10개(남 5·여 5). 라이선스 OpenRAIL-M은 결과물 권리를 주장하지 않지만, 기계가 만든 것임을 알아보게 밝히라고 함(부록 A의 e) → 설명글에 "AI 목소리" 표기 필요. 개발과 지원은 끝났고, 내 목소리를 만드는 Voice Builder도 2026-08-31에 닫힘.
   - **VoiceStudio**([레포](https://github.com/debpalash/VoiceStudio)): 여러 음성 모델을 골라 쓰는 Windows 앱. 엔진 목록에 `supertonic3`도 있어 **이것 하나로 둘 다 비교할 수 있을 듯**. Claude용 skill은 `npx skills add debpalash/VoiceStudio`. 기본 모델 OmniVoice는 비상업용(CC-BY-NC)이고 모델마다 라이선스가 다름.
