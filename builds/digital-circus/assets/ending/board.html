@@ -28,18 +28,23 @@ button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset
 [hidden]{display:none!important}
 body{word-break:keep-all;overflow-wrap:break-word}
 .stage{position:relative;aspect-ratio:16/9;overflow:hidden;background:#008080;margin:0 0 14px;container-type:inline-size}
-.stage>canvas,.stage>img,.stage>i{position:absolute;inset:0;width:100%;height:100%}
+.stage>canvas,.stage>img,.stage>video,.stage>i{position:absolute;inset:0;width:100%;height:100%}
 .win{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:62%;background:#c0c0c0;color:#000;padding:3px;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #dfdfdf,inset -2px -2px #808080,inset 2px 2px #fff,6px 6px 0 #0006}
 .win b{display:block;background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font-size:max(12px,1.8cqw);line-height:1.8;padding:0 .5em}
 .win strong{display:block;text-align:center;font:400 8.6cqw/1.1 'Do Hyeon',sans-serif;padding:.55em 0 .35em;color:#000080}
 .win span{display:block;margin:0 6% 1.1em;height:max(10px,2.4cqw);background:#fff;box-shadow:inset 1px 1px #808080,inset -1px -1px #fff;padding:3px}
 .win u{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,#000080 0 10px,transparent 10px 13px)}
 .stage>i{background:#000;opacity:0;pointer-events:none}.lid{transform:scaleY(0)}.lid.t{transform-origin:top}.lid.b{transform-origin:bottom}
+#film{background:#000}#sub{min-height:3.6em}
 .row{display:flex;flex-wrap:wrap;gap:10px}
 </style></head><body>
-<header><h1>귀환과 팽이 그림 보드 4판</h1>
-<p>글이 줄을 바꿀 때 단어 가운데서 잘리지 않게 했고, 마지막 전단은 단장 얼굴이 있는 것과 없는 것을 비교할 수 있어. 축하 화면과 전단은 버튼을 누르면 소리와 함께 움직여.</p></header>
+<header><h1>귀환과 팽이 그림 보드 5판</h1>
+<p>Flow 영상 일곱 개를 한 편으로 이었어. 아래 버튼을 누르면 맥주부터 전단까지 소리와 함께 이어서 볼 수 있어.</p></header>
 <main>
+<section><h2>처음부터 이어 보기</h2>
+<div class="stage" id="film"><video id="lifev" src="life.mp4" poster="s1-beer.png" playsinline preload="auto"></video></div><p class="cap" id="sub"></p>
+<div class="row"><button data-f="ab">1. 끝에 단장 얼굴로 바뀜</button><button data-f="a">2. 얼굴 없이 지지직만</button></div>
+<p>약 52초야. 음악은 전단 장면에만 임시로 들어 있어.</p></section>
 <section><h2>축하 화면, 그리고 빨래방</h2>
 <div class="stage" id="cong"><canvas id="conf" width="448" height="252"></canvas><div class="win"><b>낙원 서비스</b><strong>축하드립니다!</strong><span><u></u></span></div><img src="s0-laundry.jpg" alt="빨래방 안. 세탁기와 자판기, 게시판이 보인다" hidden><i class="lid t"></i><i class="lid b"></i><i class="blk"></i></div>
 <button id="go">축하 화면 보기</button>
@@ -95,7 +100,7 @@ const zap=(im,p)=>{base(im);const[x,y,w,h]=R;g.save();g.beginPath();g.rect(x-50,
  if(Math.random()<p*.45){z.imageSmoothingEnabled=true;{const k=im.width/1344;z.drawImage(im,...R.map(v=>v*k),0,0,33,41)};g.imageSmoothingEnabled=false;g.drawImage(lo,0,0,33,41,x,y,w,h)}
  for(let i=0;i<h;i+=14){if(Math.random()>p)continue;dr(im,x,y+i,w,14,x+(Math.random()-.5)*110*p,y+i,w,14);if(Math.random()<.16){g.fillStyle=['#39ff88','#ff2d6b','#101010','#f4f4f4'][Math.random()*4|0];g.fillRect(x+Math.random()*(w-90),y+i,40+Math.random()*80,14)}}g.restore()};
 A.onload=()=>base(A);A.src='s9a-flyer.jpg';B.src='s9b-flyer.jpg';
-document.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{const m=b.dataset.m,I=m=='b'?B:A;if(!A.complete||!B.complete)return;snd();
+const fly=(m,done)=>{const I=m=='b'?B:A;if(!A.complete||!B.complete)return done();snd();
  // 음악: 같은 가락이 점점 빨라지고 두꺼워짐
  const mel=[523,659,784,659,880,784,659,587];let t=0,i=0;while(t<7.6){const k=t/7.6,f=mel[i++%8];note(f,t,.7,.03+.13*k*k,'triangle');if(k>.35)note(f/2,t,.6,.12*k*k,'sawtooth');if(k>.65)note(f*1.06,t,.4,.12*k*k,'square');t+=.42-.24*k}
  [131,196,262].forEach(f=>{const o=ac.createOscillator(),a=ac.createGain(),n=ac.currentTime;o.type='sawtooth';o.frequency.value=f;o.frequency.linearRampToValueAtTime(f*1.12,n+7.6);a.gain.setValueAtTime(.002,n);a.gain.exponentialRampToValueAtTime(.09,n+7.6);o.connect(a).connect(out);o.start();o.stop(n+7.6)});
@@ -103,5 +108,12 @@ document.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>
  let last=0,off=0;base(I);
  play(s=>{if(s>7.6){if(!off){off=1;cut();g.fillStyle='#000';g.fillRect(0,0,1344,756)}return s<9.4?undefined:false}
   if(s-last<.11)return;last=s;const p=s>6.2?.55+.35*cl((s-6.2)/1.4):s>5&&s<5.4?.5:s>3.6&&s<3.85?.3:0,im=m=='ab'&&(s>6.7||(s>5.1&&s<5.3))?B:I;
-  if(!p)base(im);else if(still)zap(im,.25);else zap(im,p)},()=>base(I))}))}
+  if(!p)base(im);else if(still)zap(im,.25);else zap(im,p)},()=>{base(I);done()})};
+const v=$("#lifev"),sub=$('#sub'),home=c.nextSibling,back=()=>{home.before(c);sub.textContent=''};
+document.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{v.pause();back();fly(b.dataset.m,()=>{})}));
+// 이어 보기: 영상이 끝나면 전단 캔버스를 영상 자리로 옮겨 바로 이어 재생
+const at=[0,6.5,13,19.5,26,33,39.5];
+v.ontimeupdate=()=>{const i=at.findLastIndex(t=>v.currentTime>=t);sub.textContent=life[i]?life[i][2]:''};
+$('#go').addEventListener('click',()=>{v.pause();back()});
+document.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',()=>{token++;snd();cut();back();v.currentTime=0;v.play();v.onended=()=>{sub.textContent='';base(A);$('#film').append(c);fly(b.dataset.f,back)}}))}
 }</script></body></html>
