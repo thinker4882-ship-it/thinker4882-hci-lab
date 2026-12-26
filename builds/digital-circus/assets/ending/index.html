@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>파노라마 그림체 비교</title>
+<meta name="claude:search" content="게임 결말 파노라마의 도트 그림체 세 가지를 비교하는 보드. 같은 맥주 장면과 캠핑 장면을 방 안 도트, 한 가지 색 동화책, 넓은 풍경으로 나란히 보여 주고 자막을 켜고 끌 수 있다. 검은 바탕의 스토리보드, 그림체 시안.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#000;color:#f2ede4;font:16px/1.6 'Noto Sans KR',sans-serif}
+header,section{max-width:1240px;margin:auto;padding:24px 16px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.1;margin:0 0 8px}
+h2{font-size:26px;margin:0 0 4px}
+p{margin:0 0 16px;max-width:70ch;color:#cfc7ba}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:24px}
+figure{margin:0}
+img{display:block;width:100%;height:auto}
+figcaption{font:30px/1.3 'Nanum Pen Script',cursive;text-align:center;padding:14px 0;color:#fff}
+.off figcaption{visibility:hidden}
+button{font:inherit;min-height:44px;padding:0 18px;background:#f2b84b;color:#1a1206;border:0;border-radius:4px;font-weight:700;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+section{border-top:1px solid #3a342b}
+</style></head><body>
+<header><h1>파노라마 그림체 비교</h1>
+<p>같은 두 장면을 그림체만 바꿨어. 자막은 자리를 보려고 넣은 예시야. 꺼 놓고도 한번 봐.</p>
+<button id="cap" aria-pressed="true">자막 끄기</button></header>
+<main>
+<section><h2>가. 방 안을 내려다보는 도트</h2><p>얼굴과 살림이 보여. 일상 느낌이 가장 강하고, 열쇠도 잘 보여.</p>
+<div class="pair"><figure><img src="1-beer.png" alt="원룸 바닥에 앉아 맥주 캔을 부딪치는 두 사람"><figcaption>둘은 자주 늦은 맥주를 마셨다</figcaption></figure>
+<figure><img src="1-camp.png" alt="캠핑장에서 웃는 부부와 오른쪽을 바라보는 아이"><figcaption>셋이서 캠핑을 갔다</figcaption></figure></div></section>
+<section><h2>나. 한 가지 색 동화책</h2><p>뒤에서 오는 빛과 실루엣. 오래된 기억이나 전설 같고, 열쇠는 빛으로만 보여.</p>
+<div class="pair"><figure><img src="2-beer.png" alt="큰 달 앞 베란다에서 맥주를 부딪치는 두 사람의 뒷모습"><figcaption>둘은 자주 늦은 맥주를 마셨다</figcaption></figure>
+<figure><img src="2-camp.png" alt="큰 해 앞 모닥불 곁의 부부와 숲을 바라보는 아이"><figcaption>셋이서 캠핑을 갔다</figcaption></figure></div></section>
+<section><h2>다. 넓은 풍경 속 작은 사람</h2><p>세상이 크고 가족이 작아. 아름답지만 표정과 열쇠는 거의 안 보여.</p>
+<div class="pair"><figure><img src="3-beer.png" alt="언덕 동네 옥상 평상에서 맥주를 마시는 작은 두 사람"><figcaption>둘은 자주 늦은 맥주를 마셨다</figcaption></figure>
+<figure><img src="3-camp.png" alt="호숫가 모닥불 곁의 작은 가족과 숲 쪽을 보는 아이"><figcaption>셋이서 캠핑을 갔다</figcaption></figure></div></section>
+</main>
+<script>{const b=document.getElementById('cap');b.addEventListener('click',()=>{const off=document.body.classList.toggle('off');b.textContent=off?'자막 켜기':'자막 끄기';b.setAttribute('aria-pressed',String(!off))})}</script>
+</body></html>
