@@ -219,6 +219,10 @@
 - 프로필 칸은 표지의 가운데 3:4(y 240~1680)만 보인다(여러 안내가 같음, 공식 문서는 못 찾음). 표지 글은 그 안에.
 - 흔히 도는 '위 14%·아래 35%·옆 6%'는 광고용 안내로 알려져 있고 자료마다 숫자가 다르다. 일반 릴스는 위 표를 쓴다. 폰마다 조금 다를 수 있다.
 
+### 5-2. 릴스 목소리 (12/26 정웅이 같은 대사로 비교)
+- **1순위 Hyunseok**(일레븐랩스 v4, `OK0uK5007TUhjq0TotXf`): "제일 낫다". 무료 요금제에서는 비상업용만, 설명글 첫 줄에 `(목소리 elevenlabs.io)`. 수익화·협찬 전에는 스타터(월 6달러)로 바꾸고 목소리를 새로 뽑는다.
+- **대체 Julian**(힉스필드 `elevenlabs_v4`, preset `95429266-c0ac-4137-a209-63b8812b0f23`): "대체는 가능". 200자쯤 0.92크레딧, 동시에 2개까지. 힉스필드 약관은 결과물의 상업 이용을 제한하지 않음(일레븐랩스 쪽 별도 조건은 미확인).
+
 ## 출처
 - [쓰레드 바이럴 공식 (Mirra)](https://www.mirra.my/ko/blog/threads-viral-guide-mirra-2026) · [스레드 뭘 써요? (브런치)](https://brunch.co.kr/@afternoon38/36)
 - [Buffer: good hooks](https://buffer.com/resources/good-hooks/) · [Threads Creator Newsletter](https://successlab.beehiiv.com/p/how-to-nail-your-long-form-posts) · [ContentStudio: Threads](https://contentstudio.io/blog/how-to-go-viral-on-threads)
