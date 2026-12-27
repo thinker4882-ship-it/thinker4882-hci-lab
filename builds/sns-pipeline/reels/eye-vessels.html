@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8">
-<!-- 눈 속 핏줄 편(40초, 2차본): 핏줄 그림자가 늘 있다 → 왜 안 보이나 → 뇌는 예측과 다른 것만 보고받는다 → 촛불(1819) → 옷의 감촉. 대본은 drafts/11, 엔진은 lib/collage.js, 새 조각은 assets/eye-vessels/pieces.png(인물·사무실)와 sea.png(바닷가). 목소리는 38.15초까지 1차 녹음, 그 뒤는 voice-b -->
+<!-- 눈 속 핏줄 편. ?v=a 과학자 빼고 곧장 끝내기(37초), ?v=b 눈이 조금씩 움직인다(48초), 붙이지 않으면 2차본(1819년 촛불, 40초). 앞부분은 셋이 같음: 핏줄 그림자가 늘 있다 → 왜 안 보이나 → 뇌는 예측과 다른 것만 보고받는다 → 촛불(1819) → 옷의 감촉. 대본은 drafts/11, 엔진은 lib/collage.js, 새 조각은 assets/eye-vessels/pieces.png(인물·사무실)와 sea.png(바닷가). 목소리는 38.15초까지 1차 녹음, 그 뒤는 voice-b -->
 <style>body{margin:0;background:#111}canvas{display:block}</style><canvas id="c" width="1080" height="1920"></canvas>
 <script type="module">
 import * as C from './lib/collage.js'
@@ -8,7 +8,8 @@ const boxes={'eye-vessels/pieces':{dbored:[36,112,600,568],dno:[708,112,604,568]
 'eye-vessels/sea':{sit2:[24,28,660,664],shrug2:[712,16,644,676],light:[112,688,484,672],boat:[728,740,584,592],gull:[1392,772,640,496],para:[12,1388,664,636],pane:[768,1388,508,628],cloud:[1368,1492,668,372]},
 'blind-spot/cells':{cshrug:[1480,736,448,580],bpaint:[760,1376,512,624]},'blind-spot/side':{sstand:[220,44,212,604]}}
 /** 목소리 원본의 초 → 화면의 초 */
-const SP=1.4,V=x=>x/SP,O=38.15 // O: 새로 녹음한 뒷부분이 시작하는 초
+const SP=1.4,V=x=>x/SP,O=38.15 // O: 버전마다 달라지는 뒷부분이 시작하는 초
+const VER=new URLSearchParams(location.search).get('v'),X={a:41.57,b:56.84}[VER],Q=w=>V(w+34.73) // X: 옷 이야기가 시작하는 초, Q: B의 새 녹음(voice-c) 속 초
 // ───── 핏줄 나무: 오른쪽 한 점에서 갈라져 화면을 덮는다. o는 자라는 차례(0~1) ─────
 const SEG=[];let seed=1;const R=()=>rnd(seed++)
 /** 가지 하나를 뻗고, 굵으면 가끔 새 가지를 낸다 */
@@ -25,10 +26,12 @@ function inside(n,x,y,w,flip,f){const g=C.g,s=S[n],k=w/s.width;g.save();g.transl
 /** 네모 안에 작은 핏줄 나무 */
 function mini(g,x,y,w,h){g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.translate(x,y);g.scale(w/W,h/H);g.drawImage(FULL,-160,-160);g.drawImage(FULL,-160,-160);g.restore()}
 /** 보고서를 든 세포 직원. 왼쪽을 보고 걷는다. what: tree면 핏줄, bird면 새 */
-function reporter(x,y,w,s,what,walk){const b=walk?Math.floor(s*8)%2*10:0;put('report',x,y-b,w,{flip:-1,lift:1,rot:walk?(Math.floor(s*8)%2-.5)*.04:0});inside('report',x,y-b,w,-1,g=>{g.save();g.translate(449,231);g.rotate(.16);if(what=='tree')mini(g,-50,-62,100,124);else if(what=='bird'){const u=S.gull;g.drawImage(u,-50,-42,100,100*u.height/u.width)}g.restore()})}
+function reporter(x,y,w,s,what,walk){const b=walk?Math.floor(s*8)%2*10:0;put('report',x,y-b,w,{flip:-1,lift:1,rot:walk?(Math.floor(s*8)%2-.5)*.04:0});inside('report',x,y-b,w,-1,g=>{g.save();g.translate(449,231);g.rotate(.16);if(what=='wall')swatch(g,-50,-62,100,124,s);else if(what=='tree')mini(g,-50,-62,100,124);else if(what=='bird'){const u=S.gull;g.drawImage(u,-50,-42,100,100*u.height/u.width)}g.restore()})}
 /** 자줏빛 벽지: 맹점 편의 청록 벽지에서 색만 돌린다 */
 const MAUVE=(()=>{const c=document.createElement('canvas');c.width=180;c.height=240;const q=c.getContext('2d');q.filter='hue-rotate(142deg) saturate(.62) brightness(.92)';q.drawImage(C.PAT,0,0);return c})()
 const paper=(x,y,w,h)=>{const g=C.g;g.save();g.translate(x,y);g.fillStyle=g.createPattern(MAUVE,'repeat');g.fillRect(0,0,w,h);g.restore()}
+/** 네모 안의 벽지 조각: 볼 때마다 조금씩 어긋나 있다 */
+function swatch(g,x,y,w,h,s){g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.translate(x-rnd(Math.floor(s*4))*60,y-rnd(Math.floor(s*4)+9)*60);g.scale(.6,.6);g.fillStyle=g.createPattern(MAUVE,'repeat');g.fillRect(0,0,500,500);g.restore()}
 /** 바닷가: 하늘·구름·바다·모래를 다른 속도로 움직인다 */
 function beach(cam,t,pose){const g=C.g,s=tw(t),L=C.layer;g.fillStyle='#ecd0a0';g.fillRect(0,0,W,H)
   L(cam,.5,1800,900,()=>{for(const [x,y,w] of[[-900,-420,520],[-150,-640,420],[420,-330,560],[1150,-560,480]])put('cloud',x+t*14,y,w,{mid:1,lift:.4})})
@@ -52,7 +55,6 @@ function side(t){const g=C.g,s=tw(t),drop=out(on(t,V(11.3),.4)),near=io(on(t,V(1
 /** 촛불을 흔드는 정도 */
 const sway=t=>Math.sin((t-V(O+5))*5.4)*io(on(t,V(O+5),.4))
 const camB=[[V(4.48),1880,900,1.0],[V(8.0),1960,900,1.1],[V(11.2),1950,900,1.18]],camG=[[V(28.48),1950,900,1.1],[V(29.4),1950,900,1.1],[V(30.2),1360,880,1.1],[V(31.3),2230,900,1.1],[V(32.4),2080,900,1.1]]
-const END=V(O+15.84)+1.5
 const scenes=[
 [0,t=>{const g=C.g,k=io(on(t,.45,.75)),q=on(t,V(1.7),1.3);rays(540,1010,t*.4,NAVY,'#22304a');if(k<1){g.save();g.translate(540,1010);const z=1+t*.08+11*k**3;g.scale(z,z);g.translate(-540,-1010);put('eye',540,1010,980,{mid:1,lift:2});g.restore()}
   const e=io(on(t,.95,.3));if(e>0){g.save();g.globalAlpha=e;const l=g.createRadialGradient(540,1000,60,540,1000,1150);l.addColorStop(0,'#c8674a');l.addColorStop(.55,'#8e3a30');l.addColorStop(1,'#3d1210');g.fillStyle=l;g.fillRect(0,0,W,H);g.restore()}
@@ -65,15 +67,42 @@ const scenes=[
 [V(25.26),t=>{const s=tw(t),u=out(on(t,V(25.3),.6)),pass=io(on(t,V(27.2),.35));office('dbored',{dy:0});reporter(mix(1500,870,u),1700,440,s,pass>0?'':'bird',u<1);if(t>V(26.48))sign(810,1010,'다름!',92,{bg:RED,fg:'#fff8ea',rot:.05,k:mix(1.6,1,back(on(t,V(26.48),.2)))});if(pass>0){const g=C.g;g.save();g.translate(mix(700,430,pass),mix(1370,1330,pass)-Math.sin(pass*3.14)*230);g.rotate(-pass*6.28);g.fillStyle='#fffaf0';g.fillRect(-62,-76,124,152);g.strokeStyle=INK;g.lineWidth=4;g.strokeRect(-62,-76,124,152);const b=S.gull;g.drawImage(b,-56,-44,112,112*b.height/b.width);g.restore()}}],
 [V(28.46),t=>{beach(C.camAt(camG,t),t,'sit2');shade(.84)},{cam:camG}],
 [V(32.46),t=>{rays(540,1000,t*.4,'#5b3a55','#66435f');card(285,1010,'어제',back(on(t,V(32.5),.28)),-.035);card(795,1010,'오늘',back(on(t,V(33.92),.28)),.035)}],
-[V(35.4),t=>{const g=C.g,s=tw(t),no=t>V(36.5),f=on(t,V(37.15),.5);office(no?'dno':'dbored');reporter(870,1700,440,s,f>0?'':'tree',0);if(f>0&&f<1){g.save();g.translate(mix(700,170,f),mix(1370,1530,f)-Math.sin(f*3.14)*520);g.rotate(-f*12);const k=mix(1,.5,f);g.scale(k,k);blob(0,0,95,'#fffaf0',{seed:Math.floor(f*6),rim:0});g.strokeStyle='rgba(60,30,20,.7)';g.lineWidth=5;g.beginPath();for(let i=0;i<7;i++)g.lineTo((rnd(i+3)-.5)*130,(rnd(i+20)-.5)*130);g.stroke();g.restore()}if(t>V(37.2))sign(560,820,'또 똑같음',92,{bg:RED,fg:'#fff8ea',rot:-.05,k:mix(1.6,1,back(on(t,V(37.2),.2)))})}],
+[V(35.4),t=>{const g=C.g,s=tw(t),no=t>V(36.5),f=on(t,V(37.15),.5);office(no?'dno':'dbored');reporter(870,1700,440,s,f>0?'':'tree',0);if(f>0&&f<1){g.save();g.translate(mix(700,170,f),mix(1370,1530,f)-Math.sin(f*3.14)*520);g.rotate(-f*12);const k=mix(1,.5,f);g.scale(k,k);blob(0,0,95,'#fffaf0',{seed:Math.floor(f*6),rim:0});g.strokeStyle='rgba(60,30,20,.7)';g.lineWidth=5;g.beginPath();for(let i=0;i<7;i++)g.lineTo((rnd(i+3)-.5)*130,(rnd(i+20)-.5)*130);g.stroke();g.restore()}if(t>V(37.2))sign(560,820,'또 똑같음',92,{bg:RED,fg:'#fff8ea',rot:-.05,k:mix(1.6,1,back(on(t,V(37.2),.2)))})}]]
+/** 옷의 감촉: 두 번 다가간다 */
+function knit(t,a,b){const g=C.g,z=1+io(on(t,a,.4))*.2+io(on(t,b,.3))*.22;rays(540,1100,t*.35,'#3f8a94','#4b98a1');g.save();g.translate(640,1360);g.scale(z,z);g.translate(-640,-1360);put('knit',540,1660,900,{lift:2,rot:Math.sin(tw(t)*3)*.008});g.restore()}
+/** 마지막: 뇌가 창문의 그림자를 지우고 서명이 뜬다 */
+function ending(t,a,b){const g=C.g,s=tw(t),k=io(on(t,a,.8)),x=mix(-60,1300,k);paper(0,0,W,H);put('pane',540,1640,880,{lift:1});g.save();g.beginPath();g.rect(x,0,W*2,H);g.clip();shade(.9);g.restore();if(k<1)put('bpaint',x-150,1640,560,{lift:2,rot:Math.sin(s*12)*.05});const e=back(on(t,b,.25));if(e>0)sign(540,mix(2100,1715,e),'curio.dig',66,{rot:-.02,dot:1})}
+/** 눈이 저도 모르게 움직이는 정도: 천천히 흐르다가 가끔 톡 튄다 */
+const jit=t=>{const n=Math.floor(t*3.2),u=cl((t*3.2-n)*7),q=(m,d)=>mix(rnd(m*3+d)-.5,rnd((m+1)*3+d)-.5,u);return[q(n,0)*85+Math.sin(t*5)*8,q(n,1)*50+Math.cos(t*4)*6]}
+/** 큰 눈: 눈꺼풀은 그대로, 눈동자만 dx, dy만큼. */
+function bigEye(dx,dy){const g=C.g,s=S.eye,w=980,k=w/s.width,h=s.height*k;put('eye',540,1010,w,{mid:1,lift:2});const cx=540,cy=1002,r=196
+  g.save();g.beginPath();g.ellipse(cx,cy,400,r+4,0,0,7);g.clip();const l=g.createRadialGradient(cx,cy,r*.6,cx,cy,r*1.25);l.addColorStop(0,'#eadfce');l.addColorStop(.8,'#eadfce');l.addColorStop(1,'rgba(234,223,206,0)');g.fillStyle=l;g.fillRect(0,0,W,H)
+  g.beginPath();g.arc(cx+dx,cy+dy,r*.93,0,7);g.clip();g.drawImage(s,cx-w/2+dx,1010-h/2+dy,w,h);g.restore()}
+/** 눈알 속: 안쪽 벽에 핏줄이 붙어 있어 눈알이 움직이면 통째로 같이 움직인다 */
+function insideEye(dx,dy){const g=C.g;g.save();g.translate(540+dx,980+dy);g.rotate(dx*.0012);g.fillStyle='rgba(5,8,14,.45)';g.beginPath();g.arc(16,22,445,0,7);g.fill();blob(0,0,425,'#8e3a30',{rim:22,seed:4});const l=g.createRadialGradient(0,0,30,0,0,425);l.addColorStop(0,'#d07a58');l.addColorStop(.6,'#a34a38');l.addColorStop(1,'#5b201a');g.beginPath();g.arc(0,0,418,0,7);g.clip();g.fillStyle=l;g.fillRect(-450,-450,900,900);g.scale(.62,.62);g.translate(-590,-1000);g.fillStyle='#f0c07a';g.beginPath();g.arc(990,1010,62,0,7);g.fill();tree(g,2,'rgba(30,6,4,.5)',2);tree(g,2,'#e0352a',1.35);g.restore()}
+/** 뇌가 놀랄 일: 갈매기가 사무실을 가로지른다 */
+function surprise(t){const u=on(t,V(O+1.45),1.1),j=on(t,V(O+1.75),.2);office(j>0?'dshock':'dbored',{x:540,w:900,dy:-Math.sin(cl(j)*3.14)*90});if(u>0&&u<1)put('gull',mix(-350,1430,u),mix(1050,640,u),620,{mid:1,lift:3,rot:Math.sin(tw(t)*9)*.1});if(t>V(O+2.04))sign(540,1470,'예상 밖!',112,{bg:RED,fg:'#fff8ea',rot:-.05,k:mix(1.6,1,back(on(t,V(O+2.04),.2)))})}
+const TAIL={
+a:[[V(O),surprise]],
+b:[[V(O),t=>{const g=C.g,s=tw(t),v=io(on(t,Q(5.84),.75));paper(0,0,W,H);if(v>0)blob(540,1000,1250*v,'#efe4cb',{rim:26,seed:Math.floor(s*6)});torn(-60,W+60,1480,700,OCHRE,3);put('cshrug',540,1690,560,{lift:1.5,rot:Math.sin(s*6)*.015});if(t>Q(4.96)&&v<.55)sign(540,820,'벽',170,{rot:-.04,k:mix(1.6,1,back(on(t,Q(4.96),.2)))})}],
+[Q(7.34),t=>{const g=C.g,[dx,dy]=t>Q(7.8)?jit(t):[0,0];rays(540,1010,t*.4,NAVY,'#22304a');bigEye(dx,dy);const a=on(t,Q(10),.2);if(a>0){g.strokeStyle='#ff8d6b';g.lineWidth=7;g.lineJoin='round';g.beginPath();for(let q=Q(10);q<=t;q+=.02){const [x,y]=jit(q);g.lineTo(540+x*2.6,1440+y*2.2)}g.stroke();g.fillStyle=CREAM;g.beginPath();g.arc(540,1440,34*back(a),0,7);g.fill();g.fillStyle=RED;g.beginPath();g.arc(540,1440,24*back(a),0,7);g.fill()}}],
+[Q(12.6),t=>{const g=C.g,s=tw(t),u=out(on(t,Q(12.65),.45));office('dbored');reporter(mix(1500,870,u),1700,440,s,'wall',u<1);for(let i=0;i<4;i++){const f=io(on(t,Q(13.84)+i*.3,.4));if(f<=0)continue;g.save();g.translate(mix(700,[330,470,390,440][i],f),mix(1370,1345-i*34,f)-Math.sin(f*3.14)*230);g.rotate(-f*6.28+[.1,-.12,.05,-.04][i]);g.fillStyle='#fffaf0';g.fillRect(-72,-86,144,172);swatch(g,-60,-74,120,148,i);g.strokeStyle=INK;g.lineWidth=4;g.strokeRect(-72,-86,144,172);g.restore()}if(t>Q(15.04))sign(640,840,'새 소식!',104,{bg:RED,fg:'#fff8ea',rot:.04,k:mix(1.6,1,back(on(t,Q(15.04),.2)))})}],
+[Q(16.44),t=>{const [dx,dy]=t>Q(17.4)?jit(t):[0,0];rays(540,1010,t*.4,NAVY,'#22304a');insideEye(dx*1.7,dy*1.7);if(t>Q(16.92))sign(270+dx*1.7,1370+dy*1.7,'핏줄',88,{bg:RED,fg:'#fff8ea',rot:-.04,k:mix(1.5,1,back(on(t,Q(16.92),.2)))});if(t>Q(18.84))sign(760+dx*1.7,1370+dy*1.7,'같이',88,{rot:.04,k:mix(1.5,1,back(on(t,Q(18.84),.2)))})}],
+[Q(20.04),t=>{office('dno');reporter(870,1700,440,tw(t),'tree',0);if(t>Q(20.8))sign(560,820,'또 똑같음',92,{bg:RED,fg:'#fff8ea',rot:-.05,k:mix(1.6,1,back(on(t,Q(20.8),.2)))})}]]}[VER]
+if(TAIL)scenes.push(...TAIL,[V(X),t=>knit(t,V(X+.96),V(X+3.6))],[V(X+5),t=>ending(t,V(X+6.5),V(X+7.76))])
+else scenes.push(
 [V(O),t=>{const g=C.g,s=tw(t),cx=715+sway(t)*125,lit=out(on(t,V(O+3.0),.3)),fl=1+.05*Math.sin(s*23),z=mix(1,1.14,io(on(t,V(O),4.4)));g.fillStyle='#120d0c';g.fillRect(0,0,W,H);const l=g.createRadialGradient(cx+40,960,20,cx+40,960,mix(560,950,lit)*fl);l.addColorStop(0,`rgba(255,190,90,${mix(.3,.9,lit)})`);l.addColorStop(.4,`rgba(190,96,40,${mix(.2,.55,lit)})`);l.addColorStop(1,'rgba(20,10,8,0)');g.fillStyle=l;g.fillRect(0,0,W,H);g.save();g.translate(540,1640);g.scale(z,z);g.translate(-540,-1640);put('sci',mix(-420,350,out(on(t,V(O+.05),.22))),1640,700,{lift:1.5});g.restore();const e=back(on(t,V(O+3.0),.25));if(lit>0){put('candle',cx,mix(2500,1640,e),470,{lift:2,rot:sway(t)*.09})}}],
 [V(O+6.58),t=>{const g=C.g,w=sway(t),a=io(on(t,V(O+6.6),.3));g.fillStyle='#4a160c';g.fillRect(0,0,W,H);const cx=540+w*330,l=g.createRadialGradient(cx,1020,30,cx,1020,1150);l.addColorStop(0,'#ffb04a');l.addColorStop(.45,'#d9632a');l.addColorStop(1,'rgba(70,20,10,0)');g.fillStyle=l;g.fillRect(0,0,W,H);if(a>0){shade(.95*a,-w*60,Math.cos(t*5.4)*16,{img:FULL});shade(.6*a,-w*60,Math.cos(t*5.4)*16)}put('candle',cx-30,1720,330,{lift:2,rot:w*.09})},{soft:1}],
 [V(O+8.54),t=>{const j=on(t,V(O+9.08),.2);office(j>0?'dshock':'dbored',{x:540,w:900,dy:-Math.sin(cl(j)*3.14)*90});shade(.62,Math.sin(t*9)*44,Math.cos(t*7)*18)}],
-[V(O+10.52),t=>{const g=C.g,z=1+io(on(t,V(O+11.16),.4))*.2+io(on(t,V(O+11.96),.3))*.22;rays(540,1100,t*.35,'#3f8a94','#4b98a1');g.save();g.translate(640,1360);g.scale(z,z);g.translate(-640,-1360);put('knit',540,1660,900,{lift:2,rot:Math.sin(tw(t)*3)*.008});g.restore()}],
-[V(O+13.24),t=>{const g=C.g,s=tw(t),k=io(on(t,V(O+14.4),.8)),x=mix(-60,1300,k);paper(0,0,W,H);put('pane',540,1640,880,{lift:1});g.save();g.beginPath();g.rect(x,0,W*2,H);g.clip();shade(.9);g.restore();if(k<1)put('bpaint',x-150,1640,560,{lift:2,rot:Math.sin(s*12)*.05});const e=back(on(t,V(O+15.85),.25));if(e>0)sign(540,mix(2100,1715,e),'curio.dig',66,{rot:-.02,dot:1})}]]
+[V(O+10.52),t=>knit(t,V(O+11.16),V(O+11.96))],
+[V(O+13.24),t=>ending(t,V(O+14.4),V(O+15.85))])
 // ───── 자막: 읽은 차례대로 시각을 하나씩 받는다. '년'은 1819에 붙여 읽으므로 시각을 두 개 쓴다 ─────
-const T=[0,.72,1.04,1.8,2.24,3.12,3.44,4.48,4.72,5.44,5.84,6.24,6.64,7.12,8.08,8.96,9.12,9.44,9.6,9.8,11.24,12.12,12.48,12.92,13.36,13.72,13.92,15.2,15.76,16.36,16.6,17.36,17.84,18.08,19.12,19.76,20,20.2,21.6,22.16,22.68,22.96,23.6,24,24.36,25.28,26,26.48,26.84,27.24,28.48,28.8,29.04,29.92,30.28,30.96,31.36,32.48,33.04,33.2,33.92,34.56,34.72,35.44,35.68,36.56,37.2,...[0,0.96,1.4,1.6,1.92,3.04,4,4.8,5.44,5.84,6.64,7.32,8.6,9.08,9.52,10.56,10.88,11.16,11.96,12.24,13.28,13.68,14.36,14.76,15.12].map(x=>O+x)]
-let n=0;const words=`여러분 눈 속에는/*핏줄이;나뭇가지처럼/뻗어 있습니다;그 *그림자가/하루 종일;눈앞에/드리워져 있어요;그런데;한 번도/본 적 없으시죠?;핏줄은;빛을 느끼는 세포/*바로 *앞에 있습니다;나뭇가지/*그림자가 진;창문으로/세상을 보는 셈이죠;근데 왜/*안 보일까요?;뇌는 다음에/뭐가 보일지;미리 *예측해/둡니다;그리고 예측과/*다른 것만;보고받아요;그런데/이 그림자는;눈을 돌려도/*똑같이 따라옵니다;어제도/그 자리;오늘도/그 자리;또 너야?;됐어 *빼;그런데/이걸 *본 사람이 있습니다;1819년/눈앞에서;*촛불을/흔들자;*나뭇가지가/나타났죠;예측이/*빗나간 겁니다;지금 입은/*옷도;잊고 있었죠?;당연한 건;뇌가 먼저/*지웁니다`.split(';').map(G=>G.split('/').map(L=>L.split(' ').map(w=>{const t=T[n++];if(w=='1819년')n++;return w+' '+t}).join('|')).join('/')).join(';')
+const CLOTH={say:'지금 입고 있는/*옷의 감촉도;제가 말하기/전까지;잊고 계셨죠?;당연한 건;뇌가 먼저/*지웁니다',at:[.08,.4,.64,.96,1.36,2.32,2.56,2.88,3.64,3.92,5.04,5.56,6.2,6.68,7.04].map(x=>X+x)}
+const END={a:{say:'뇌가 챙기는 건;*예상 *밖의/일입니다;'+CLOTH.say,at:[0,.48,.88,1.6,2.04,2.32].map(x=>O+x).concat(CLOTH.at)},
+b:{say:'그럼;가만히/있는 *벽은;왜 *안/사라질까요?;눈이 *조금씩/움직이고 있거든요;한곳만/볼 때도;쉬지 않고요;그래서 벽은;뇌한테 계속/*새 *소식입니다;그런데 핏줄은;눈에/붙어 있어서;*같이/움직여요;그래서/늘 *똑같죠;'+CLOTH.say,at:[3.44,4.32,4.64,4.96,5.6,5.84,6.04,7.36,7.84,8.44,8.88,10,10.48,10.72,11.36,11.6,12.64,13.04,13.84,14.52,15.04,15.2,16.48,16.92,17.6,17.88,18.08,18.84,19.12,20.08,20.8,21.2].map(x=>x+34.73).concat(CLOTH.at)}}[VER]
+||{say:'그런데/이걸 *본 사람이 있습니다;1819년/눈앞에서;*촛불을/흔들자;*나뭇가지가/나타났죠;예측이/*빗나간 겁니다;지금 입은/*옷도;잊고 있었죠?;당연한 건;뇌가 먼저/*지웁니다',at:[0,.96,1.4,1.6,1.92,3.04,4,4.8,5.44,5.84,6.64,7.32,8.6,9.08,9.52,10.56,10.88,11.16,11.96,12.24,13.28,13.68,14.36,14.76,15.12].map(x=>O+x)}
+const T=[0,.72,1.04,1.8,2.24,3.12,3.44,4.48,4.72,5.44,5.84,6.24,6.64,7.12,8.08,8.96,9.12,9.44,9.6,9.8,11.24,12.12,12.48,12.92,13.36,13.72,13.92,15.2,15.76,16.36,16.6,17.36,17.84,18.08,19.12,19.76,20,20.2,21.6,22.16,22.68,22.96,23.6,24,24.36,25.28,26,26.48,26.84,27.24,28.48,28.8,29.04,29.92,30.28,30.96,31.36,32.48,33.04,33.2,33.92,34.56,34.72,35.44,35.68,36.56,37.2,...END.at]
+let n=0;const words=`여러분 눈 속에는/*핏줄이;나뭇가지처럼/뻗어 있습니다;그 *그림자가/하루 종일;눈앞에/드리워져 있어요;그런데;한 번도/본 적 없으시죠?;핏줄은;빛을 느끼는 세포/*바로 *앞에 있습니다;나뭇가지/*그림자가 진;창문으로/세상을 보는 셈이죠;근데 왜/*안 보일까요?;뇌는 다음에/뭐가 보일지;미리 *예측해/둡니다;그리고 예측과/*다른 것만;보고받아요;그런데/이 그림자는;눈을 돌려도/*똑같이 따라옵니다;어제도/그 자리;오늘도/그 자리;또 너야?;됐어 *빼;${END.say}`.split(';').map(G=>G.split('/').map(L=>L.split(' ').map(w=>{const t=T[n++];if(w=='1819년')n++;return w+' '+t}).join('|')).join('/')).join(';')
 if(n!=T.length)throw Error(`자막 ${n}개와 시각 ${T.length}개가 안 맞음`)
-await C.film({boxes,scenes,words,speed:SP,mute:[[V(O+15.9),99]]})
+await C.film({boxes,scenes,words,speed:SP,mute:[[V(TAIL?X+7.8:O+15.9),99]]})
 </script>
