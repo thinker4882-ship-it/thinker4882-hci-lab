@@ -1418,12 +1418,13 @@ SP.end = () => {
 
   /** 2. 빨래방: 눈을 깜빡이며 뜸. 장면은 대본의 # ev:lau_이름 으로 바뀜 */
   const pic = n => { el.lau.src = n === 'window' ? 'img/win-normal.jpg' : `img/end/${n}.png`; el.lau.style.imageRendering = n === 'window' ? 'auto' : ''; show('lau'); };
-  for(const n of ['seat', 'seoa', 'window', 'door', 'sit', 'wash']) EV['lau_' + n] = () => pic(n);
+  for(const n of ['seat', 'window', 'door', 'sit', 'wash']) EV['lau_' + n] = () => pic(n);
   EV.lau_open = async () => { noise(.7, .22, 700); await sleep(350); pic('open'); if(BUS) BUS.wind.gain.setTargetAtTime(.05, AC.currentTime, .4); await sleep(500); };
-  EV.lau_rest = async () => { $('talk').style.display = 'none'; await sleep(2600); };   // 잠깐 아무도 말하지 않음
+  EV.lau_rest = async () => { $('talk').style.display = 'none'; show('lau'); await sleep(2600); };   // 잠깐 아무도 말하지 않음
   EV.lau_buzz = async () => { for(const d of [0, .35]) tone(150, .22, 'square', .05, d); await sleep(800); };   // 폰 진동 두 번
   EV.lau_go = async () => { $('talk').style.display = 'none'; noise(.25, .3, 1200); await sleep(700); pic('open'); noise(.7, .22, 700); await sleep(900); $('fade').style.opacity = 1; await sleep(900); setSound({hum: 0}); };
-  for(const f of ['worry', 'smile']) EV['face_' + f] = () => { el.face.src = `img/vn-seoa-${f}.png`; show('lau', 'face'); };
+  // 서아는 3D 모델 대신 미연시 얼굴로 (12/28 정웅)
+  for(const f of ['worry', 'smile', 'calm']) EV['face_' + f] = () => { el.face.src = `img/vn-seoa-${f}.png`; show('lau', 'face'); };
   async function laundry(){
     pic('seat'); lids.forEach(l => l.style.transform = 'scaleY(1.02)'); setSound({hum: .05, verb: [.6, .1]}); await sleep(1300); $('fade').style.opacity = 0; await sleep(500);
     await play(e => { const o = e < .5 ? e / .5 * .35 : e < .8 ? .35 * (1 - (e - .5) / .3) : e < 1.1 ? 0 : cl((e - 1.1) / 1.2); lids.forEach(l => l.style.transform = `scaleY(${1.02 * (1 - o)})`); return e < 2.4; });
