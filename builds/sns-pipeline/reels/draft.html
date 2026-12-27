@@ -1,0 +1,54 @@
+<!doctype html><meta charset="utf-8">
+<!-- 릴스 초벌: 목소리 + 큰 글자 + 단순한 도형만. draft.html?v=same-yes | quiz. 재미와 속도만 보는 판이라 그림은 없다 -->
+<style>body{margin:0}canvas{display:block}</style><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+const N=new URLSearchParams(location.search).get('v'),g=document.getElementById('c').getContext('2d')
+const {caps,marks:M}=await (await fetch(`assets/${N}/timeline.json`)).json()
+const BG='#f3e8cf',INK='#221c17',RED='#c0392f',DIM='#b5a88b',WH='#fffaf0',F='"Noto Serif KR"'
+await document.fonts.load(`900 80px ${F}`)
+const cl=x=>Math.min(1,Math.max(0,x)),on=(t,a,d=.2)=>cl((t-a)/d),out=k=>1-(1-k)**3,pop=k=>1+2.4*(k-1)**3+1.4*(k-1)**2
+/** 가운데 정렬 글자. *가 붙으면 빨강 */
+function text(x,y,s,px,col=INK,k=1,al='center'){g.save();g.translate(x,y);g.scale(k,k);g.font=`900 ${px}px ${F}`;g.textAlign=al;g.textBaseline='middle';g.fillStyle=col;g.fillText(s,0,0);g.restore()}
+function box(x,y,w,h,col,r=26){g.fillStyle=col;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
+/** 위쪽 자막. 줄마다 *가 있으면 빨강 */
+function caption(t){const c=caps.findLast(c=>c[0]<=t+.001);if(!c)return;const L=c[1].split('\n'),k=.92+.08*out(on(t,c[0],.12));L.forEach((s,i)=>{const hot=s.includes('*');s=s.replace('*','');let px=104;g.font=`900 ${px}px ${F}`;px*=Math.min(1,940/g.measureText(s).width);text(540,400+(i-(L.length-1)/2)*128,s,px,hot?RED:INK,k)})}
+/** 사람: 동그란 머리와 어깨 */
+function man(x,y,s,col,a=1){g.save();g.globalAlpha=a;g.fillStyle=col;g.beginPath();g.arc(x,y,s*.5,0,7);g.fill();g.beginPath();g.ellipse(x,y+s*1.25,s*.85,s*.62,0,Math.PI,0);g.fill();g.restore()}
+/** 말풍선. 꼬리는 아래 */
+function bubble(x,y,w,h,s,px,{bg=WH,fg=INK,k=1}={}){if(k<=0)return;g.save();g.translate(x,y);g.scale(k,k);box(-w/2,-h/2,w,h,bg,40);g.beginPath();g.moveTo(-26,h/2-4);g.lineTo(26,h/2-4);g.lineTo(0,h/2+44);g.fill();text(0,0,s,px,fg);g.restore()}
+const dots=t=>'.'.repeat(1+Math.floor(t*3)%3)
+/** 시간 막대: 왼쪽부터 [길이 초, 색, 글자]를 같은 자로 그린다 */
+function bars(x,y,U,L){for(const [d,c,s,tc=WH,below] of L){box(x+3,y-60,d*U-6,120,c,14);if(s)text(x+d*U/2,y+(below||0),s,46,below?c:tc);x+=d*U}}
+const SCENE={
+'same-yes'(t){
+  if(t<M.gap){
+    const rev=on(t,M.same+1.25,.2),a=t>=M.ask2-.1?1:0
+    ;[290,790].forEach((x,i)=>{const act=rev>0||t<M.ask1||a==i&&t<M.same;man(x,1210,190,i&&t>=M.same&&!rev?RED:INK,act?1:.25);text(x,1500,`${i+1}번`,84,act?INK:DIM)
+      const q=M['ask'+(i+1)],y=M['yes'+(i+1)],e=M['ask'+(i+1)+'_end'];if(t>=e&&t<y)bubble(x,985,220,130,dots(t-e),90);if(t>=y&&(t<M.same||rev||a==i||1))bubble(x,985,300,160,'그래.',92,{bg:rev?RED:WH,fg:rev?WH:INK,k:pop(on(t,y,.15))})})
+    if(t<M.ask1){text(290,985,'?',170,RED,1+.06*Math.sin(t*9));text(790,985,'?',170,RED,1+.06*Math.cos(t*9))}
+    for(const i of[1,2])if(t>=M['ask'+i]&&t<M['yes'+i+'_end'])bubble(540,700,900,150,'이사하는데 좀 도와줄래?',72,{bg:INK,fg:WH,k:pop(on(t,M['ask'+i],.15))})
+    if(rev){g.save();g.translate(540,1010);g.rotate(-.05);text(0,0,'=',210,INK,1);g.restore()}
+  }else if(t<M.study){[[.6,'1번',700,M.num],[1.8,'2번',1080,M.num+.75]].forEach(([d,n,y,at],i)=>{const k=out(on(t,M.gap+i*.15,.3));g.save();g.globalAlpha=k;text(80,y-120,n,70,INK,1,'left');const U=270,w=d*U*out(on(t,M.gap+.9,.6));bars(80,y,U,[[1,INK,'도와줄래?'],[w/U,RED,''],[.62,INK,'그래.']]);if(t>=at)text(80+U+d*U/2,y+125,d+'초',84,RED,pop(on(t,at,.15)));g.restore()})
+  }else if(t<M.why){const n=101;if(t<M.score){for(let i=0;i<n;i++)if(i<n*on(t,M.study,1))man(115+i%12*77,680+Math.floor(i/12)*98,34,INK)}
+    else{const d=out(on(t,M.drop+1,.45));text(540,640,'"기꺼이 도와줄 것 같다" 6점 만점',52,INK);[[330,5.1,'0.6초',INK,out(on(t,M.score+.2,.5))],[750,5.1-1.2*d,'1.8초',RED,out(on(t,M.score+.5,.5))]].forEach(([x,v,l,c,k],i)=>{const h=v/6*720*k;box(x-120,1440-h,240,h,c,18);text(x,1500,l,74,c);if(t>=(i?M.drop+1:M.drop))text(x,1390-h,v.toFixed(1),110,c)})}
+  }else if(t<M.you){const k=on(t,M.why+1.5,.25);bubble(540,820,520,250,'"그래"',150,{k:1-k*.35});if(k)text(540,1230,'……',300,RED,pop(k))
+  }else{man(540,1180,300,INK);const e=M.you_end;if(t<e)bubble(540,840,900,170,'좀 도와주실래요?',92,{k:pop(on(t,M.you+.9,.15))});else if(t<M.end)bubble(540,840,300,170,dots(t-e),110);else text(540,800,'curio.dig',80,INK)}
+},
+quiz(t){
+  const blink=Math.floor(t*4)%2
+  if(t<M.paris){const u=cl((t-0)/3);g.lineWidth=46;g.strokeStyle=DIM;g.beginPath();g.arc(540,1080,300,0,7);g.stroke();if(t<M.twist){g.strokeStyle=RED;g.beginPath();g.arc(540,1080,300,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-u));g.stroke();text(540,1080,String(Math.max(1,3-Math.floor(t))),330,INK)}
+    else{const k=out(on(t,M.twist,.5));g.lineCap='round';g.strokeStyle=INK;for(const [an,l,w] of[[k*9.4,150,36],[k*20,225,22]]){g.lineWidth=w;g.beginPath();g.moveTo(540,1080);g.lineTo(540+Math.sin(an)*l,1080-Math.cos(an)*l);g.stroke()}g.lineCap='butt'}
+  }else if(t<M.talk){man(540,1250,300,INK);bubble(540,850,460,220,'파리!',140,{bg:RED,fg:WH,k:pop(on(t,M.paris+.6,.15))});if(t>M.before){const k=out(on(t,M.before,.3));box(90,1600-20,900*.55*k,0,INK)}
+  }else if(t<M.turn){man(300,1150,230,INK);man(780,1150,230,RED);const i=Math.floor((t-M.talk)*3)%2;bubble(i?780:300,880,250,140,'…',90,{bg:i?RED:INK,fg:WH})
+  }else if(t<M.eeg){const U=700,X=90;text(X,640,'대화',64,INK,1,'left');const k=out(on(t,M.gap,.2));bars(X,760,U,[[.5,INK,'상대 말'],[.2,k?BG:BG,''],[.55,INK,'내 말']]);if(k)text(X+U*.6,880,'0.2초',84,RED,pop(k))
+    if(t>=M.name){g.fillStyle=RED;g.beginPath();const cx=200,cy=1120;g.arc(cx,cy,62,0,7);g.fill();g.fillRect(cx-5,cy-95,10,45);text(300,1120,'"사과"라고 말하기까지',58,INK,1,'left');const w=.6*out(on(t,M.name+.6,1.2));bars(X+U*.5,1290,U,[[w,RED,'']]);if(t>=M.six)text(X+U*.8,1410,'0.6초',84,RED,pop(on(t,M.six,.15)))
+      g.strokeStyle=INK;g.lineWidth=5;g.setLineDash([14,14]);g.beginPath();g.moveTo(X+U*.7,700);g.lineTo(X+U*.7,1050);g.moveTo(X+U*.7,1190);g.lineTo(X+U*.7,1450);g.stroke();g.setLineDash([]);if(t>=M.late)text(X+U*.7,1500,'여기서 이미 말해야 함',56,INK)}
+  }else if(t<M.last){const X=90,W=900,p=.12+.75*cl((t-M.eeg)/(M.last-M.eeg)),c=.12+.75*(M.clue+.6-M.eeg)/(M.last-M.eeg),h=.12+.75*(M.half+.4-M.eeg)/(M.last-M.eeg);text(X,690,'질문',64,INK,1,'left');box(X,740,W,120,DIM,14);box(X,740,W*p,120,INK,14)
+    if(p>c){g.fillStyle=INK;g.fillRect(X+W*c-4,730,8,190);text(X+W*c,960,'단서',60,INK)}
+    if(p>h){text(X+W*h,1080,'대답 준비',64,RED,1,'left');box(X+W*h,1130,W*(p-h)+20,120,RED,14)}
+    g.strokeStyle=p>h?RED:INK;g.lineWidth=9;g.beginPath();for(let x=0;x<=W;x+=6){const q=x/W;if(q>p)break;g.lineTo(X+x,1430+Math.sin(x*.09)*22+Math.sin(x*.23+1)*14*(q>h?3:1))}g.stroke();if(t>=M.still)text(540,1540,'질문은 아직 안 끝남',60,INK)
+  }else{g.lineWidth=46;g.strokeStyle=t>=M.japan?RED:DIM;g.beginPath();g.arc(540,1080,300,0,7);g.stroke();text(540,1080,t>=M.japan&&blink?'':'?',330,INK)}
+}}
+window.seek=t=>{g.fillStyle=BG;g.fillRect(0,0,1080,1920);SCENE[N](t);caption(t)}
+seek(0);window.ready=true
+</script>
