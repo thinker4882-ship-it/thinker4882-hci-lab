@@ -1,36 +1,20 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>마지막 글자 시안</title>
-<meta name="claude:search" content="낙원 서비스 결말의 마지막 로고 시안. 초록 줄무늬 해 로고를 글씨체 넷과 힉스필드 그림 둘로 비교하는 페이지. 누르면 옛날 텔레비전처럼 다시 켜진다.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Righteous&family=Gowun+Dodum&family=Bagel+Fat+One&family=Gasoek+One&family=Do+Hyeon&family=Yeon+Sung&display=swap">
+<meta name="claude:search" content="낙원 서비스 결말의 마지막 로고 시안. 궁서체, 흘림체, 녹는 글자, 눈, 웃는 해, 세로쓰기까지 기묘한 레트로 로고를 브라운관 화면에서 비교하는 페이지. 누르면 다시 켜진다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap">
 <style>
-/* 결말 로고 시안 3차 (12/27 정웅: '가'가 나은데 글씨체 바꾸기 + 힉스필드 비교). 2차의 나·다는 깃 기록에. 글꼴은 전부 OFL */
+/* 결말 로고 시안 4차 (12/27 정웅: 기묘한 느낌, 궁서체·흘림체). 그림은 전부 힉스필드. 1~3차(코드로 그린 것)는 깃 기록에 */
 :root{color-scheme:dark}*{box-sizing:border-box}
 body{margin:0;background:#0b0c0b;color:#e6e3d6;font:16px/1.55 'Gowun Dodum',sans-serif;word-break:keep-all}
 main{max-width:1100px;margin:auto;padding:28px 16px 56px}h1{font-size:30px;line-height:1.1;margin:0 0 6px}h2{font-size:19px;margin:12px 0 2px}p{margin:0}section{margin-top:32px}
-button{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000;padding:0;overflow:hidden;position:relative;cursor:pointer}
-button:focus-visible{outline:2px solid #6dffb0}
-svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-linecap:square;stroke-linejoin:miter;filter:drop-shadow(-.12em 0 #ff2d5566) drop-shadow(.12em 0 #2d7bff66) drop-shadow(0 0 .5em var(--gl))}
-text{font-family:Righteous,sans-serif;stroke:none}
-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.go img{animation:tv .75s ease-out both}.pic::before,.pic::after{display:none}
-/* 브라운관: 가로줄, 가장자리 어둠, 지나가는 띠 */
-button::before{content:"";position:absolute;inset:0;z-index:1;background:repeating-linear-gradient(#0000 0 2px,#0006 2px 4px),radial-gradient(#0000 55%,#000b)}
-button::after{content:"";position:absolute;inset:0 0 auto;height:16%;z-index:1;background:linear-gradient(#fff0,#ffffff12,#fff0);animation:band 6s linear infinite}
-@keyframes band{from{transform:translateY(-100%)}to{transform:translateY(700%)}}
-.go svg{animation:tv .75s ease-out both,jit 5s 1s steps(1) infinite}
-@keyframes tv{0%{transform:scale(0,.006);opacity:1}35%{transform:scale(1,.006)}70%{transform:scale(1,1.06)}100%{transform:none}}
-@keyframes jit{0%,91%,96%,100%{transform:none}92%{transform:translateX(-.8%) skewX(1.5deg)}94%{transform:translateX(.5%)}}
-@media(prefers-reduced-motion:reduce){*,button::after{animation:none!important}}
+button{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000;padding:0;overflow:hidden;cursor:pointer}button:focus-visible{outline:2px solid #6dffb0}
+img{display:block;width:100%;height:100%;object-fit:cover}.go img{animation:tv .75s ease-out both}
+@keyframes tv{0%{transform:scale(0,.006)}35%{transform:scale(1,.006)}70%{transform:scale(1,1.06)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body><main>
-<h1>마지막 글자 시안 3차</h1><p>'가. 옛날 방송국'에서 글씨체만 바꾼 넷(1~4)과 힉스필드로 뽑은 둘(5~6). 그림을 누르면 다시 켜져.</p><div id="list"></div>
+<h1>마지막 글자 시안 4차</h1><p>이번 기준은 '기묘함'. 그림을 누르면 옛날 텔레비전처럼 다시 켜져.</p><div id="list"></div>
 </main><script>{
-// 글꼴 넷: [이름, 설명, 글꼴, 크기, 글자 밑선 y]
-const F=[['1. 둥근 뚱뚱이','70년대 과자 봉지나 음반 표지처럼 동글동글해.','Bagel Fat One',168,408],['2. 꽉 찬 네모','틈이 거의 없는 아주 굵은 글자. 옛날 영화사나 상표 느낌.','Gasoek One',150,404],['3. 아크릴 간판','가게 아크릴 간판을 본뜬 글씨. 네가 준 참조 중 한국 간판 쪽.','Do Hyeon',182,410],['4. 붓 간판','페인트 붓으로 쓴 간판 글씨. 넷 중 제일 옛날.','Yeon Sung',182,410]];
-const P=[['5. 힉스필드, 방송국','글자까지 통째로 그린 그림. 화면 번짐이 진짜 같아.','5.jpg'],['6. 힉스필드, 전자회사','각진 글자에 가로줄이 지나가. 여섯 중 제일 사이버펑크.','6.jpg']];
-// 해를 아래로 갈수록 가늘게 자름
-let y=78,sun='';['#d8ff7a','#a4f56e','#5fe58a','#25cf98','#12b0a4','#118aa3'].forEach((c,i)=>{const h=36-i*5;sun+=`<rect x="340" y="${y}" width="280" height="${h}" fill="${c}"/>`;y+=h+4+i*1.6});
-const logo=([,,f,s,b],i)=>{const t=(x,z='')=>`<text x="480" y="${b}" text-anchor="middle" ${x} style="font:400 ${s}px '${f}',sans-serif${z}">낙원 서비스</text>`;
-  return `<svg viewBox="0 0 960 540" aria-hidden="true" style="--gl:#7dffc055"><clipPath id="k${i}"><circle cx="480" cy="208" r="130"/></clipPath><mask id="m${i}"><rect width="960" height="540" fill="#fff"/>${t('fill="#000"',';stroke:#000;stroke-width:20')}</mask><g mask="url(#m${i})"><g clip-path="url(#k${i})">${sun}</g></g>${t('fill="#f6f4e6"')}<text x="480" y="470" font-size="27" letter-spacing="9" text-anchor="middle" fill="#5fe58a">PARADISE SERVICE</text></svg>`};
-const row=(a,b,c)=>`<section><button class="go ${c}" aria-label="${a[0]} 다시 켜기">${b}</button><h2>${a[0]}</h2><p>${a[1]}</p></section>`;
-document.getElementById('list').innerHTML=F.map((a,i)=>row(a,logo(a,i),'')).join('')+P.map(a=>row(a,`<img src="${a[2]}" alt="낙원 서비스 로고 그림">`,'pic')).join('');
+const L=[['1. 궁서체','엄숙한 글씨와 밝은 회사 해가 안 어울려서 생기는 어긋남.','gung'],['2. 흘림체','옛날 음료 상표처럼 흘려 쓴 초록 네온. 글자 뒤에 잔상이 있어.','heul'],['3. 녹는 글자','지난번 2번(꽉 찬 네모)이 아래로 녹아내려.','melt'],['4. 쳐다보는 해','줄무늬 해가 눈동자가 됐어. 글씨는 궁서체.','eye'],['5. 웃는 해','옛날 약 상자 그림 같은 해가 눈을 감고 웃어.','face'],['6. 낙원 안내 책자','궁서체 세로쓰기에 구름과 물결 테두리. 70년대 종교 책자를 네온으로 바꾼 느낌.','pamph'],['비교용. 지난번 6번','전자회사 로고.','old6']];
+document.getElementById('list').innerHTML=L.map(([n,d,f])=>`<section><button class="go" aria-label="${n} 다시 켜기"><img src="${f}.jpg" alt="${n} 로고"></button><h2>${n}</h2><p>${d}</p></section>`).join('');
 document.querySelectorAll('button').forEach(b=>b.onclick=()=>{b.classList.remove('go');void b.offsetWidth;b.classList.add('go')});
 }</script></body></html>
