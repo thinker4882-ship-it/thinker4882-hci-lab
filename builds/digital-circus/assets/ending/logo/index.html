@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>마지막 글자 시안</title>
-<meta name="claude:search" content="낙원 서비스 결말의 마지막 로고 시안. 까만 바탕에 궁서체 글씨만 빛나는 낡은 네온 시안 넷을 큰 그림으로 비교하는 페이지. 누르면 다시 켜진다.">
+<meta name="claude:search" content="낙원 서비스 결말의 마지막 로고 시안. 브라운관 화면의 궁서체 글씨 위에 햇살이 퍼지는 해 로고를 얹은 시안 둘을 비교하는 페이지. 누르면 다시 켜진다.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap">
 <style>
-/* 결말 로고 시안 6차 (12/28 정웅: 뒷배경 빼고 글씨만, 4차 1번 같은 네온 느낌, 5차에선 4번이 그나마). 그림은 전부 힉스필드. 1~5차는 깃 기록에 */
+/* 결말 로고 시안 7차 (12/28 정웅: 6차는 밤티, 4차 1번에 5차 4번 로고를 넣기). 그림은 전부 힉스필드. 1~6차는 깃 기록에 */
 :root{color-scheme:dark}*{box-sizing:border-box}
 body{margin:0;background:#0b0c0b;color:#e6e3d6;font:16px/1.55 'Gowun Dodum',sans-serif;word-break:keep-all}
 main{max-width:1100px;margin:auto;padding:28px 16px 56px}h1{font-size:30px;line-height:1.1;margin:0 0 6px}h2{font-size:19px;margin:12px 0 2px}p{margin:0}section{margin-top:32px}
@@ -12,9 +12,9 @@ img{display:block;width:100%;height:100%;object-fit:cover}.go img{animation:tv .
 @keyframes tv{0%{opacity:0}30%{opacity:.7}40%{opacity:.15}65%{opacity:.85}75%{opacity:.5}100%{opacity:1}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body><main>
-<h1>마지막 글자 시안 6차</h1><p>뒷배경과 해를 빼고 글씨만 남겼어. 그림을 누르면 다시 켜져.</p><div id="list"></div>
+<h1>마지막 글자 시안 7차</h1><p>4차 1번은 그대로 두고 해만 5차 4번 것으로 바꿨어. 그림을 누르면 다시 켜져.</p><div id="list"></div>
 </main><script>{
-const L=[['1. 낡은 초록','4번 간판의 갈라진 초록 글씨가 안에서 희미하게 빛나.','green'],['2. 유리관 네온','글씨 테두리를 따라 구부린 옛날 네온관. 마지막 글자가 꺼져 가.','tube'],['3. 누런 빛','지난번 브라운관 궁서체의 빛에 갈라지고 벗겨진 자국을 넣었어.','ivory'],['4. 한 글자 나간 간판','누런 형광등 글씨. '+'"원"만 불이 나갔어.','dead'],['비교용. 5차 4번','불 켜진 간판.','box'],['비교용. 4차 1번','브라운관 궁서체.','gung']];
+const L=[['1. 초록 해','4차 1번 화면에 5차 4번 해 모양. 색은 원래 있던 초록 한 가지.','sungreen'],['2. 붉은 해','5차 4번 색 그대로. 욱일기처럼 보일 수 있어.','sunred'],['비교용. 4차 1번','줄무늬 해.','gung'],['비교용. 5차 4번','불 켜진 간판.','box']];
 document.getElementById('list').innerHTML=L.map(([n,d,f])=>`<section><button class="go" aria-label="${n} 다시 켜기"><img src="${f}.jpg" alt="${n} 로고"></button><h2>${n}</h2><p>${d}</p></section>`).join('');
 document.querySelectorAll('button').forEach(b=>b.onclick=()=>{b.classList.remove('go');void b.offsetWidth;b.classList.add('go')});
 }</script></body></html>
