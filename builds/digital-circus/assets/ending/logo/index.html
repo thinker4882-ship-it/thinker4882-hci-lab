@@ -1,20 +1,20 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>마지막 글자 시안</title>
-<meta name="claude:search" content="낙원 서비스 결말의 마지막 로고 시안. 궁서체, 흘림체, 녹는 글자, 눈, 웃는 해, 세로쓰기까지 기묘한 레트로 로고를 브라운관 화면에서 비교하는 페이지. 누르면 다시 켜진다.">
+<meta name="claude:search" content="낙원 서비스 결말의 마지막 로고 시안. 60~70년대 양철 간판, 상표 딱지, 영화 제목, 불 켜진 간판, 나무 현판, 흑백 방송 자막판을 큰 그림으로 비교하는 페이지. 누르면 다시 켜진다.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap">
 <style>
-/* 결말 로고 시안 4차 (12/27 정웅: 기묘한 느낌, 궁서체·흘림체). 그림은 전부 힉스필드. 1~3차(코드로 그린 것)는 깃 기록에 */
+/* 결말 로고 시안 5차 (12/28 정웅: 4차 1번 궁서체 + 60~70년대 간판 로고, 나머지는 너무 세련됨). 그림은 전부 힉스필드. 1~4차는 깃 기록에 */
 :root{color-scheme:dark}*{box-sizing:border-box}
 body{margin:0;background:#0b0c0b;color:#e6e3d6;font:16px/1.55 'Gowun Dodum',sans-serif;word-break:keep-all}
 main{max-width:1100px;margin:auto;padding:28px 16px 56px}h1{font-size:30px;line-height:1.1;margin:0 0 6px}h2{font-size:19px;margin:12px 0 2px}p{margin:0}section{margin-top:32px}
 button{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000;padding:0;overflow:hidden;cursor:pointer}button:focus-visible{outline:2px solid #6dffb0}
 img{display:block;width:100%;height:100%;object-fit:cover}.go img{animation:tv .75s ease-out both}
-@keyframes tv{0%{transform:scale(0,.006)}35%{transform:scale(1,.006)}70%{transform:scale(1,1.06)}100%{transform:none}}
+@keyframes tv{0%{opacity:0}30%{opacity:.7}40%{opacity:.15}65%{opacity:.85}75%{opacity:.5}100%{opacity:1}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body><main>
-<h1>마지막 글자 시안 4차</h1><p>이번 기준은 '기묘함'. 그림을 누르면 옛날 텔레비전처럼 다시 켜져.</p><div id="list"></div>
+<h1>마지막 글자 시안 5차</h1><p>궁서체를 60~70년대 간판과 상표로 옮겼어. 그림을 누르면 다시 켜져.</p><div id="list"></div>
 </main><script>{
-const L=[['1. 궁서체','엄숙한 글씨와 밝은 회사 해가 안 어울려서 생기는 어긋남.','gung'],['2. 흘림체','옛날 음료 상표처럼 흘려 쓴 초록 네온. 글자 뒤에 잔상이 있어.','heul'],['3. 녹는 글자','지난번 2번(꽉 찬 네모)이 아래로 녹아내려.','melt'],['4. 쳐다보는 해','줄무늬 해가 눈동자가 됐어. 글씨는 궁서체.','eye'],['5. 웃는 해','옛날 약 상자 그림 같은 해가 눈을 감고 웃어.','face'],['6. 낙원 안내 책자','궁서체 세로쓰기에 구름과 물결 테두리. 70년대 종교 책자를 네온으로 바꾼 느낌.','pamph'],['비교용. 지난번 6번','전자회사 로고.','old6']];
+const L=[['1. 양철 간판','간판장이가 페인트 붓으로 쓴 궁서체. 못 자국에서 녹물이 흘러.','tin'],['2. 상표 딱지','옛날 약갑이나 비누갑에 두 가지 잉크로 찍은 회사 상표.','print'],['3. 영화 제목','60년대 극장 영화의 제목 화면. 손으로 그린 하늘에 필름 긁힌 자국.','film'],['4. 불 켜진 간판','누런 아크릴 간판. 형광등 한쪽이 죽었고 안에 벌레가 들어가 있어.','box'],['5. 나무 현판','세로로 새긴 나무 간판에 알전구 하나.','wood'],['6. 흑백 방송 자막판','종이판에 흰 물감으로 써서 카메라로 찍은 옛날 방송 화면.','tv'],['비교용. 지난번 1번','브라운관 궁서체.','gung']];
 document.getElementById('list').innerHTML=L.map(([n,d,f])=>`<section><button class="go" aria-label="${n} 다시 켜기"><img src="${f}.jpg" alt="${n} 로고"></button><h2>${n}</h2><p>${d}</p></section>`).join('');
 document.querySelectorAll('button').forEach(b=>b.onclick=()=>{b.classList.remove('go');void b.offsetWidth;b.classList.add('go')});
 }</script></body></html>
