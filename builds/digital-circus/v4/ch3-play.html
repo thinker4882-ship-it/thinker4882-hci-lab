@@ -60,8 +60,11 @@
   #paper{position:absolute;left:50%;top:4%;transform:translateX(-50%) rotate(-1deg);z-index:7;display:none;width:min(86%,520px);max-height:56%;overflow:hidden;background:#f6f1e3;color:#2a2a2a;
     font-family:"Batang","Nanum Myeongjo",serif;font-size:clamp(12px,3.2vmin,16px);line-height:1.55;padding:clamp(10px,3vmin,20px);border-radius:3px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
   #paper h4{margin:0 0 8px;padding-bottom:5px;border-bottom:1px solid #999;font-size:1.05em} #paper p{margin:0 0 4px} #paper p.new{background:#fff1a8}
-  #card{position:absolute;inset:0;z-index:8;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:#000;color:#ddd;text-align:center}
-  #card h2{font-family:Jua;font-weight:400;font-size:clamp(22px,6vmin,40px);margin:0}
+  /* 마지막 로고 (12/28 정웅: 4차 1번). 옛날 텔레비전처럼 켜짐 */
+  #card{position:absolute;inset:0;z-index:8;display:none;background:#000}
+  #card img{width:100%;height:100%;object-fit:contain;animation:tv .75s ease-out both}
+  @keyframes tv{0%{transform:scale(0,.006)}35%{transform:scale(1,.006)}70%{transform:scale(1,1.06)}100%{transform:none}}
+  @media(prefers-reduced-motion:reduce){#card img{animation:none}}
   /* 결말 (12/26): 축하 창 → 0장 빨래방 → 영상 → 전단. 3D 위를 통째로 덮음 */
   #fin{position:absolute;inset:0;z-index:4;display:none;background:#000;overflow:hidden;pointer-events:none}
   body.fin #fin{display:block} body.fin #help,body.fin #pad,body.fin #ebtn,body.fin #prompt{display:none}
@@ -107,7 +110,7 @@
   <div class="ui" id="tk" role="img" aria-label="기차표 조각"><span>지</span><span>구</span><span>행</span></div>
   <div class="ui" id="talk"><span id="who"></span><div id="line"></div><div id="next">▼</div></div>
   <div id="paper"></div>
-  <div id="card"><h2 id="cardT"></h2><p id="cardS"></p></div>
+  <div id="card"><img src="img/end/logo.jpg" alt="낙원 서비스"></div>
   <div id="start">
     <h1>낙원 서비스 · 3장</h1>
     <p>눌러서 시작 (소리가 나요) · 폰은 가로로</p>
@@ -1450,7 +1453,7 @@ SP.end = () => {
     async run(from){ busy = true; document.body.classList.add('fin'); el.life.src = 'img/end/life.mp4'; el.life.preload = 'auto'; if(AC) vo('life');
       const S = [congrats, laundry, life, flyer], at = Math.max(0, S.findIndex(f => f.name === from)); if(at) $('fade').style.opacity = 0;
       for(const f of S.slice(at)) await f();
-      await sleep(5000); $('cardT').textContent = '낙원 서비스'; $('card').style.display = 'flex'; }};
+      await sleep(5000); $('card').style.display = 'block'; }};
 };
 
 /* ───────── 시작 ───────── */
