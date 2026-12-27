@@ -16,10 +16,9 @@
 데이비드 이글먼, 『무의식은 어떻게 나를 설계하는가』
 Spitschan et al. (2015), PLOS ONE
 Martinez-Conde et al. (2006), Neuron
+목소리: elevenlabs.io
 
 #뇌과학 #눈 #과학상식 #이글먼 #호기심
-
-목소리 elevenlabs.io
 
 ## 올릴 때
 - 영상: `out/eye-vessels-a.mp4`
