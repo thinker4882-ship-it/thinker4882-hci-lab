@@ -59,6 +59,11 @@ const doorClip=f=>{g.save();g.beginPath();g.rect(-1532,-900,6000,2400);g.clip();
 const parade=(t0,v=560)=>s=>{doorClip(()=>NAMES.forEach((n,i)=>{const x=-1560+(s-t0)*v-i*250+(i%2)*30;if(x>-1800)walk(n,x,mix(440,545+(i%2)*45,cl((x+1560)/330)),430,s,i)}))}
 function captions(t,WORDS,mute){const G=WORDS.findLast(q=>q[0][0].t<=t+.001);if(!G||mute.some(([a,b])=>t>=a&&t<b))return;const all=G.flat(),cur=all.findLast(w=>w.t<=t+.001);g.font='900 74px "Noto Serif KR"';g.textBaseline='middle';g.textAlign='center'
   G.forEach((L,li)=>{const ws=L.map(w=>g.measureText(w.x).width+38),tot=ws.reduce((a,b)=>a+b,0)+(L.length-1)*8;let x=540-tot/2;L.forEach((w,i)=>{const cx=x+ws[i]/2,q=ws[i];x+=q+8;if(w.t>t+.001)return;const a=t-w.t,k=a<.04?1.22:a<.08?1.08:1,now=w==cur;g.save();g.translate(cx,330+li*122);g.scale(k,k);g.rotate((rnd(w.t*31+i)-.5)*.045);const hot=w.key;g.fillStyle='rgba(10,6,2,.38)';g.fillRect(-q/2+7,-50+10,q,104);g.beginPath();for(let e=-q/2;e<=q/2;e+=12)g.lineTo(e,-52+rnd(e+w.t)*6);for(let e=q/2;e>=-q/2;e-=12)g.lineTo(e,50+rnd(e+w.t+5)*6);g.fillStyle=hot?RED:now?'#fffaf0':'#e6d9bc';g.fill();g.fillStyle=hot?'#fff8ea':now?INK:'#6d6251';g.fillText(w.x,0,-3);g.restore()})});g.textAlign='left'}
+// ───── 간판과 화살표 (맹점 편에서 옮겨 옴. 그 편은 자기 안의 사본을 씀) ─────
+/** 종이 간판 글씨 */
+function sign(x,y,txt,px,{bg=CREAM,fg=INK,rot=0,k=1,dot=0}={}){g.save();g.translate(x,y);g.rotate(rot);g.scale(k,k);g.font=`900 ${px}px "Noto Serif KR"`;g.textAlign='left';g.textBaseline='middle';const w=g.measureText(txt).width+px*.7,h=px*1.42,l=-w/2;g.fillStyle='rgba(10,6,2,.38)';g.fillRect(l+8,-h/2+10,w,h);g.beginPath();for(let i=0;i<=20;i++)g.lineTo(l+w*i/20,-h/2+rnd(i+px)*7);for(let i=20;i>=0;i--)g.lineTo(l+w*i/20,h/2-rnd(i+px+40)*7);g.fillStyle=bg;g.fill();g.fillStyle=fg;g.fillText(txt,l+px*.35,-px*.04);if(dot){g.fillStyle=RED;g.fillText('.',l+px*.35+g.measureText(txt.split('.')[0]).width,-px*.04)}g.restore()}
+/** 빛 화살표 */
+function arrow(x,y,k=1){g.save();g.translate(x,y);g.scale(k,k);for(const [dx,dy,c] of[[6,9,'rgba(0,0,0,.25)'],[0,0,'#ffe27a']]){g.fillStyle=c;g.beginPath();[[-95,-14],[45,-14],[45,-36],[95,0],[45,36],[45,14],[-95,14]].forEach(([a,b])=>g.lineTo(a+dx,b+dy));g.closePath();g.fill();if(!dx){g.strokeStyle=INK;g.lineWidth=5;g.stroke()}}g.restore()}
 // ───── 한 장 그리기 ─────
 const TMP=mk(W,H,()=>{}),tg=TMP.getContext('2d')
 /** 휙 지나갈 때 번짐: 같은 그림을 움직인 방향으로 겹친다 */
@@ -76,4 +81,4 @@ export async function film({boxes={},scenes:SC,words,speed,mute=[]}){
     if(oy){g.fillStyle=OCHRE;g.fillRect(0,0,W,H)}g.drawImage(TMP,0,oy);if(oy)g.drawImage(TMP,0,oy+(oy<0?H:-H));if(Math.hypot(vx,vy)>70){if(oy)tg.drawImage(main.canvas,0,0);smear(vx*1.1,vy*1.1)}
     g.drawImage(VIG,0,0);g.save();g.globalCompositeOperation='overlay';g.fillStyle=g.createPattern(TILE,'repeat');g.fillRect(0,0,W,H);g.restore();captions(t,WORDS,mute)}
   seek(0);window.ready=true}
-export {g,W,H,TEAL,OCHRE,RED,CREAM,INK,NAVY,SUN,cl,mix,out,io,back,on,rnd,tw,S,SH,put,walk,bird,wall,torn,blob,rays,shred,camAt,layer,room,NAMES,PAT}
+export {g,W,H,TEAL,OCHRE,RED,CREAM,INK,NAVY,SUN,cl,mix,out,io,back,on,rnd,tw,S,SH,put,walk,bird,wall,torn,blob,rays,shred,camAt,layer,room,NAMES,PAT,sign,arrow}
