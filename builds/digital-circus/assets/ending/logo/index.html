@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>마지막 글자 시안</title>
+<meta name="claude:search" content="낙원 서비스 결말의 마지막 글자 시안 셋. 초록 네온관, 오로라빛 글자, 실제 간판 사진 느낌을 까만 화면에서 비교하는 페이지. 누르면 켜지는 순간을 다시 본다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gugi&family=Gowun+Dodum&display=swap">
+<style>
+/* 결말 마지막 글자 시안 (12/27 정웅: 사이버펑크 네온 회사 로고, 초록빛, 환상적). 가·나는 코드, 다는 힉스필드 그림. Gugi = OFL 글꼴 */
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#080b0a;color:#d5e4dc;font:16px/1.55 'Gowun Dodum',sans-serif;word-break:keep-all}
+main{max-width:1100px;margin:auto;padding:28px 16px 56px}h1{font-size:30px;line-height:1.1;margin:0 0 6px}h2{font-size:19px;margin:12px 0 2px}p{margin:0}
+section{margin-top:32px}
+button{display:block;width:100%;aspect-ratio:16/9;border:1px solid #1d2a25;background:#000;padding:0;overflow:hidden;position:relative;cursor:pointer;color:inherit}
+button:focus-visible{outline:2px solid #7dffc0}
+.st{position:absolute;inset:0;display:grid;place-items:center}.st>*{grid-area:1/1}
+/* 가: 유리관 */
+#a svg{width:62%;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.halo{stroke:#00d98b;stroke-width:16;filter:blur(13px);opacity:.75}.tube{stroke:#19f0a0;stroke-width:7}.core{stroke:#e9fff5;stroke-width:2.6}
+.go #a1{animation:on 1.7s steps(1) both}.go #a2{animation:on 1.3s .5s steps(1) both}
+@keyframes on{0%{opacity:0}9%{opacity:1}13%{opacity:.08}24%{opacity:.9}28%{opacity:.15}46%,100%{opacity:1}}
+/* 나: 오로라 */
+#b .sky{position:absolute;inset:-20%;filter:blur(38px);opacity:.34;background:radial-gradient(38% 16% at 38% 50%,#00e29a,transparent),radial-gradient(34% 12% at 64% 45%,#1fb6c9,transparent),radial-gradient(30% 10% at 52% 58%,#8dff7a,transparent);animation:drift 9s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateX(5%) scaleY(1.35)}}
+#b b{font:400 clamp(34px,11.5cqw,128px)/1.2 Gugi,sans-serif;letter-spacing:.02em;white-space:nowrap;background:linear-gradient(100deg,#b8ffe0,#22e39a 28%,#d8fff0 46%,#37c9d6 64%,#a8ff9c 82%,#b8ffe0);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 7s linear infinite;-webkit-box-reflect:below -.22em linear-gradient(transparent 45%,#0006)}
+@keyframes sh{to{background-position:-220% 0}}
+#b{container-type:inline-size}.go #b b,.go #b .sky{opacity:1}.go #b .in{animation:rise 2.6s ease-out both}@keyframes rise{from{opacity:0;filter:blur(14px)}}
+/* 다: 그림 */
+#c img{width:100%;height:100%;object-fit:cover}.go #c img{animation:on 1.7s steps(1) both}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body><main>
+<h1>마지막 글자 시안</h1><p>까만 화면 5초 뒤에 뜨는 '낙원 서비스'. 그림을 누르면 켜지는 순간을 다시 보여 줘.</p>
+<section><button class="go" aria-label="가 다시 보기"><span class="st" id="a"><svg viewBox="0 0 640 300" aria-hidden="true"><defs>
+<g id="mark"><circle cx="320" cy="62" r="54"/><path d="M286 74a34 34 0 0 1 68 0M274 74H366M284 88H356M298 101H342"/></g>
+<g id="word"><path transform="translate(12)" d="M8 8V52H50M70 4V62M70 32H90M16 78H76V116"/><g transform="translate(122)"><circle cx="38" cy="20" r="16"/><path d="M6 50H68M37 50V72M88 4V88M68 66H88M18 88V115H90"/></g><path transform="translate(284)" d="M36 12Q34 70 6 104M35 52Q44 84 64 102M88 4V116M64 50H88"/><path transform="translate(406)" d="M10 14V100H58V14M10 56H58M86 4V116"/><path transform="translate(526)" d="M48 10Q46 50 10 78M47 42Q58 66 88 78M4 106H94"/></g></defs>
+<g id="a1"><use href="#mark" class="halo"/><use href="#mark" class="tube"/><use href="#mark" class="core"/></g>
+<g id="a2" transform="translate(8 164)"><use href="#word" class="halo"/><use href="#word" class="tube"/><use href="#word" class="core"/></g></svg></span></button>
+<h2>가. 네온관 로고</h2><p>글자를 유리관 모양으로 직접 그렸어. 위의 표시는 수평선에 걸린 해. 지지직하고 켜져.</p></section>
+<section><button class="go" aria-label="나 다시 보기"><span class="st" id="b"><span class="st in"><i class="sky"></i><b>낙원 서비스</b></span></span></button>
+<h2>나. 오로라 글자</h2><p>미래 회사 같은 글자에 초록빛이 천천히 흘러. 안개 속에서 떠오르듯 나타나.</p></section>
+<section><button class="go" aria-label="다 다시 보기"><span class="st" id="c"><img src="c.jpg" alt="초록 네온 간판 '낙원 서비스'"></span></button>
+<h2>다. 진짜 간판 사진</h2><p>힉스필드로 만든 그림. 유리관과 안개, 젖은 바닥에 비친 빛까지 있어.</p></section>
+</main><script>document.querySelectorAll('button').forEach(b=>b.onclick=()=>{b.classList.remove('go');void b.offsetWidth;b.classList.add('go')})</script></body></html>
