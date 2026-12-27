@@ -9,6 +9,9 @@
 <style>
   :root{ --ink:#1d2433; --paper:rgba(250,250,252,.9); --tag:#2e3a59; --line:rgba(46,58,89,.25); --hi:#ffd166; }
   html,body{word-break:keep-all;overflow-wrap:break-word;margin:0;height:100%;background:#000;overflow:hidden;font-family:'Noto Sans KR',system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+  /* 폰을 세로로 들면 화면 전체를 90도 돌려 가로로 (1~3장과 같은 방식, 12/28 정웅: 0장은 세로로 나옴) */
+  #rot{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;overflow:hidden}
+  @media (orientation:portrait) and (max-width:600px){ #rot{width:100vh;width:100dvh;height:100vw;transform:translateX(100vw) rotate(90deg);transform-origin:top left} }
   canvas#view{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
   .layer{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:0;transition:opacity .9s}
   #cg{object-fit:contain;background:#000}  /* 창틀까지 다 보이게 (패드 4:3에서도 잘리지 않음) */
@@ -38,11 +41,12 @@
   #err{position:absolute;top:10px;left:10px;color:#f66;font-size:14px;white-space:pre-wrap}
   @media (prefers-reduced-motion:reduce){#bg.sway{animation:none}}
   /* 폰 가로 (12/28): 대화창이 화면 절반을 덮고 선택지와 겹치던 것 */
-  @media (max-height:480px){ #box{min-height:0;padding:18px 22px 10px;bottom:max(3%,env(safe-area-inset-bottom))} #box .text{font-size:17px;line-height:1.5} #box .name{font-size:15px;padding:3px 14px;top:-15px}
+  @media (max-height:480px),(orientation:portrait) and (max-width:600px){ #box{min-height:0;padding:18px 22px 10px;bottom:max(3%,env(safe-area-inset-bottom))} #box .text{font-size:17px;line-height:1.5} #box .name{font-size:15px;padding:3px 14px;top:-15px}
     #choices{top:36%;gap:8px} #choices button{padding:9px 20px} }
 </style>
 </head>
 <body>
+<div id="rot">
 <canvas id="view"></canvas>
 <img id="bg" class="layer" alt="">
 <img id="cg" class="layer" alt="">
@@ -57,6 +61,7 @@
 <div id="end"></div>
 <div id="start"><h1>낙원 서비스</h1><p>0장 · 일상</p><p>눌러서 시작 (소리가 나요)</p></div>
 <div id="err"></div>
+</div>
 
 <!-- three.js r128: 1인칭 PS1~2풍 3D (v2·v3에서 검증한 버전), MIT 라이선스 -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -328,22 +333,24 @@ W.sitDrop = 0;
 
 // ───────────────────────── 입력 (누르기 = 걷기·살펴보기, 끌기 = 둘러보기) ─────────────────────────
 const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
-/** 화면 좌표 → 3D 광선으로 맞은 것 */
-function pick(cx, cy, list){ const r = $('view').getBoundingClientRect(); mouse.set((cx-r.left)/r.width*2-1, -(cy-r.top)/r.height*2+1); ray.setFromCamera(mouse, camera); return ray.intersectObjects(list, false)[0]; }
+/** 누른 곳 → 게임 화면 안 좌표. 폰을 세로로 들어 돌린 화면이면 누른 곳도 같이 돌림 */
+const at = e => matchMedia('(orientation:portrait) and (max-width:600px)').matches ? [e.clientY, innerWidth - e.clientX] : [e.clientX, e.clientY];
+/** 게임 화면 좌표 → 3D 광선으로 맞은 것 */
+function pick(cx, cy, list){ const v = $('view'); mouse.set(cx/v.clientWidth*2-1, -cy/v.clientHeight*2+1); ray.setFromCamera(mouse, camera); return ray.intersectObjects(list, false)[0]; }
 let mode = 'start', drag = null;
-window.addEventListener('pointerdown', e => { drag = {x:e.clientX, y:e.clientY, moved:0, yaw:W.yaw, pitch:W.pitch}; });
-window.addEventListener('pointermove', e => {
-  if(drag && mode==='laundry' && !busy){ const dx = e.clientX-drag.x, dy = e.clientY-drag.y; drag.moved = Math.max(drag.moved, Math.hypot(dx,dy));
+window.addEventListener('pointerdown', e => { const [x, y] = at(e); drag = {x, y, moved:0, yaw:W.yaw, pitch:W.pitch}; });
+window.addEventListener('pointermove', e => { const [x, y] = at(e);
+  if(drag && mode==='laundry' && !busy){ const dx = x-drag.x, dy = y-drag.y; drag.moved = Math.max(drag.moved, Math.hypot(dx,dy));
     if(drag.moved > 8){ W.target = null; W.yaw = drag.yaw + dx*.005; W.pitch = Math.max(-.7, Math.min(.5, drag.pitch + dy*.004)); } }
   if(mode!=='laundry' || busy || e.pointerType==='touch'){ $('label').style.display='none'; return; }
-  const h = pick(e.clientX, e.clientY, clickables), L = $('label');
-  if(h && h.distance < 6){ L.textContent = h.object.userData.label; L.style.left = e.clientX+14+'px'; L.style.top = e.clientY-8+'px'; L.style.display='block'; } else L.style.display='none';
+  const h = pick(x, y, clickables), L = $('label');
+  if(h && h.distance < 6){ L.textContent = h.object.userData.label; L.style.left = x+14+'px'; L.style.top = y-8+'px'; L.style.display='block'; } else L.style.display='none';
 });
 window.addEventListener('pointerup', async e => {
   const wasDrag = drag && drag.moved > 8; drag = null;
   if(advance){ advance(); return; }
   if(wasDrag || mode!=='laundry' || busy || W.ending) return;
-  const h = pick(e.clientX, e.clientY, clickables.concat([W.floor]));
+  const h = pick(...at(e), clickables.concat([W.floor]));
   if(!h) return;
   if(h.object === W.floor){ walkTo([h.point.x, h.point.z]); return; }
   const u = h.object.userData; busy = true; $('label').style.display = 'none';
