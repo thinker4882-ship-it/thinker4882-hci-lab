@@ -1392,7 +1392,7 @@ const LIFE = [[0, '우리는 월세방에서 늦은 밤까지 맥주를 함께 �
 // 엔딩 크레딧. Kevin MacLeod 줄은 CC BY라 꼭 있어야 함
 const CREDITS = [['기획 · 이야기 · 자막', '큐리오'], ['대사 · 코드', 'Claude'], ['그림 · 효과음', '힉스필드'], ['영상', 'Google Flow', '힉스필드'], ['목소리', '일레븐랩스'], ['3D 모델', 'Poly Haven', 'Tripo', '힉스필드', 'Blender'],
   ['음악', '"Local Forecast - Elevator"', 'Kevin MacLeod (incompetech.com)', 'CC BY 4.0'], ['글꼴', '구글 폰트'], ['오픈소스', 'three.js', 'inkjs']];
-const TUNE = [523, 659, 784, 659, 880, 784, 659, 587];   // 영상에선 느리게, 전단에선 점점 빠르게 (임시 합성음)
+const TUNE = [523, 659, 784, 659, 880, 784, 659, 587];   // 영상에선 느리게, 전단에선 점점 빠르게
 SP.end = () => {
   const el = {conf: $('conf'), win: $('cwin'), lau: $('lau'), face: $('sfc'), life: $('life'), fly: $('fly')}, lids = document.querySelectorAll('#fin .lid'), cl = x => Math.max(0, Math.min(1, x));
   const show = (...on) => { for(const k in el) el[k].classList.toggle('on', on.includes(k)); };
@@ -1402,6 +1402,8 @@ SP.end = () => {
   // 뚝 끊을 수 있는 소리 묶음 (울림을 거치지 않음)
   let out = null; const cut = () => { if(out) out.disconnect(); out = null; }, bus = () => { cut(); if(AC){ out = AC.createGain(); out.gain.value = .5; out.connect(BUS.muff); } };
   const note = (f, at, len, v, type = 'square') => { if(!out) return; const o = AC.createOscillator(), a = AC.createGain(), t = AC.currentTime + at; o.type = type; o.frequency.value = f; a.gain.setValueAtTime(v, t); a.gain.exponentialRampToValueAtTime(v * .01, t + len); o.connect(a).connect(out); o.start(t); o.stop(t + len); };
+  /** 부드러운 가락 한 음 (12/28 정웅: 음악 부드럽게): 살짝 늦게 차오르는 둥근 소리 두 겹 + 옅은 메아리 */
+  const soft = (f, at, len, v) => { if(!out) return; for(const [k, dt, w, l] of [[1, 0, .6, 1], [1.003, 0, .3, 1], [2, 0, .08, .5], [1, .4, .13, 1]]){ const o = AC.createOscillator(), a = AC.createGain(), t = AC.currentTime + at + dt; o.frequency.value = f * k; a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(v * w, t + .05); a.gain.setTargetAtTime(0, t + .05, len * l / 4); o.connect(a).connect(out); o.start(t); o.stop(t + len * l * 1.5); } };
   const hiss = (at, len, v) => { if(!out) return; const b = AC.createBuffer(1, AC.sampleRate * len | 0, AC.sampleRate), d = b.getChannelData(0); let x = 0; for(let i = 0; i < d.length; i++){ if(i % 14 === 0) x = Math.random() * 2 - 1; d[i] = x * v; } const s = AC.createBufferSource(); s.buffer = b; s.connect(out); s.start(AC.currentTime + at); };
 
   /** 1. 축하 창: 팡파레와 종이 꽃가루, 막대가 다 차면 어두워짐 */
@@ -1433,7 +1435,7 @@ SP.end = () => {
     let src = null; if(buf){ src = AC.createBufferSource(); src.buffer = buf; src.connect(BUS.muff); src.start(0, v.currentTime); } $('fade').style.opacity = 0;
     let i = 0, nt = 1; bus(); const end = performance.now() + 60000;
     await play(() => { const t = v.currentTime, c = LIFE.filter(l => t >= l[0]).pop()[1]; if($('sub').textContent !== c){ $('sub').textContent = c; $('sub').animate([{opacity: 0}, {opacity: 1}], 700); } $('sub').classList.add('on');
-      if(t >= nt && t < 42){ nt += .8; if(t < 25.6 || t > 33){ const f = TUNE[i++ % 8]; note(f, 0, 1.6, .05, 'triangle'); if(i % 4 === 1) note(f / 4, 0, 3, .06, 'triangle'); } }   // 깨지고 온 날엔 음악이 멈춤
+      if(t >= nt && t < 42){ nt += .8; if(t < 25.6 || t > 33){ const f = TUNE[i++ % 8]; soft(f, 0, 2.2, .055); if(i % 4 === 1){ soft(f / 2, 0, 3.2, .04); soft(f / 4, 0, 3.2, .06); } } }   // 깨지고 온 날엔 음악이 멈춤
       return !v.ended && performance.now() < end; });
     if(src) src.stop(); v.pause(); $('sub').textContent = ''; }
 
@@ -1448,7 +1450,7 @@ SP.end = () => {
       if(Math.random() < p * .45){ const k = im.width / 1344; z.drawImage(im, ...R.map(v => v * k), 0, 0, 33, 41); g.imageSmoothingEnabled = false; g.drawImage(lo, 0, 0, 33, 41, x, y, w, h); }
       for(let i = 0; i < h; i += 14){ if(Math.random() > p) continue; dr(im, x, y + i, w, 14, x + (Math.random() - .5) * 110 * p, y + i, w, 14); if(Math.random() < .16){ g.fillStyle = ['#39ff88', '#ff2d6b', '#101010', '#f4f4f4'][Math.random() * 4 | 0]; g.fillRect(x + Math.random() * (w - 90), y + i, 40 + Math.random() * 80, 14); } } g.restore(); };
     base(A); show('fly'); bus();
-    let t = 0, i = 0; while(t < 7.6){ const k = t / 7.6, f = TUNE[i++ % 8]; note(f, t, .7, .03 + .13 * k * k, 'triangle'); if(k > .35) note(f / 2, t, .6, .12 * k * k, 'sawtooth'); if(k > .65) note(f * 1.06, t, .4, .12 * k * k); t += .42 - .24 * k; }
+    let t = 0, i = 0; while(t < 7.6){ const k = t / 7.6, f = TUNE[i++ % 8]; soft(f, t, .9, .035 + .12 * k * k); if(k > .35) note(f / 2, t, .6, .12 * k * k, 'sawtooth'); if(k > .65) note(f * 1.06, t, .4, .12 * k * k); t += .42 - .24 * k; }
     if(out) [131, 196, 262].forEach(f => { const o = AC.createOscillator(), a = AC.createGain(), n = AC.currentTime; o.type = 'sawtooth'; o.frequency.value = f; o.frequency.linearRampToValueAtTime(f * 1.12, n + 7.6); a.gain.setValueAtTime(.002, n); a.gain.exponentialRampToValueAtTime(.09, n + 7.6); o.connect(a).connect(out); o.start(); o.stop(n + 7.6); });
     [[3.6, .22, .1], [5, .4, .16], [6.2, 1.4, .2]].forEach(x => hiss(...x));
     let last = 0; await play(s => { if(s > 7.6) return false; if(s - last < .11) return; last = s;
