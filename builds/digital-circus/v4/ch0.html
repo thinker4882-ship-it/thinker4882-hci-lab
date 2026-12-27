@@ -37,6 +37,9 @@
   #end{position:absolute;inset:0;display:none;background:#000;color:#3f3;font-family:ui-monospace,Consolas,monospace;font-size:22px;padding:8% 10%;white-space:pre-wrap}
   #err{position:absolute;top:10px;left:10px;color:#f66;font-size:14px;white-space:pre-wrap}
   @media (prefers-reduced-motion:reduce){#bg.sway{animation:none}}
+  /* 폰 가로 (12/28): 대화창이 화면 절반을 덮고 선택지와 겹치던 것 */
+  @media (max-height:480px){ #box{min-height:0;padding:18px 22px 10px;bottom:max(3%,env(safe-area-inset-bottom))} #box .text{font-size:17px;line-height:1.5} #box .name{font-size:15px;padding:3px 14px;top:-15px}
+    #choices{top:36%;gap:8px} #choices button{padding:9px 20px} }
 </style>
 </head>
 <body>

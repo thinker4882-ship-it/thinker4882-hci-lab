@@ -184,6 +184,20 @@
   #dp .row6{display:flex;align-items:center;gap:6px}
   #dp .gear{font-size:12px;color:#888;cursor:pointer;padding:6px}
   #dp .helper{font-size:10px;color:#999;flex:1}
+  /* 폰 가로 (12/28): 세로로 긴 창이 화면 밖으로 나가 못 넘어가던 것 → 옆으로 펼침. 돌린 화면에서도 맞게 vw·vh 대신 이 칸 기준(cq) */
+  #dp #dpstage{container-type:size}
+  @container (max-height:460px){
+    #dp .card{display:flex;width:min(640px,94cqw);border-radius:20px} #dp .card .hero{flex:0 0 44%;height:auto} #dp .card .body{flex:1;padding:12px 18px 0} #dp .card p{margin-bottom:6px}
+    #dp .card .proof,#dp .card .count{margin-bottom:6px} #dp .card .big{padding:11px;margin-bottom:2px} #dp .card .tiny{padding:9px 0 12px}
+    #dp .phone{height:94cqh}
+    #dp .form{width:min(700px,96cqw);padding:12px 18px;display:grid;grid-template-columns:1fr 1.3fr;column-gap:18px;align-items:center} #dp .form h3{grid-column:1/-1;margin-bottom:8px;font-size:18px}
+    #dp .form .opt{grid-column:1} #dp .form .chk{grid-column:2;margin:0} #dp .form .big{grid-column:2;grid-row:5;margin:0!important;padding:10px;text-align:center}
+    #dp .form>div:nth-of-type(5){display:none} #dp .form>div:nth-of-type(6){grid-row:2} #dp .form>div:nth-of-type(7){grid-row:3} #dp .form>div:nth-of-type(8){grid-row:4}
+    #dp .cap9{width:min(620px,96cqw,calc((100cqh - 84px) * 3))!important} #dp .cap9 .q{padding:7px 14px} #dp .cap9 .q b{display:inline;font-size:18px;margin:0 8px 0 5px} #dp .cap9 .grid{grid-template-columns:repeat(6,1fr)!important}
+    #dp .moles{gap:8px} #dp .slot{height:calc((100cqh - 32px) / 3)} #dp .mole .wb{padding:7px 10px}
+    #dp .scroll6{height:calc(100cqh - 136px)!important}
+    #dp .win:has(.sign){top:4px!important;transform:translate(-50%,0)!important}   /* 자판이 올라와도 보이게 위로 */
+  }
   #dp .ok6{text-decoration:none;padding:5px 16px;background:#c0c0c0;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px #808080;cursor:pointer}
 </style>
 </head>

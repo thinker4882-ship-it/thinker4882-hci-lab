@@ -30,7 +30,8 @@
   #arenaWrap{flex:0 0 60%;position:relative;border-bottom:1px solid var(--g3);transition:flex-basis .8s ease}
   #screen.battle #arenaWrap{flex-basis:80%}
   #arena{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
-  #term{flex:1;position:relative;padding:14px 22px 10px;display:flex;flex-direction:column;overflow:hidden;font-size:22px;line-height:1.5;text-shadow:0 0 6px rgba(57,255,122,.6)}
+  #term{flex:1;position:relative;padding:14px 22px 10px;display:flex;flex-direction:column;overflow:hidden;font-size:var(--fs,22px);line-height:1.5;text-shadow:0 0 6px rgba(57,255,122,.6)}
+  #screen.battle #term{padding:8px calc(4% + var(--pad,58px) + 16px) 8px calc(4% + var(--pad,58px) * 2 + 26px);font-size:calc(var(--fs,22px) * .82)}   /* 버티는 동안 글자가 버튼 밑에 깔리지 않게 (12/28) */
   #log{flex:1;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
   #log div{white-space:pre-wrap;word-break:keep-all}
   #log div:not(:nth-last-child(-n+4)){display:none}   /* 최근 4줄만 (11/29 정웅: 다 보이면 별로) */
@@ -45,11 +46,12 @@
   #prompt .cur{animation:blink 1s steps(1) infinite}
   @keyframes blink{50%{opacity:0}}
   #choices{display:flex;flex-direction:column;gap:2px}
-  #choices button{all:unset;cursor:pointer;padding:2px 6px;color:var(--g)}
+  #choices button{all:unset;cursor:pointer;padding:var(--cp,2px) 6px;color:var(--g)}
+  @media (max-height:480px),(max-width:600px){ #prompt:has(+ #choices button){display:none} }   /* 폰: 고를 때 질문 줄이 밀려나지 않게 */
   #choices button.sel{background:var(--g);color:var(--bg);text-shadow:none}
   #next{position:absolute;right:18px;bottom:8px;animation:blink 1s steps(1) infinite;display:none}
   /* 오류창 */
-  #err{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:8;display:none;min-width:58%;background:#c0c0c0;color:#000;border:2px solid;border-color:#fff #404040 #404040 #fff;font-size:19px;text-shadow:none}
+  #err{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:8;display:none;min-width:58%;background:#c0c0c0;color:#000;border:2px solid;border-color:#fff #404040 #404040 #fff;font-size:calc(var(--fs,22px) * .86);text-shadow:none}
   #err .bar{background:#000080;color:#fff;padding:3px 8px;font-weight:700}
   #err .body{padding:16px 18px;display:flex;gap:14px;align-items:center}
   #err .icon{width:34px;height:34px;border-radius:50%;background:#d00;color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
@@ -128,9 +130,10 @@ const SFX = {
 const cv = $('arena'), cx = cv.getContext('2d');
 const off = document.createElement('canvas'), ox = off.getContext('2d');
 const W = 320; let H = 120;
-/** 모니터를 화면에 맞게 통째로 축소. 축소돼도 터치 버튼은 손가락 크기(약 50px) 유지 */
+/** 모니터를 화면에 맞게 통째로 축소. 축소돼도 터치 버튼은 손가락 크기(약 50px), 글자는 13.5px, 선택지 높이는 32px 밑으로 안 내려감 */
 function scaleCRT(){ const r = $('rot'), k = Math.min(r.clientWidth * .96 / 1000, r.clientHeight * .92 / 750), c = $('crt');
-  c.style.transform = `translate(-50%,-50%) scale(${k})`; c.style.setProperty('--pad', Math.max(58, 50 / k) + 'px'); }
+  c.style.transform = `translate(-50%,-50%) scale(${k})`; c.style.setProperty('--pad', Math.max(58, 50 / k) + 'px');
+  const fs = Math.max(22, 13.5 / k); c.style.setProperty('--fs', fs + 'px'); c.style.setProperty('--cp', Math.max(2, (32 / k - fs * 1.5) / 2) + 'px'); }
 new ResizeObserver(scaleCRT).observe($('rot'));
 /** 칸 크기에 맞춰 내부 해상도 갱신 (가로 320 고정) */
 // clientWidth: 화면을 90도 돌리면 getBoundingClientRect는 가로세로가 뒤바뀌어 그림이 짜부됨
