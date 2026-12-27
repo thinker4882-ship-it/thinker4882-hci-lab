@@ -60,11 +60,15 @@
   #paper{position:absolute;left:50%;top:4%;transform:translateX(-50%) rotate(-1deg);z-index:7;display:none;width:min(86%,520px);max-height:56%;overflow:hidden;background:#f6f1e3;color:#2a2a2a;
     font-family:"Batang","Nanum Myeongjo",serif;font-size:clamp(12px,3.2vmin,16px);line-height:1.55;padding:clamp(10px,3vmin,20px);border-radius:3px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
   #paper h4{margin:0 0 8px;padding-bottom:5px;border-bottom:1px solid #999;font-size:1.05em} #paper p{margin:0 0 4px} #paper p.new{background:#fff1a8}
-  /* 마지막 로고 (12/28 정웅: 4차 1번). 옛날 텔레비전처럼 켜짐 */
-  #card{position:absolute;inset:0;z-index:8;display:none;background:#000}
-  #card img{width:100%;height:100%;object-fit:contain;animation:tv .75s ease-out both}
+  /* 마지막 로고 (12/28 정웅: 4차 1번, 더 작게, 더 지직거리다가) → 엔딩 크레딧 */
+  #card{position:absolute;inset:0;z-index:8;display:none;background:#000;color:#e9e2cf;overflow:hidden;font-family:'Gowun Batang',serif}
+  #logo{width:100%;height:100%;object-fit:contain;transition:opacity 1.6s;animation:tv .75s ease-out both}
   @keyframes tv{0%{transform:scale(0,.006)}35%{transform:scale(1,.006)}70%{transform:scale(1,1.06)}100%{transform:none}}
-  @media(prefers-reduced-motion:reduce){#card img{animation:none}}
+  #cred{position:absolute;inset:0;display:none;text-align:center;font-size:clamp(14px,4vmin,24px);line-height:1.6;word-break:keep-all}
+  #cred dl{margin:0;padding:0 8%} #cred dt{margin-top:2.2em;font-size:.78em;opacity:.6} #cred dd{margin:0}
+  #cred .end{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4em} #cred .end b{font-size:1.9em;font-weight:400}
+  #cred button{font:inherit;color:inherit;background:none;border:1px solid #e9e2cf88;padding:.5em 1.4em;min-height:44px;cursor:pointer} #cred button:focus-visible{outline:2px solid #9ad65c;outline-offset:3px}
+  @media(prefers-reduced-motion:reduce){#logo{animation:none}#cred{overflow:auto}}
   /* 결말 (12/26): 축하 창 → 0장 빨래방 → 영상 → 전단. 3D 위를 통째로 덮음 */
   #fin{position:absolute;inset:0;z-index:4;display:none;background:#000;overflow:hidden;pointer-events:none}
   body.fin #fin{display:block} body.fin #help,body.fin #pad,body.fin #ebtn,body.fin #prompt{display:none}
@@ -110,7 +114,7 @@
   <div class="ui" id="tk" role="img" aria-label="기차표 조각"><span>지</span><span>구</span><span>행</span></div>
   <div class="ui" id="talk"><span id="who"></span><div id="line"></div><div id="next">▼</div></div>
   <div id="paper"></div>
-  <div id="card"><img src="img/end/logo.jpg" alt="낙원 서비스"></div>
+  <div id="card"><canvas id="logo" width="1600" height="900" role="img" aria-label="낙원 서비스"></canvas><div id="cred"></div></div>
   <div id="start">
     <h1>낙원 서비스 · 3장</h1>
     <p>눌러서 시작 (소리가 나요) · 폰은 가로로</p>
@@ -1385,6 +1389,9 @@ SP.hall = (g, opt) => {
    그림 보드(assets/ending/board.html)에서 정웅이 확인한 것을 옮김. 영상은 assets/ending/src/life.sh, 빨래방 그림은 0장의 3D 방을 찍은 것 */
 const LIFE = [[0, '우리는 월세방에서 늦은 밤까지 맥주를 함께 마시곤 했다.'], [6.5, '한강에서 불꽃놀이를 보던 날, 서아에게 프러포즈를 했다.'], [13, '따스한 봄이 찾아왔을 때, 우리는 결혼식을 올렸다.'],
   [19.5, '예쁜 아이도 축복처럼 찾아왔다.'], [26, '상사에게 깨지고 온 날이면 서로를 위로해 주기도 했다.'], [33, '아이는 캠핑장에서 먹는 라면을 제일 좋아했다.'], [39.5, '']];
+// 엔딩 크레딧. Kevin MacLeod 줄은 CC BY라 꼭 있어야 함
+const CREDITS = [['기획 · 이야기 · 자막', '정웅'], ['대사 · 코드', 'Claude'], ['그림 · 효과음', '힉스필드'], ['영상', 'Google Flow', '힉스필드'], ['목소리', '일레븐랩스'], ['3D 모델', 'Poly Haven', 'Tripo', '힉스필드', 'Blender'],
+  ['음악', '"Local Forecast - Elevator"', 'Kevin MacLeod (incompetech.com)', 'CC BY 4.0'], ['글꼴', '구글 폰트'], ['오픈소스', 'three.js', 'inkjs']];
 const TUNE = [523, 659, 784, 659, 880, 784, 659, 587];   // 영상에선 느리게, 전단에선 점점 빠르게 (임시 합성음)
 SP.end = () => {
   const el = {conf: $('conf'), win: $('cwin'), lau: $('lau'), face: $('sfc'), life: $('life'), fly: $('fly')}, lids = document.querySelectorAll('#fin .lid'), cl = x => Math.max(0, Math.min(1, x));
@@ -1448,12 +1455,41 @@ SP.end = () => {
       const p = s > 6.2 ? .55 + .35 * cl((s - 6.2) / 1.4) : s > 5 && s < 5.4 ? .5 : s > 3.6 && s < 3.85 ? .3 : 0, im = s > 6.7 || (s > 5.1 && s < 5.3) ? B : A; if(p) zap(im, p); else base(im); });
     show(); cut(); setSound({hum: 0}); }   // 까만 화면, 소리 없음
 
+  /** 5. 로고: 까만 화면 5초 → 지직거리는 화면에 로고가 언뜻언뜻 → 잡힘 → 가끔 글자만 어긋남. 크기는 SUN·TXT */
+  const SUN = .5, TXT = .66, LOCK = 3.4, CALM = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  async function logo(){
+    const [scr, sun, txt] = await Promise.all(['screen', 'sun', 'text'].map(async n => { const i = load(`img/end/logo-${n}.jpg`); await i.decode().catch(() => 0); return i; }));
+    await sleep(5000); $('card').style.display = 'block'; bus();
+    const g = $('logo').getContext('2d'), mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }, L = mk(1600, 900), l = L.getContext('2d'), N = mk(260, 190), n = N.getContext('2d'), nd = n.createImageData(260, 190);
+    const tint = c => { const t = mk(800, 190), x = t.getContext('2d'); x.drawImage(txt, 0, 0); x.globalCompositeOperation = 'multiply'; x.fillStyle = c; x.fillRect(0, 0, 800, 190); return t; }, red = tint('#ff3040'), grn = tint('#20ff90');
+    const text = (im, dx, a) => { l.globalAlpha = a; l.drawImage(im, 800 - 400 * TXT + dx, 482, 800 * TXT, 190 * TXT); l.globalAlpha = 1; };
+    if(!CALM){ hiss(0, LOCK, .13); hiss(LOCK, 1, .05); }
+    let last = -1, next = LOCK + 2.4; await play(t => { if(t > 10.5) return false; if(t - last < .055) return; last = t; if(CALM) t += LOCK + 1;
+      if(!CALM && t > next + .22) next = t + 1.6 + Math.random() * 1.6;
+      const peek = [[1.1, 1.3], [2, 2.3], [2.8, 3]].some(([a, b]) => t > a && t < b), lock = cl((t - LOCK) / 1), slip = !CALM && t > next;
+      const tear = t < LOCK ? 1 : 1 - lock, on = t >= LOCK || peek, stat = t < LOCK ? .42 : .05 + .37 * (1 - lock);
+      l.globalCompositeOperation = 'source-over'; l.fillStyle = '#000'; l.fillRect(0, 0, 1600, 900); l.globalCompositeOperation = 'lighter';
+      if(on){ l.drawImage(sun, 800 - 300 * SUN, 306, 600 * SUN, 340 * SUN); const d = slip ? 9 + Math.random() * 8 : 1.5 + 14 * tear; text(red, -d, .5); text(grn, d, .5); text(txt, slip ? (Math.random() - .5) * 8 : 0, slip ? .7 : .86 + Math.random() * .1); }
+      g.globalCompositeOperation = 'source-over'; g.drawImage(scr, 0, 0); g.globalCompositeOperation = 'lighter';
+      const roll = tear * tear * (Math.random() - .5) * 90;
+      if(on) for(let y = 250; y < 660; y += 10){ const dx = tear && Math.random() < .25 + tear * .5 ? (Math.random() - .5) * 170 * tear : slip && y > 480 && Math.random() < .3 ? (Math.random() - .5) * 46 : 0; g.drawImage(L, 0, y, 1600, 10, dx, y + roll, 1600, 10); }
+      if(!CALM){ for(let i = 0; i < nd.data.length; i += 4){ const v = Math.random() * 255; nd.data[i] = v * .85; nd.data[i + 1] = v; nd.data[i + 2] = v * .88; nd.data[i + 3] = 255; } n.putImageData(nd, 0, 0);
+        g.save(); g.beginPath(); g.moveTo(290, 70); g.quadraticCurveTo(800, 36, 1310, 70); g.quadraticCurveTo(1346, 450, 1310, 830); g.quadraticCurveTo(800, 864, 290, 830); g.quadraticCurveTo(254, 450, 290, 70); g.clip();
+        g.globalAlpha = stat; g.imageSmoothingEnabled = false; g.drawImage(N, 260, 40, 1080, 820); if(tear > .1){ g.globalAlpha = .13; g.fillStyle = '#cfe8d8'; g.fillRect(260, (t * 330) % 900 - 60, 1080, 60); } g.restore(); } });
+    cut(); $('logo').style.opacity = 0; await sleep(1800); }
+
+  /** 6. 엔딩 크레딧: 올라가다 '끝'에서 멈춤 → 처음으로 */
+  async function credits(){
+    $('card').style.display = 'block'; $('logo').style.display = 'none'; const c = $('cred'); c.style.display = 'block';
+    c.innerHTML = '<div><dl>' + CREDITS.map(([t, ...w]) => `<dt>${t}</dt>` + w.map(x => `<dd>${x}</dd>`).join('')).join('') + '</dl></div>';
+    const e = document.createElement('div'); e.className = 'end'; e.style.height = c.clientHeight + 'px'; e.innerHTML = '<b>끝</b><button>처음으로</button>'; e.lastChild.onclick = () => location.reload(); c.firstChild.append(e);
+    const h = c.clientHeight, H = c.firstChild.offsetHeight; if(!CALM) await c.firstChild.animate([{transform: `translateY(${h}px)`}, {transform: `translateY(${h - H}px)`}], {duration: H / h * 7000, fill: 'forwards'}).finished; }
+
   return {fog: [0x000000, 1, 2], amb: [0xffffff, 0], spawn: [0, 0, 0], stand: () => false, snd: {hum: 0}, tick(){},
-    /** 처음부터 끝까지. from: 확인용으로 중간부터 (laundry·life·flyer) */
+    /** 처음부터 끝까지. from: 확인용으로 중간부터 (laundry·life·flyer·logo·credits) */
     async run(from){ busy = true; document.body.classList.add('fin'); el.life.src = 'img/end/life.mp4'; el.life.preload = 'auto'; if(AC) vo('life');
-      const S = [congrats, laundry, life, flyer], at = Math.max(0, S.findIndex(f => f.name === from)); if(at) $('fade').style.opacity = 0;
-      for(const f of S.slice(at)) await f();
-      await sleep(5000); $('card').style.display = 'block'; }};
+      const S = [congrats, laundry, life, flyer, logo, credits], at = Math.max(0, S.findIndex(f => f.name === from)); if(at) $('fade').style.opacity = 0;
+      for(const f of S.slice(at)) await f(); }};
 };
 
 /* ───────── 시작 ───────── */
@@ -1471,7 +1507,7 @@ async function start(skip){
 }
 $('go').onclick = () => start();
 document.querySelectorAll('[data-skip]').forEach(b => b.onclick = () => start(b.dataset.skip));
-if(Q.get('skip')) start(Q.get('skip'));   // 확인용: ?skip=escape · cloud(&anom=이상이름) · keylap · mart · moon · hall · end(&at=laundry|life|flyer)
+if(Q.get('skip')) start(Q.get('skip'));   // 확인용: ?skip=escape · cloud(&anom=이상이름) · keylap · mart · moon · hall · end(&at=laundry|life|flyer|logo|credits)
 
 /* ───────── 매 프레임 ───────── */
 let last = performance.now(), stepT = 0;
