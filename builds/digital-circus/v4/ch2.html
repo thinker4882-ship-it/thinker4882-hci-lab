@@ -234,12 +234,14 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+let G = null; try{ G = parent !== self && parent.GAME || null; }catch{}   // index.html 안에서 열렸을 때만: 장 잇기·이어하기 (따로 열면 예전 그대로)
 const INK_URL = '../script/secret/v4-ch2.ink';   // 대본은 비밀 폴더(스포일러 규칙). 서버 루트 = builds/digital-circus
-const Q = new URLSearchParams(location.search);
+const Q = new URLSearchParams(location.search), SK = G ? G.at : Q.get('skip');   // SK = 시작할 자리
 let story;
 
 /* ───────── 소리: WebAudio 합성음 (누른 뒤에만 시작) ───────── */
 let AC;
+if(G) ['pointerup', 'keydown'].forEach(e => addEventListener(e, () => { if(AC && AC.state !== 'running') AC.resume(); }, true));   // 아이폰: 장이 바뀌면 다시 눌러야 소리가 나옴
 function initAudio(){ AC = new (window.AudioContext || window.webkitAudioContext)(); }
 /** 짧은 음 하나 */
 function tone(f, dur = .2, type = 'sine', vol = .05, when = 0){
@@ -593,8 +595,17 @@ async function knot(name){
     if(!story.currentChoices.length) break;
     story.ChooseChoiceIndex(await choose(story.currentChoices));
   }
-  $('talk').style.display = 'none'; $('talk').className = 'ui'; $('btns').style.visibility = $('pad').style.visibility = ''; talking = false; S.done.add(name);
+  $('talk').style.display = 'none'; $('talk').className = 'ui'; $('btns').style.visibility = $('pad').style.visibility = ''; talking = false; S.done.add(name); if(G) setTimeout(snap, 300);   // 뒤따르는 자리 옮기기·힌트까지 끝난 다음
 }
+/** 이어하기: 들판을 돌아다니는 앞부분은 대화가 하나 끝날 때마다 상태째 저장 (방에서 나온 뒤는 G.save로 자리 이름만) */
+function snap(){
+  if(talking || mode !== 'field' || S.step === 'evidence' || S.step === 'arrive') return;
+  const at = p => [p.mesh.position.x, p.mesh.position.z], v = story.variablesState;
+  G.save('field', {step: S.step, done: [...S.done], shot: [...S.shot], clues: [...S.clues], ok: S.ok, req: S.req, door: v['door'], role: v['role'], me: [me.x, me.z, me.yaw], yuri: at(PEOPLE.yuri), haru: at(PEOPLE.haru), stage: PEOPLE.yuri.stage, hint: $('hint').textContent}); }
+function unsnap(d){
+  gotCam = true; $('btns').style.display = 'grid'; S.done = new Set(d.done); S.shot = new Set(d.shot); d.clues.forEach(addClue); Object.assign(S, {step: d.step, ok: d.ok, req: d.req});
+  story.variablesState['door'] = d.door; story.variablesState['role'] = d.role; [me.x, me.z, me.yaw] = d.me; PEOPLE.yuri.place(...d.yuri); PEOPLE.haru.place(...d.haru); PEOPLE.yuri.stage = d.stage;
+  if(S.done.has('bench')) EV.sunset(); label(); hint(d.hint); }
 
 /* ───────── 14판: 오류 → 결함 → 의도 → 대면 (왜 표 2a-5~2a-11) ───────── */
 let SUN_AT = null;   // 노을 해 자리 (EV.sunset이 정함, 지금은 안 씀)
@@ -634,7 +645,7 @@ async function leaveRoom(){
   PEOPLE.yuri.mesh.visible = PEOPLE.yuri.sh.visible = false; PEOPLE.haru.place(0, -4);   // 유리는 방에 남고, 하루는 광장으로
   for(const ty of new Set(RTYPE)) FACES[ty] = [null, 1, 2, 3].map(lv => lv && tex(`img/ch2-res-${ty}-x${lv}.png`));
   RES.forEach(id => { PEOPLE[id].mesh.visible = PEOPLE[id].sh.visible = true; });   // 주민이 늘어나 있음
-  S.step = 'evidence'; label(); if(S.maskUrl) polaroid(S.maskUrl, 'x');   // 사진 얘기를 하는 동안 그 사진이 보이게 (12/5 정웅: 이미지가 안 나와 띠용)
+  G?.save('evidence'); S.step = 'evidence'; label(); if(S.maskUrl) polaroid(S.maskUrl, 'x');   // 사진 얘기를 하는 동안 그 사진이 보이게 (12/5 정웅: 이미지가 안 나와 띠용)
   await knot('after_room'); $('photo').classList.remove('show'); hint('📷 행복한 순간을 마저 모으자');
 }
 /** 셋째 ✗ 뒤: 유리가 방에서 나와 눈앞으로 옴 */
@@ -719,6 +730,7 @@ async function experience(id, cap = 100){   // cap: 다시 할수록 게이지�
 }
 /** 15판: 하루 무너짐 → 해지 방어 7단계 → 하루의 본래 실체가 길을 알려 줌 (왜 표 2b-1~2b-5) */
 async function collapse(){
+  G?.save('collapse');
   await knot('collapse'); talking = true; hint(''); const hide = () => { $('btns').style.visibility = $('pad').style.visibility = 'hidden'; $('gauge').style.display = 'none'; }; hide(); $('note').style.display = 'none'; $('photo').classList.remove('show');
   S.warp = 1; await darkPattern(async () => { await knot('dp_flip'); talking = true; hide(); });   // 4→5단계에서 화면이 뒤집히는 순간 서아 한 줄
   $('gl').style.filter = 'saturate(.5) hue-rotate(-25deg) contrast(1.2)'; talking = false;
@@ -1133,6 +1145,7 @@ function festival(on){
 }
 /** 16판 시작: 하루가 길을 알려 준 직후 */
 async function chase(){
+  G?.save('chase');
   loadFaces(); RES.forEach(id => PEOPLE[id].mesh.visible = PEOPLE[id].sh.visible = false); PEOPLE.haru.mesh.visible = PEOPLE.haru.sh.visible = false; PEOPLE.yuri.mesh.visible = PEOPLE.yuri.sh.visible = false;
   $('btns').style.display = 'grid'; $('bCam').style.display = 'none'; $('gauge').style.display = 'none';
   CP[0] = new THREE.Vector3(me.x, 0, me.z); setupStage(0);
@@ -1199,7 +1212,7 @@ async function doorScene(){
   const blk = document.createElement('div'); blk.style.cssText = 'position:absolute;inset:0;background:#000;z-index:7;opacity:0;transition:opacity 1.2s;pointer-events:none'; $('rot').appendChild(blk);
   await sleep(30); blk.style.opacity = 1; tone(110, 1.2, 'sawtooth', .04); await sleep(1500);
   goUnder(); blk.style.transition = 'opacity 2.5s'; blk.style.opacity = 0; await sleep(2600); blk.remove();
-  talking = false; await knot('under_in'); hint('');
+  G?.save('under'); talking = false; await knot('under_in'); hint('');
 }
 
 /* ── 지하: 침묵 · 기기를 쓴 사람들 · 끝없는 반복 · 흘러가는 선 · 우리 자리 ── */
@@ -1337,7 +1350,7 @@ function outTick(){
   me.x = Math.max(-1.7, Math.min(1.7, me.x)); me.z = Math.max(-28.8, Math.min(1.2, me.z));
   if(talking || S.done.has('out_ticket') || !S.done.has('out_sign')) return;
   if(me.z < -27.6){ hint(''); (async () => { await knot('out_ticket'); $('tix').style.display = 'none'; await knot('out_ringmaster');
-    $('end').firstChild.innerHTML = '2장 끝<br><span style="font-size:.6em;opacity:.7">다음은 3장 · 서커스</span>'; clearInterval(waltz); finish(); })(); }
+    $('end').firstChild.innerHTML = '2장 끝<br><span style="font-size:.6em;opacity:.7">다음은 3장 · 서커스</span>'; clearInterval(waltz); await finish(); if(G){ await sleep(4000); G.next(); } })(); }
 }
 /** 돌아봄: 천천히 뒤를 봄 */
 EV.look_back = async () => { const y0 = me.yaw; for(let k = 1; k <= 30; k++){ me.yaw = y0 + Math.PI * (k / 30) ** .8; me.pitch = .02 + .12 * k / 30; await sleep(33); }
@@ -1401,9 +1414,9 @@ async function load(){
   if(!r || !r.ok) r = await fetch(INK_URL);               // 레포: 비밀 폴더
   const c = new inkjs.Compiler(await r.text()); story = c.Compile(); if(c.errors.length) throw new Error(c.errors.join('\n'));
 }
-const ready = load().catch(e => { $('loaderr').textContent = '불러오기 실패: ' + e.message + '\n(builds/digital-circus 폴더를 서버 루트로 열어야 대본을 읽을 수 있어)'; });
+const ready = load().catch(e => { $('loaderr').textContent = '불러오기 실패: ' + e.message + '\n(builds/digital-circus 폴더를 서버 루트로 열어야 대본을 읽을 수 있어)'; G?.ready(); });
 fit(); requestAnimationFrame(loop);
-if(Q.has('auto')) setTimeout(() => $('start').dispatchEvent(new PointerEvent('pointerup')), 300);
+if(Q.has('auto') || G) setTimeout(() => $('start').dispatchEvent(new PointerEvent('pointerup')), 300);
 let JUMP = false; $('jump').addEventListener('pointerup', () => JUMP = true);
 let JUMP15 = false, JUMP16 = 0; $('jump15').addEventListener('pointerup', () => JUMP15 = true); $('jump16').addEventListener('pointerup', () => JUMP16 = 1); $('jump16u').addEventListener('pointerup', () => JUMP16 = 2); $('jump17').addEventListener('pointerup', () => JUMP16 = 3);   // 원격 체험용: 아티팩트에선 ?skip이 안 넘어감   // 버튼이 먼저 받고, 시작 화면 처리로 이어짐
 /** 건너뛸 때 쓸 방 사진: roomShot과 같은 배치(방 그림 + 오른쪽 구석 유리)를 캔버스에 그림 */
@@ -1415,13 +1428,14 @@ async function roomPhoto(){
   return c.toDataURL('image/jpeg', .85);
 }
 $('start').addEventListener('pointerup', async () => {
-  initAudio(); $('start').style.display = 'none'; await ready; if(!story) return;
-  if(Q.get('skip') === 'evidence' || JUMP){ gotCam = true; $('btns').style.display = 'grid'; EV.sunset(); ['stay', 'season', 'days'].forEach(addClue); ['haru', 'yuri', 'boy', 'grandma'].forEach(id => S.shot.add(id)); S.ok = 6; S.done.add('bench'); S.maskUrl = await roomPhoto(); await leaveRoom(); return; }   // 방 사진 다음부터 (원격 체험용 버튼·주소 둘 다)
-  if(JUMP16 || Q.get('skip') === 'chase' || Q.get('skip') === 'under'){ EV.sunset(); S.step = 'evidence'; EV.world_break(); me.x = 0; me.z = 1; me.yaw = 0;   // 확인용: 16판부터
-    if(JUMP16 === 3 || Q.get('skip') === 'exit'){ goUnder(); S.done.add('under_look'); me.z = -48; return; }   // 17판 확인용: 우리 자리 바로 앞
-    if(JUMP16 === 2 || Q.get('skip') === 'under'){ goUnder(); return knot('under_in'); } return chase(); }
-  if(Q.get('skip') === 'collapse' || JUMP15){ EV.sunset(); S.step = 'evidence'; PEOPLE.haru.place(me.x - Math.sin(me.yaw) * 3, me.z - Math.cos(me.yaw) * 3); return collapse(); }   // 확인용: 대면 끝 다음부터 (?dp=N 이면 N단계부터)
-  if(Q.get('skip') === 'roam'){ gotCam = true; $('btns').style.display = 'grid'; S.step = 'roam'; return; }   // 확인용
+  initAudio(); $('start').style.display = 'none'; await ready; if(!story) return; G?.ready();
+  if(SK === 'field') return unsnap(G.data);
+  if(SK === 'evidence' || JUMP){ gotCam = true; $('btns').style.display = 'grid'; EV.sunset(); ['stay', 'season', 'days'].forEach(addClue); ['haru', 'yuri', 'boy', 'grandma'].forEach(id => S.shot.add(id)); S.ok = 6; S.done.add('bench'); S.maskUrl = await roomPhoto(); await leaveRoom(); return; }   // 방 사진 다음부터 (원격 체험용 버튼·주소 둘 다)
+  if(JUMP16 || SK === 'chase' || SK === 'under'){ EV.sunset(); S.step = 'evidence'; EV.world_break(); me.x = 0; me.z = 1; me.yaw = 0;   // 확인용: 16판부터
+    if(JUMP16 === 3 || SK === 'exit'){ goUnder(); S.done.add('under_look'); me.z = -48; return; }   // 17판 확인용: 우리 자리 바로 앞
+    if(JUMP16 === 2 || SK === 'under'){ goUnder(); return knot('under_in'); } return chase(); }
+  if(SK === 'collapse' || JUMP15){ EV.sunset(); S.step = 'evidence'; PEOPLE.haru.place(me.x - Math.sin(me.yaw) * 3, me.z - Math.cos(me.yaw) * 3); return collapse(); }   // 확인용: 대면 끝 다음부터 (?dp=N 이면 N단계부터)
+  if(SK === 'roam'){ gotCam = true; $('btns').style.display = 'grid'; S.step = 'roam'; return; }   // 확인용
   me.yaw = 0; await knot('arrive'); S.step = 'shoot_haru'; hint('📷 카메라를 들고(C) 하루를 찍어 보자 (F)');
 });
 </script>

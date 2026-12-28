@@ -94,13 +94,15 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+let G = null; try{ G = parent !== self && parent.GAME || null; }catch{}   // index.html 안에서 열렸을 때만: 장 잇기·이어하기 (따로 열면 예전 그대로)
 const INK_URL = '../script/secret/v4-ch1.ink';
-const Q = new URLSearchParams(location.search);
+const Q = new URLSearchParams(location.search), AT = G ? G.at : Q.get('knot');   // AT = 시작할 자리
 const GOD = Q.has('god');   // 확인용: 안 맞음
 let story;
 
 /* ───────── 소리: WebAudio 합성음 (누른 뒤에만 시작) ───────── */
 let AC;
+if(G) ['pointerup', 'keydown'].forEach(e => addEventListener(e, () => { if(AC && AC.state !== 'running') AC.resume(); }, true));   // 아이폰: 장이 바뀌면 다시 눌러야 소리가 나옴
 function initAudio(){ AC = new (window.AudioContext || window.webkitAudioContext)(); }
 /** 짧은 삑 소리 하나 */
 function beep(f, dur = .05, type = 'square', vol = .04){
@@ -372,7 +374,7 @@ const EV = {
 async function handleTags(tags){
   const m = {}; (tags || []).forEach(t => { const i = t.indexOf(':'); if(i < 0) m[t.trim()] = true; else m[t.slice(0, i).trim()] = t.slice(i + 1).trim(); });
   if(m.glitch !== undefined) S.glitch = +m.glitch;
-  if(m.battle) await battle(+m.battle, m.words);
+  if(m.battle){ G?.save('battle' + +m.battle); await battle(+m.battle, m.words); }
   if(m.ev && EV[m.ev]) await EV[m.ev]();
   return m;
 }
@@ -401,25 +403,27 @@ async function run(){
 async function ending(){
   S.walk = true; S.hold = true; while(S.walk !== 'done') await sleep(50);
   SFX.door(); const e = $('end'); e.style.display = 'grid'; await sleep(50); e.style.opacity = 1;
+  if(G){ await sleep(4000); G.next(); }
 }
 async function load(){
   let r = await fetch('v4-ch1.ink').catch(() => null);   // 비공개 아티팩트: 같은 폴더
   if(!r || !r.ok) r = await fetch(INK_URL);               // 레포: 비밀 폴더
   const c = new inkjs.Compiler(await r.text()); story = c.Compile();
   if(c.errors.length) throw new Error(c.errors.join('\n'));
-  if(Q.get('knot')) story.ChoosePathString(Q.get('knot'));   // 확인용: ?knot=battle1
+  if(AT) story.ChoosePathString(AT);   // 확인용: ?knot=battle1
 }
-const ready = load().catch(e => { $('loaderr').textContent = '불러오기 실패: ' + e.message + '\n(builds/digital-circus 폴더를 서버 루트로 열어야 대본을 읽을 수 있어)'; });
+const ready = load().catch(e => { $('loaderr').textContent = '불러오기 실패: ' + e.message + '\n(builds/digital-circus 폴더를 서버 루트로 열어야 대본을 읽을 수 있어)'; G?.ready(); });
 fit(); requestAnimationFrame(loop);
 /** 폰이면 전체 화면 + 가로 고정 시도 (안드로이드 크롬만 됨, 안 되면 CSS 회전이 대신함) */
 function landscape(){ if(!matchMedia('(pointer:coarse)').matches) return; document.documentElement.requestFullscreen?.()?.then(() => screen.orientation?.lock?.('landscape')).catch(() => {}); }
 /** 난이도 바꾸기 */
 function setDiff(n){ dname = n; D = DIFF[n]; S.hp = D.hp; }   // 체력도 맞춰야 시작부터 몸이 깨져 보이지 않음
 document.querySelectorAll('#start button').forEach(b => b.addEventListener('pointerup', async () => {
-  setDiff(b.dataset.d); initAudio(); landscape(); $('start').style.display = 'none'; await ready; if(!story) return;
-  if(Q.get('knot')){ $('screen').classList.remove('off'); S.people = S.hold = true; S.nuri = 1; }
+  setDiff(b.dataset.d); initAudio(); landscape(); $('start').style.display = 'none'; await ready; if(!story) return; G?.ready();
+  if(AT){ $('screen').classList.remove('off'); S.people = S.hold = true; S.nuri = 1; }
   await run();
 }));
+if(G) document.querySelector(`#start [data-d=${G.diff}]`).dispatchEvent(new PointerEvent('pointerup'));
 </script>
 </body>
 </html>

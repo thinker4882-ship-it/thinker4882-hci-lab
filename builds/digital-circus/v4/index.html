@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>낙원 서비스</title>
+<meta name="claude:search" content="낙원 서비스. 브라우저에서 하는 한국어 1인칭 이야기 게임으로, 0장부터 3장까지 이어서 한다. 첫 화면은 밤 버스 그림이고 처음부터, 이어하기, 난이도를 고른다. 폰은 가로 화면, 소리가 난다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- 고운바탕(Google Fonts, OFL): 결말 자막과 같은 글꼴 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#000;color:#f2ede2;overflow:hidden;font-family:'Gowun Batang',serif;word-break:keep-all}
+  #menu,#cover,#game{position:fixed;inset:0;width:100%;height:100%;border:0}
+  #menu{overflow:auto;background:linear-gradient(90deg,rgba(6,7,12,.92),rgba(6,7,12,.55) 55%,rgba(6,7,12,.15)),url(img/bg-bus.jpg) center/cover;display:flex;padding:clamp(20px,6vh,64px) clamp(24px,7vw,96px)}
+  #menu>div{margin:auto 0 0}
+  h1{margin:0 0 clamp(12px,4vh,36px);font-size:clamp(34px,11vmin,76px);line-height:1.1;letter-spacing:.06em}
+  button{display:block;min-height:44px;padding:4px 14px;margin-left:-14px;background:none;border:0;border-left:3px solid transparent;color:inherit;font:inherit;font-size:clamp(18px,3.4vmin,24px);text-align:left;cursor:pointer}
+  button:focus{border-color:#f0b81e;color:#ffd35c;outline:none}
+  small{font-size:.75em;opacity:.75;margin-left:.6em}
+  p{margin:10px 0 0;font-size:14px;opacity:.75;max-width:34em}
+  #test{display:flex}
+  [hidden]{display:none!important}
+  #cover{display:grid;place-items:center;background:#000;font-size:15px;transition:opacity .8s}
+  #cover.off{opacity:0;pointer-events:none}
+  #cover span{opacity:0;animation:late .6s 1.5s forwards}
+  @keyframes late{to{opacity:.6}}
+</style>
+</head>
+<body>
+<iframe id="game" title="낙원 서비스" allow="autoplay; fullscreen" hidden></iframe>
+<div id="menu"><div>
+  <h1>낙원 서비스</h1>
+  <div id="main"><button id="cont" hidden>이어하기<small></small></button><button id="fresh">처음부터</button><p>소리가 나요. 폰은 가로로 들어 주세요.</p></div>
+  <div id="diff" hidden><button data-d="easy">EASY</button><button data-d="medium">MEDIUM</button><button data-d="hard">HARD</button><button id="back">뒤로</button><p>피하는 장면의 난이도예요. 막히면 게임 중에도 낮출 수 있어요.<span id="lose"> 이어하던 곳은 지워져요.</span></p></div>
+  <div id="test" hidden></div>
+</div></div>
+<div id="cover" class="off"><span>불러오는 중</span></div>
+<script>
+{
+/* 네 장을 하나로 잇는 껍데기: 첫 화면 · 난이도 · 장 넘기기 · 이어하기. 장 파일은 창(iframe) 안에서 돌고 parent.GAME으로 이야기함 */
+const $ = id => document.getElementById(id), KEY = 'nakwon-save';
+const FILES = ['ch0.html', 'ch1.html', 'ch2.html', 'ch3-play.html'];
+let mem = null;   // 브라우저 저장이 막혀 있어도 이번 판은 이어지게
+try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && FILES[s.ch]) mem = s; }catch{}
+/** 지금 자리 저장 (null이면 지움) */
+function store(s){ mem = s; try{ s ? localStorage.setItem(KEY, JSON.stringify(s)) : localStorage.removeItem(KEY); }catch{} }
+/** 장 열기. s = {ch 장, at 장 안의 자리, diff 난이도, data 그 자리의 상태} */
+function open(s){
+  store(s); $('cover').classList.remove('off'); $('menu').hidden = true;
+  const old = $('game'), f = old.cloneNode(); f.hidden = false; f.onload = () => f.focus(); f.src = FILES[s.ch]; old.replaceWith(f);   // 새 창으로 갈아 끼움: 앞 장 소리·메모리가 같이 사라짐
+}
+/** 첫 화면 */
+function menu(){
+  $('game').src = 'about:blank'; $('game').hidden = true; $('cover').classList.add('off'); $('menu').hidden = $('main').hidden = false; $('diff').hidden = true;
+  $('cont').hidden = $('lose').hidden = !mem; if(mem) $('cont').lastChild.textContent = mem.ch + '장';
+  (mem ? $('cont') : $('fresh')).focus();
+}
+/** 폰이면 전체 화면 + 가로 고정 시도 (안 되면 장마다 화면을 돌려 줌) */
+function landscape(){ if(matchMedia('(pointer:coarse)').matches) document.documentElement.requestFullscreen?.()?.then(() => screen.orientation?.lock?.('landscape')).catch(() => {}); }
+/** 장 파일이 부르는 것들 */
+window.GAME = {
+  get at(){ return mem.at; }, get data(){ return mem.data; }, get diff(){ return mem.diff; },
+  save(at, data){ store({ch: mem.ch, diff: mem.diff, at, data}); },
+  ready(){ $('cover').classList.add('off'); },
+  next(){ open({ch: mem.ch + 1, diff: mem.diff}); },
+  home(){ store(null); menu(); },
+};
+$('cont').onclick = () => { landscape(); open(mem); };
+$('fresh').onclick = () => { $('main').hidden = true; $('diff').hidden = false; document.querySelector('[data-d=medium]').focus(); };
+$('back').onclick = menu;
+document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { landscape(); open({ch: 0, diff: b.dataset.d}); });
+if(location.hash === '#test'){   // 확인용: 주소 끝에 #test를 붙이면 장마다 바로 열기
+  $('test').hidden = false; FILES.forEach((_, ch) => { const b = document.createElement('button'); b.textContent = ch + '장'; b.style.margin = 0; b.onclick = () => open({ch, diff: 'medium'}); $('test').append(b); }); }
+document.querySelectorAll('button').forEach(b => b.onpointerenter = () => b.focus());   // 불은 한 곳에만
+menu();
+}
+</script>
+</body>
+</html>

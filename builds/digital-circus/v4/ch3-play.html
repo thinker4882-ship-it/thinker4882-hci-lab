@@ -134,6 +134,7 @@
 {
 const $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
+let G = null; try{ G = parent !== self && parent.GAME || null; }catch{}   // index.html 안에서 열렸을 때만: 장 잇기·이어하기 (따로 열면 예전 그대로)
 const TOUCH = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
 if(TOUCH) document.body.classList.add('touch');
 
@@ -183,6 +184,7 @@ let cur = null;         // 지금 공간 {g, stand(x,z), tick(dt), ...}
 function dispose(g){ g.traverse(o => { if(o.geometry) o.geometry.dispose(); const ms = o.material ? [].concat(o.material) : []; ms.forEach(m => { for(const k in m) if(m[k] && m[k].isTexture) m[k].dispose(); m.dispose(); }); }); scene.remove(g); }
 /** 공간 들어가기 */
 function enter(id, opt = {}){
+  if(id !== 'circus') G?.save(id);   // 공간에 들어설 때마다 이어하기 자리
   if(cur){ dispose(cur.g); if(cur.leave) cur.leave(); }
   const g = new THREE.Group(); scene.add(g); cur = SP[id](g, opt); cur.g = g; cur.id = id;
   g.traverse(o => { if(o.isMesh && o.material.isMeshStandardMaterial && !o.userData.noShadow) o.receiveShadow = true; });
@@ -276,6 +278,7 @@ const EV = {
 
 /* ───────── 소리 (누른 뒤에만). ch3.html 35~36판 묶음 + 먹먹함(저역 필터) + 칼리오페 왈츠 ───────── */
 let AC = null, BUS = null;
+if(G) ['pointerup', 'keydown'].forEach(e => addEventListener(e, () => { if(AC && AC.state !== 'running') AC.resume(); }, true));   // 아이폰: 장이 바뀌면 다시 눌러야 소리가 나옴
 /** 울림 소리 모양 */
 function makeIR(sec){ const n = Math.max(1, AC.sampleRate * sec | 0), b = AC.createBuffer(2, n, AC.sampleRate);
   for(let c = 0; c < 2; c++){ const d = b.getChannelData(c); for(let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2); } return b; }
@@ -401,7 +404,7 @@ SP.circus = (g, opt) => {
       if(S.escaping && exitL){ exitL.intensity = 1.2 + Math.sin(performance.now() / 160) * .9; } },
     async caught(){ busy = true; waltz(true); WALTZ.rate = 1; WALTZ.det = 0; await fadeTo(async () => { me.x = SEAT[0]; me.z = SEAT[1]; me.yaw = 0; RM.m.position.set(0, 0, -1.2); });
       await knot('circus_caught'); S.run(); },
-    run(){ S.escaping = true; RM.chase = true; RM.v = .7; WALTZ.rate = .82; WALTZ.det = .06; busy = false;   // 비상구 안내는 글 대신 초록 불이 깜빡이고 지직거림. 7초 넘게 못 찾으면 그때만 작게 알려 줌
+    run(){ G?.save('escape'); S.escaping = true; RM.chase = true; RM.v = .7; WALTZ.rate = .82; WALTZ.det = .06; busy = false;   // 비상구 안내는 글 대신 초록 불이 깜빡이고 지직거림. 7초 넘게 못 찾으면 그때만 작게 알려 줌
       noise(.4, .2, 3000); clearTimeout(S.ht); S.ht = setTimeout(() => { if(S.escaping && Math.hypot(me.x - doorXZ[0], me.z - doorXZ[1]) > 6){ hint('초록 불'); setTimeout(() => hint(''), 2200); } }, 7000); },
     leave(){ RM.m = null; $('red').style.opacity = 0; }};
   EV.waltz = () => { waltz(true); WALTZ.rate = 1; WALTZ.det = 0; };
@@ -1485,7 +1488,7 @@ SP.end = () => {
   async function credits(){
     $('card').style.display = 'block'; $('logo').style.display = 'none'; const c = $('cred'); c.style.display = 'block';
     c.innerHTML = '<div><dl>' + CREDITS.map(([t, ...w]) => `<dt>${t}</dt>` + w.map(x => `<dd>${x}</dd>`).join('')).join('') + '</dl></div>';
-    const e = document.createElement('div'); e.className = 'end'; e.style.height = c.clientHeight + 'px'; e.innerHTML = '<b>끝</b><button>처음으로</button>'; e.lastChild.onclick = () => location.reload(); c.firstChild.append(e);
+    const e = document.createElement('div'); e.className = 'end'; e.style.height = c.clientHeight + 'px'; e.innerHTML = '<b>끝</b><button>처음으로</button>'; e.lastChild.onclick = () => G ? G.home() : location.reload(); c.firstChild.append(e);
     const h = c.clientHeight, H = c.firstChild.offsetHeight; if(!CALM) await c.firstChild.animate([{transform: `translateY(${h}px)`}, {transform: `translateY(${h - H}px)`}], {duration: H / h * 7000, fill: 'forwards'}).finished; }
 
   return {fog: [0x000000, 1, 2], amb: [0xffffff, 0], spawn: [0, 0, 0], stand: () => false, snd: {hum: 0}, tick(){},
@@ -1497,7 +1500,7 @@ SP.end = () => {
 
 /* ───────── 시작 ───────── */
 async function start(skip){
-  audio(); $('start').style.display = 'none'; await loadInk();
+  audio(); $('start').style.display = 'none'; try{ await loadInk(); } finally { G?.ready(); }
   if(skip === 'cloud' || skip === 'keylap'){ const o = skip === 'keylap' ? {streak: GOAL} : Q.get('anom') ? {anom: Q.get('anom'), streak: 1} : {first: true}; enter('cloud', o); $('fade').style.opacity = 0; busy = false; return; }
   if(skip === 'mart'){ enter('mart'); $('fade').style.opacity = 0; busy = false; return; }
   if(skip === 'moon'){ enter('moon'); $('fade').style.opacity = 0; await cur.intro(); return; }
@@ -1510,7 +1513,7 @@ async function start(skip){
 }
 $('go').onclick = () => start();
 document.querySelectorAll('[data-skip]').forEach(b => b.onclick = () => start(b.dataset.skip));
-if(Q.get('skip')) start(Q.get('skip'));   // 확인용: ?skip=escape · cloud(&anom=이상이름) · keylap · mart · moon · hall · end(&at=laundry|life|flyer|logo|credits)
+if(G) start(G.at); else if(Q.get('skip')) start(Q.get('skip'));   // 확인용: ?skip=escape · cloud(&anom=이상이름) · keylap · mart · moon · hall · end(&at=laundry|life|flyer|logo|credits)
 
 /* ───────── 매 프레임 ───────── */
 let last = performance.now(), stepT = 0;
