@@ -1242,25 +1242,35 @@ SP.hall = (g, opt) => {
   const W = 5.5, H = 4, ZD = 11, ZB = -13, ZS = -9.2, BZ = -10.3, pic = n => tex('img/hall/' + n);
   // ── 재료: 벽·바닥·천장·천 모두 사진 그림 (12/25, 사람만 사진 같아서 따로 놀던 것 고침) ──
   const rep = (n, rx, ry) => { const t = pic(n); t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.repeat.set(rx, ry); return t; };
-  const wall = (w, x, z, ry) => plane(g, w, H, std({map: rep('wall.jpg', w / 6, 1), color: 0xf6d2c8, roughness: .9}), x, H / 2, z, ry);
+  // 벽 그림(가로 6m)에서 아치는 .19~.40, .60~.81 자리. u = 그림에서 벽 한가운데에 올 곳, uw = 보일 폭 → 아치가 모서리에서 안 잘리게 맞춤. .5 = 아치 둘, .297 = 하나, 1 = 민무늬
+  const wall = (w, x, z, ry, u = .5, uw = w / 6, h = H) => { const t = rep('wall.jpg', uw, h / H); t.offset.set(u - uw / 2, 1 - h / H); return plane(g, w, h, std({map: t, color: 0xf6d2c8, roughness: .9}), x, H - h / 2, z, ry); };
   // 무대는 스스로 조금 빛나게: 멀리서도 눈이 먼저 감
   const glow = (n, o, k) => { const t = pic(n); return std(Object.assign({map: t, emissive: 0xffe2cc, emissiveMap: t, emissiveIntensity: k}, o)); };
   const floorT = rep('floor.jpg', 4, 11), ceilT = rep('ceil.jpg', 3, 9), CE = std({map: ceilT, color: 0xfff0e2, emissive: 0xffe6d2, emissiveMap: ceilT, emissiveIntensity: .3});
   plane(g, 2 * W, 32, std({map: floorT, roughness: .55}), 0, 0, 3, 0, -Math.PI / 2); plane(g, 2 * W, 32, CE, 0, H, 3, 0, Math.PI / 2).userData.noShadow = true;
-  wall(24, -W, -1, Math.PI / 2); wall(24, W, -1, -Math.PI / 2);
+  wall(24, -W, -1, Math.PI / 2, 2); wall(24, W, -1, -Math.PI / 2, 2);
   wall(8, -4, ZD + 4, Math.PI / 2); wall(8, 4, ZD + 4, -Math.PI / 2); wall(8, 0, ZD + 8, Math.PI);
-  for(const [z, ry] of [[ZD - .06, Math.PI], [ZD + .06, 0]]){ wall(W - .95, -(W + .95) / 2, z, ry); wall(W - .95, (W + .95) / 2, z, ry); plane(g, 1.9, H - 2.4, std({color: 0xb08a80}), 0, 2.4 + (H - 2.4) / 2, z, ry); }
+  for(const q of [-1, 1]) wall(W - .95, q * (W + .95) / 2, ZD - .06, Math.PI); wall(3.05, -2.475, ZD + .06, 0, 1, .36); wall(3.05, 2.475, ZD + .06, 0, .297, .43);   // 홀 쪽 둘 · 로비 왼쪽(사진 걸 민무늬) · 오른쪽
+  wall(1.9, 0, ZD - .06, Math.PI, 1, 1.9 / 6, H - 2.4); wall(1.9, 0, ZD + .06, 0, .975, 1.9 / 6, H - 2.4);   // 문 위
   // ── 홀 문 (나무 두 짝) ──
   const wood = std({map: ctex(128, 256, (x, w, h) => { x.fillStyle = '#6b4426'; x.fillRect(0, 0, w, h); for(let i = 0; i < 60; i++){ x.fillStyle = `rgba(30,14,6,${Math.random() * .2})`; x.fillRect(Math.random() * w, 0, 2, h); } x.strokeStyle = '#3c2412'; x.lineWidth = 5; x.strokeRect(20, 20, w - 40, 90); x.strokeRect(20, 134, w - 40, 100); }), roughness: .5});
   const gold = std({color: 0xc9a25a, metalness: .6, roughness: .35}), white = std({color: 0xcdb6aa, roughness: .7});
   const LEAF = [-1, 1].map(q => { const d = new THREE.Group(); d.position.set(q * .93, 0, ZD); g.add(d); box(d, .92, 2.38, .07, wood, -q * .46, 1.19, 0); box(d, .04, .5, .16, gold, -q * .82, 1.1, 0); return d; });
   const leaf = k => LEAF.forEach((d, i) => d.rotation.y = (i ? 1 : -1) * k * 1.7);
+  { const jamb = std({color: 0x24130a, roughness: .55}); for(const q of [-1, 1]) box(g, .13, 2.53, .2, jamb, q * .995, 1.265, ZD); box(g, 1.86, .13, .2, jamb, 0, 2.465, ZD); }   // 문틀: 문과 벽 사이 틈을 가림
   // 문에 붙은 안내 종이
   const sheet = new THREE.Mesh(new THREE.PlaneGeometry(.3, .42), std({map: ftex(180, 252, '20px "Nanum Myeongjo"', '예식안내', (x, w, h) => { x.fillStyle = '#efe8d6'; x.fillRect(0, 0, w, h); x.fillStyle = '#3a2a22'; x.textAlign = 'center'; x.font = '700 24px "Nanum Myeongjo",serif'; x.fillText('예식 안내', w / 2, 46); for(let i = 0; i < 6; i++) x.fillRect(34, 80 + i * 24, w - 68 - (i % 3) * 14, 5); })})); sheet.position.set(-.46, 1.5, .045); LEAF[1].add(sheet);
   const outM = new THREE.MeshBasicMaterial({color: 0xfff3dc, fog: false}), outP = plane(g, 1.9, 2.4, outM, 0, 1.2, ZD + .5, Math.PI); outP.visible = false; const outL = new THREE.PointLight(0xfff0d0, 0, 16, 1.2); outL.position.set(0, 1.6, ZD - .8); g.add(outL);
   // ── 로비: 결혼사진 벽, 흰 상보 접수대 ──
-  plane(g, 2.7, 1.52, std({map: pic('frames.jpg')}), -2.5, 1.75, ZD + .09, 0);
-  box(g, 1, .78, 2.6, std({color: 0xe9e4da}), 3.2, .39, ZD + 3.6); box(g, .5, .03, .66, std({color: 0x7a2028}), 3.05, .795, ZD + 3.4);
+  // 사진 한 장에서 액자 열둘만 오려 하나씩 걺 (왼쪽·위·오른쪽·아래 px, 1600×900)
+  { const F = [[103, 56, 419, 312], [470, 54, 779, 308], [844, 66, 1118, 287], [1177, 57, 1498, 311], [120, 351, 403, 579], [488, 345, 758, 563], [820, 331, 1141, 589], [1196, 348, 1478, 573], [130, 622, 390, 835], [468, 604, 774, 852], [850, 626, 1112, 839], [1195, 616, 1476, 844]],
+      k = 2.7 / 1600, P = [], T = [], I = [], bar = std({color: 0x3a2413, roughness: .6});
+    F.forEach(([l, t, r, b], i) => { const X = v => -2.5 + (v - 800) * k, Y = v => 1.75 - (v - 450) * k; box(g, (r - l) * k - .006, (b - t) * k - .006, .035, bar, X((l + r) / 2), Y((t + b) / 2), ZD + .08);
+      for(const [x, y] of [[l, b], [r, b], [r, t], [l, t]]){ P.push(X(x), Y(y), ZD + .1); T.push(x / 1600, 1 - y / 900); } I.push(...[0, 1, 2, 0, 2, 3].map(n => n + i * 4)); });
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(T, 2)); geo.setIndex(I); geo.computeVertexNormals(); g.add(new THREE.Mesh(geo, std({map: pic('frames.jpg'), roughness: .7}))); }
+  // 접수대: 바닥까지 내려온 상보 주름
+  { const fold = n => std({roughness: .95, map: ctex(1024, 128, (x, w, h) => { x.fillStyle = '#e9e4da'; x.fillRect(0, 0, w, h); for(let i = 0; i < n; i++){ const a = i * w / n, k = x.createLinearGradient(a, 0, a + w / n, 0); k.addColorStop(0, 'rgba(70,52,46,.5)'); k.addColorStop(.35, 'rgba(70,52,46,0)'); k.addColorStop(.7, 'rgba(255,255,255,.25)'); k.addColorStop(1, 'rgba(70,52,46,.4)'); x.fillStyle = k; x.fillRect(a, 10, w / n + 1, h); } x.fillStyle = 'rgba(70,52,46,.18)'; x.fillRect(0, 8, w, 3); })}), L = fold(22), E = fold(9), top = std({color: 0xe9e4da, roughness: .95});
+    box(g, 1, .78, 2.6, [L, L, top, top, E, E], 3.2, .39, ZD + 3.6); } box(g, .5, .03, .66, std({color: 0x7a2028}), 3.05, .795, ZD + 3.4);
   plane(g, .6, .44, std({map: ctex(256, 188, (x, w, h) => { x.fillStyle = '#efe6d2'; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(90,60,40,.35)'; x.fillRect(w / 2 - 2, 0, 4, h); x.fillStyle = '#4a3a30'; for(let i = 0; i < 7; i++) for(const c of [16, 144]) if(c < 100 || i < 4) x.fillRect(c, 22 + i * 22, 60 + (i * 37 % 30), 3); })}), 3.05, .815, ZD + 3.4, 0, -Math.PI / 2).rotation.z = Math.PI / 2;
   { const pen = new THREE.Mesh(new THREE.CylinderGeometry(.007, .005, .2, 6), std({color: 0x111116})); pen.position.set(2.86, .83, ZD + 3.2); pen.rotation.set(Math.PI / 2, 0, .5); g.add(pen); }
   // ── 천장 형광등: 로비는 켜져 있고, 홀은 몇 걸음 걸으면 꺼짐 ──
