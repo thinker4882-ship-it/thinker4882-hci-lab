@@ -256,8 +256,8 @@ function drawBullets(){
   });
   if(S.L > 0){ ox.fillStyle = '#0b3d1d'; ox.fillRect(0, 0, S.L, H); ox.fillRect(S.R, 0, W - S.R, H); ox.fillStyle = '#39ff7a'; ox.fillRect(S.L - 1, 0, 1, H); ox.fillRect(S.R, 0, 1, H); }
   // 버티기 막대 (로딩 막대 모양)
-  const n = 20, f = Math.min(n, S.prog * n | 0); ox.fillStyle = '#39ff7a'; ox.font = '8px "Nanum Gothic Coding",monospace';
-  ox.fillText('[' + '■'.repeat(f) + '·'.repeat(n - f) + ']', W - 118, H - 2);
+  const n = 20, f = Math.min(n, S.prog * n | 0); ox.fillStyle = ox.strokeStyle = '#39ff7a';   // 글자로 그리면 글꼴마다 폭이 달라 화면 밖으로 잘림 → 네모로
+  ox.strokeRect(W - 107.5, H - 9.5, 102, 7); for(let i = 0; i < f; i++) ox.fillRect(W - 105 + i * 5, H - 7, 4, 3);
 }
 /** 탄막 한 단계: 버티면 끝, 몸이 다 깨지면 그 단계 다시 */
 async function battle(n, ws){

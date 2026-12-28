@@ -659,6 +659,7 @@ async function yuriBack(){
 /* ───────── 이야기 순서 (첫 판) ───────── */
 const S = {step: 'arrive', done: new Set(), happy: 0, ended: false, clues: new Set(), ok: 0, shot: new Set(), xs: [], xn: 0};   // ok = ✓ 칸, xs = 지워지기 전 ✗ 사진, xn = 알아차린 뒤 ✗ 주민 사진 수
 let mode = 'field';
+const TOUCH = matchMedia('(pointer:coarse)').matches, KEY = (touch, pc) => TOUCH ? touch : pc;   // 폰엔 버튼 그림으로, PC엔 키 이름으로 안내
 function hint(t){ const h = $('hint'); h.textContent = t; h.style.display = t ? 'block' : 'none'; }
 /** 사진이 찍혔을 때 */
 async function onPhoto(id, v){
@@ -709,7 +710,7 @@ async function act(){
     await experience('stage-' + (story.variablesState['role'] || 'knight'), Math.max(40, 100 - (S.stageVisits - 1) * 20)); return; }
   if(t === 'confront'){ hint(''); await knot('confront'); if(S.win) return collapse(); return; }   // '잠깐만요'로 나오면 다시 올 수 있음
   if(t === 'room2'){ hint(''); await knot('room2'); await leaveRoom(); S.notebook = true; drawNote(); hint('광장의 하루에게 가자'); return; }   // 짚을 거리가 생긴 뒤에야 수첩이 보임 (12/5 정웅)
-  if(t === 'room'){ hint(''); await knot('room_in'); hint('📷 카메라를 들고(C) 풍경을 찍어 보자 (F)'); return; }   // 서아가 꿈꾸던 풍경을 찍다가 구석의 유리가 찍힘 (11/29 정웅: 2번)
+  if(t === 'room'){ hint(''); await knot('room_in'); hint(KEY('📷를 누르고 ⚪로 풍경을 찍어 보자', '📷 카메라를 들고(C) 풍경을 찍어 보자 (F)')); return; }   // 서아가 꿈꾸던 풍경을 찍다가 구석의 유리가 찍힘 (11/29 정웅: 2번)
   if(t === 'bench'){ me.x = BENCH.x + BENCH_F.x * .15; me.z = BENCH.z + BENCH_F.z * .15; me.yaw = Math.atan2(-BENCH_F.x, -BENCH_F.z); me.pitch = -.02; S.sit = true; }
   await knot(t); S.sit = false;
   if(t === 'yuri_again') hint('');
@@ -1149,7 +1150,7 @@ async function chase(){
   loadFaces(); RES.forEach(id => PEOPLE[id].mesh.visible = PEOPLE[id].sh.visible = false); PEOPLE.haru.mesh.visible = PEOPLE.haru.sh.visible = false; PEOPLE.yuri.mesh.visible = PEOPLE.yuri.sh.visible = false;
   $('btns').style.display = 'grid'; $('bCam').style.display = 'none'; $('gauge').style.display = 'none';
   CP[0] = new THREE.Vector3(me.x, 0, me.z); setupStage(0);
-  await knot('chase_start'); C.grace = 2.5; S.chase = true; festival(true); hint('무대 뒤로! (E·💬 밀치기)');
+  await knot('chase_start'); C.grace = 2.5; S.chase = true; festival(true); hint(KEY('무대 뒤로! (💬 밀치기)', '무대 뒤로! (E 밀치기)'));
 }
 /** 붙잡힘 → 마지막 갈림길로 */
 async function caught(){
@@ -1170,7 +1171,7 @@ function push(){
 function chaseTick(dt){
   if(!S.chase || talking) return;
   C.pushCool -= dt; C.grace = (C.grace || 0) - dt; const was = C.hidden; C.hidden = Math.hypot(me.x - HIDE.x, me.z - HIDE.z) < 1.5;
-  if(C.hidden !== was) hint(C.hidden ? '🌿 덤불 속 (가만히...)' : '무대 뒤로! (E·💬 밀치기)');
+  if(C.hidden !== was) hint(C.hidden ? '🌿 덤불 속 (가만히...)' : KEY('무대 뒤로! (💬 밀치기)', '무대 뒤로! (E 밀치기)'));
   let near = false;
   for(const c of CH){ if(!c.on) continue; const m = c.p.mesh.position, d = Math.hypot(me.x - m.x, me.z - m.z);
     if(c.kb && c.kb.t > 0){ c.kb.t -= dt; c.p.place(m.x + c.kb.vx * dt, m.z + c.kb.vz * dt); c.kb.vx *= .9; c.kb.vz *= .9; }
@@ -1191,7 +1192,7 @@ function chaseTick(dt){
     if(d < 2.4) near = true;
     if(d < .85 && !C.hidden && C.grace <= 0) return caught();
   }
-  $('prompt').style.display = near ? 'block' : 'none'; if(near) $('prompt').textContent = 'E · 💬  밀치기';
+  $('prompt').style.display = near ? 'block' : 'none'; if(near) $('prompt').textContent = KEY('💬  밀치기', 'E · 밀치기');
   const dmin = Math.min(99, ...CH.filter(c => c.on && c.kind !== 'wall').map(c => Math.hypot(me.x - c.p.mesh.position.x, me.z - c.p.mesh.position.z)));
   $('glitch').style.opacity = dmin < 7 ? (7 - dmin) / 7 * .55 : 0;
   C.step = (C.step || 0) - dt; if(dmin < 10 && C.step <= 0){ tone(70 + Math.random() * 20, .08, 'triangle', .06); C.step = .2 + dmin * .05; }   // 다가올수록 발소리가 빨라짐
@@ -1397,7 +1398,7 @@ function loop(now){
   chaseTick(dt); if(S.under) underTick(dt, t);
   if(camOn) document.querySelector('#vf .ring').classList.toggle('lock', !!subject());
   const nt = !talking && mode === 'field' ? nearTarget() : null; const pr = $('prompt');
-  if(!S.chase) pr.style.display = nt ? 'block' : 'none'; if(nt) pr.textContent = ({resort: 'E · 💬  문 열기', stage: 'E · 💬  무대에 오르기', bench: 'E · 💬  앉기', room: 'E · 💬  들어가기', room2: 'E · 💬  들어가기'})[nt] || 'E · 💬  말 걸기';
+  if(!S.chase) pr.style.display = nt ? 'block' : 'none'; if(nt) pr.textContent = KEY('💬  ', 'E · ') + (({resort: '문 열기', stage: '무대에 오르기', bench: '앉기', room: '들어가기', room2: '들어가기'})[nt] || '말 걸기');
   if(S.under || S.out) cam.position.y = 1.6 + me.jy;
   if(S.out) outTick();
   renderer.render(S.out ? OUT : S.under ? UG : scene, cam); requestAnimationFrame(loop);
@@ -1436,7 +1437,7 @@ $('start').addEventListener('pointerup', async () => {
     if(JUMP16 === 2 || SK === 'under'){ goUnder(); return knot('under_in'); } return chase(); }
   if(SK === 'collapse' || JUMP15){ EV.sunset(); S.step = 'evidence'; PEOPLE.haru.place(me.x - Math.sin(me.yaw) * 3, me.z - Math.cos(me.yaw) * 3); return collapse(); }   // 확인용: 대면 끝 다음부터 (?dp=N 이면 N단계부터)
   if(SK === 'roam'){ gotCam = true; $('btns').style.display = 'grid'; S.step = 'roam'; return; }   // 확인용
-  me.yaw = 0; await knot('arrive'); S.step = 'shoot_haru'; hint('📷 카메라를 들고(C) 하루를 찍어 보자 (F)');
+  me.yaw = 0; await knot('arrive'); S.step = 'shoot_haru'; hint(KEY('📷를 누르고 ⚪로 하루를 찍어 보자', '📷 카메라를 들고(C) 하루를 찍어 보자 (F) · 걷기 WASD · 끌어서 둘러보기'));
 });
 </script>
 </body>

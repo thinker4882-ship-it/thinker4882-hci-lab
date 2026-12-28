@@ -109,7 +109,7 @@
   <div class="ui" id="help">W·S 앞뒤 · A·D 돌기 · 끌어서 둘러보기<br>E 열기·살펴보기 · 스페이스 대사 넘기기</div>
   <div class="ui" id="prompt"></div>
   <div class="ui" id="pad"><span></span><button data-k="f">▲</button><span></span><button data-k="l">◀</button><button data-k="b">▼</button><button data-k="r">▶</button></div>
-  <button class="ui" id="ebtn">E</button>
+  <button class="ui" id="ebtn" aria-label="살펴보기">✋</button>
   <button class="ui" id="jbtn">뛰기</button>
   <div class="ui" id="tk" role="img" aria-label="기차표 조각"><span>지</span><span>구</span><span>행</span></div>
   <div class="ui" id="talk"><span id="who"></span><div id="line"></div><div id="next">▼</div></div>
@@ -1526,7 +1526,7 @@ function frame(t){ requestAnimationFrame(frame); const dt = Math.min(.05, (t - l
   cam.rotation.set(0, 0, 0); cam.rotateY(me.yaw); cam.rotateX(me.pitch); if(cur.shot) cur.shot(cam);   // shot: 연출 장면의 카메라
   if(cur.tick) cur.tick(dt);
   if(RM.m) face(RM.m);
-  const n = $('prompt').dataset.t ? {label: $('prompt').dataset.t} : !busy && !cur.air && cur.near && cur.near(); $('prompt').style.display = n ? 'block' : 'none'; if(n) $('prompt').textContent = TOUCH && n.label.startsWith('E · ') ? n.label.slice(4) + ' (E 버튼)' : n.label;
+  const n = $('prompt').dataset.t ? {label: $('prompt').dataset.t} : !busy && !cur.air && cur.near && cur.near(); $('prompt').style.display = n ? 'block' : 'none'; if(n) $('prompt').textContent = TOUCH && n.label.startsWith('E · ') ? '✋ ' + n.label.slice(4) : n.label;
   renderer.render(scene, cam);
   if(KS.children.length){ r2.render(KS, cam); } else if(cv2.dataset.on){ r2.clear(); }
   cv2.dataset.on = KS.children.length ? '1' : '';
