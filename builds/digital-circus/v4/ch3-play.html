@@ -174,6 +174,20 @@ function box(grp, w, h, d, mat, x, y, z){ const m = new THREE.Mesh(new THREE.Box
 function plane(grp, w, h, mat, x, y, z, ry = 0, rx = 0){ const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); grp.add(m); return m; }
 /** 무료 모델(Poly Haven CC0) 하나 불러오기. 아티팩트가 .gltf/.bin을 못 내줘서 버퍼를 넣은 .json (models/LICENSE.txt) */
 const gltf = id => new Promise(ok => new THREE.GLTFLoader().load(`models/${id}/${id}.json`, g => ok(g.scene), undefined, () => ok(null)));
+/** 관객 모형 (서커스·복도): 블렌더로 만든 앉은 마네킹 셋 + 팔 세 자세 (tools/blender_audience.py). 이름 → 모양. *_c = 옷(사람마다 색), *_r = 나머지, *_h = 머리(목이 원점). 앞 = -z */
+let AUD = null;
+const loadAud = () => new Promise(ok => new THREE.GLTFLoader().load('models/audience.json', r => { AUD = {}; r.scene.traverse(o => { if(o.isMesh) AUD[o.name] = o.geometry; });
+  AUD.mask = new THREE.SphereGeometry(1, 12, 10, Math.PI * 1.5 - 1.05, 2.1, Math.PI / 2 - 1.1, 2.15).scale(.099, .132, .118).translate(0, .117, -.012); ok(); }, undefined, () => ok()));   // 얼굴에 둥글게 덮이는 가면
+const audMats = () => ({c: std({roughness: .9}), r: std({vertexColors: true, roughness: .6}), m: new THREE.MeshBasicMaterial({map: maskTex(), transparent: true, alphaTest: .4})});
+/** 관객 가면 그림 */
+function maskTex(){ return ctex(256, 256, (x, w, h) => { const E = (cx, cy, a, b, c, ...arc) => { x.fillStyle = c; x.beginPath(); x.ellipse(cx, cy, a, b, 0, ...(arc.length ? arc : [0, 7])); x.fill(); };
+  const base = x.createRadialGradient(128, 105, 30, 128, 128, 135); base.addColorStop(0, '#f6f0e6'); base.addColorStop(1, '#bdb0a0'); E(128, 128, 122, 126, base);
+  [66, 190].forEach(cx => { const k = x.createRadialGradient(cx, 150, 3, cx, 150, 30); k.addColorStop(0, 'rgba(196,72,64,.55)'); k.addColorStop(1, 'rgba(196,72,64,0)'); E(cx, 150, 30, 30, k); });
+  [[80, 1], [176, -1]].forEach(([cx, s]) => { E(cx, 112, 25, 17, '#14100f', Math.PI, 0); E(cx, 114, 22, 8, '#e6dccd', Math.PI, 0);   // 웃느라 감긴 눈
+    x.strokeStyle = '#4a3a32'; x.lineWidth = 5; x.lineCap = 'round'; x.beginPath(); x.moveTo(cx - 24, 80 + (s > 0 ? 3 : -3)); x.quadraticCurveTo(cx, 62, cx + 24, 80 - (s > 0 ? 3 : -3)); x.stroke(); });
+  x.fillStyle = 'rgba(120,96,80,.35)'; x.beginPath(); x.moveTo(124, 112); x.lineTo(116, 146); x.quadraticCurveTo(128, 154, 140, 146); x.lineTo(132, 112); x.fill();
+  x.beginPath(); x.moveTo(62, 162); x.quadraticCurveTo(128, 186, 194, 162); x.quadraticCurveTo(128, 246, 62, 162); x.fillStyle = '#8e2320'; x.fill();
+  x.beginPath(); x.moveTo(74, 170); x.quadraticCurveTo(128, 190, 182, 170); x.quadraticCurveTo(128, 226, 74, 170); x.fillStyle = '#160b0a'; x.fill(); }); }
 /** 판 그림이 늘 나를 보게 (단장) */
 const face = m => { m.rotation.y = Math.atan2(cam.position.x - m.position.x, cam.position.z - m.position.z); };
 
@@ -362,22 +376,28 @@ SP.circus = (g, opt) => {
   const bulbM = new THREE.MeshBasicMaterial({color: 0xffe2a0}), bulbG = new THREE.SphereGeometry(.07, 6, 4);
   for(let a = 0; a < 24; a++) for(let t = .08; t < 1; t += .12){ const ang = a / 24 * Math.PI * 2, r = R * (1 - t) * .96, y = HW + 7 * t - 1.2 * Math.sin(t * Math.PI);
     const b = new THREE.Mesh(bulbG, bulbM); b.position.set(Math.sin(ang) * r, y, Math.cos(ang) * r); g.add(b); }
-  // 관객석: 계단식 긴 의자 + 가면 쓴 마네킹 (앉은 채 고개만 돌아감)
-  const benchM = std({color: 0x4a2a2a, roughness: .8}), maskT = ctex(128, 128, (x, w, h) => { x.fillStyle = '#efe9e0'; x.beginPath(); x.ellipse(64, 64, 50, 60, 0, 0, 7); x.fill();
-    x.fillStyle = '#111'; [[44, 54], [84, 54]].forEach(([cx, cy]) => { x.beginPath(); x.ellipse(cx, cy, 10, 6, 0, Math.PI, 0); x.fill(); });
-    x.beginPath(); x.moveTo(36, 78); x.quadraticCurveTo(64, 112, 92, 78); x.quadraticCurveTo(64, 96, 36, 78); x.fill(); });
-  const maskM = new THREE.MeshBasicMaterial({map: maskT, transparent: true, alphaTest: .4}), bodyM = std({color: 0xe9e1d6, roughness: .35}), suitM = std({color: 0x2a2630, roughness: .7});
-  const HEADS = [];
+  // 관객석: 계단식 바닥 + 긴 의자 + 가면 쓴 마네킹. 같은 모양은 한 번에 그려서(InstancedMesh) 폰 부담이 적음
+  const M4 = new THREE.Object3D(), M5 = new THREE.Object3D(); M4.add(M5); M4.rotation.order = 'YXZ';
+  const many = (geo, mat, n) => { const m = new THREE.InstancedMesh(geo, mat, n); m.frustumCulled = false; g.add(m); return m; };
+  const HEADS = [], SEATS = [], DECK = [];
   for(let row = 0; row < 4; row++){ const r = BAND[0] + .5 + row * 1.9, y = row * .55, da = (A1 - A0) / 24;
-    for(let a = A0 + da / 2; a < A1; a += da){ const s = new THREE.Mesh(new THREE.BoxGeometry(r * da + .02, .45, .7), benchM); s.position.set(-Math.sin(a) * r, y + .22, Math.cos(a) * r); s.rotation.y = -a; g.add(s); }
+    for(let a = A0 + da / 2; a < A1; a += da){ SEATS.push([a, r, y + .4, r * da + .02, .1, .62], [a, r + .05, y + .18, r * da + .02, .36, .4]); if(row) DECK.push([a, r, y / 2, (r + .95) * da + .02, y, 1.9]); }
     for(let a = A0 + .06; a < A1 - .03; a += .12 * 8.4 / r){ if(row === 0 && Math.abs(a) < .14) continue;   // 우리 둘 자리는 비움 · 폰 그리기 부담 때문에 관객 약 150명
       if(Math.random() < .06) continue;
-      const p = new THREE.Group(); p.position.set(-Math.sin(a) * r, y + .45, Math.cos(a) * r); p.rotation.y = -a; g.add(p);   // 몸은 무대(원점) 쪽
-      const torso = new THREE.Mesh(new THREE.CylinderGeometry(.15, .18, .62, 8), Math.random() < .5 ? suitM : bodyM); torso.position.y = .31; p.add(torso);
-      const hd = new THREE.Group(); hd.position.y = .78; p.add(hd); hd.userData.base = a;
-      const sk = new THREE.Mesh(new THREE.SphereGeometry(.12, 10, 8), bodyM); sk.scale.set(.95, 1.2, 1); hd.add(sk);
-      const mk = new THREE.Mesh(new THREE.PlaneGeometry(.21, .25), maskM); mk.position.set(0, 0, -.125); mk.rotation.y = Math.PI; hd.add(mk);   // 무대(-z 쪽 = 원점 쪽)를 봄
-      HEADS.push({hd, p}); } }
+      HEADS.push({x: -Math.sin(a) * r, y: y + .45, z: Math.cos(a) * r, ry: -a, hr: 0, s: .94 + Math.random() * .1, t: ['man', 'woman', 'old'][Math.random() * 2.6 | 0]}); } }
+  for(const [list, col] of [[SEATS, 0x5a3230], [DECK, 0x3a2220]]){ const m = many(new THREE.BoxGeometry(1, 1, 1), std({color: col, roughness: .85}), list.length);
+    list.forEach(([a, r, y, w, h, d], i) => { M4.position.set(-Math.sin(a) * r, y, Math.cos(a) * r); M4.rotation.y = -a; M4.scale.set(w, h, d); M4.updateMatrix(); m.setMatrixAt(i, M4.matrix); }); }
+  const COATS = {man: [0x2c3038, 0x3a332e, 0x28333f, 0x4a4238, 0x33302f], woman: [0x7a3430, 0x8a6a34, 0x3f5a50, 0x8c7a6a, 0x5a3f58], old: [0x5a4a34, 0x46503e, 0x64403a, 0x4c4a50]}, ARMS = {}, HM = {};
+  /** 머리 자리 다시 놓기 (고개가 돌아갈 때) */
+  const heads = () => { for(const h of HEADS){ M4.position.set(h.x, h.y, h.z); M4.rotation.y = h.ry; M4.scale.setScalar(h.s); M5.position.set(0, .68, 0); M5.rotation.y = h.hr; M4.updateMatrixWorld(); HM[h.t].setMatrixAt(h.i, M5.matrixWorld); HM.mask.setMatrixAt(h.k, M5.matrixWorld); }
+    for(const k in HM) HM[k].instanceMatrix.needsUpdate = true; };
+  /** 팔 자세: lap 무릎 · open 벌림 · shut 맞댐 (모두 한꺼번에) */
+  const arms = k => { for(const p in ARMS) ARMS[p].forEach(m => m.visible = p === k); };
+  if(AUD){ const mt = audMats(), col = new THREE.Color(), put = (m, list, tint) => list.forEach((h, i) => { M4.position.set(h.x, h.y, h.z); M4.rotation.y = h.ry; M4.scale.setScalar(h.s); M4.updateMatrix(); m.setMatrixAt(i, M4.matrix); if(tint) m.setColorAt(i, col.setHex(h.c).convertSRGBToLinear()); });
+    HEADS.forEach((h, k) => { h.k = k; const C = COATS[h.t]; h.c = C[Math.random() * C.length | 0]; });
+    for(const t in COATS){ const L = HEADS.filter(h => h.t === t); L.forEach((h, i) => h.i = i); put(many(AUD[t + '_c'], mt.c, L.length), L, true); put(many(AUD[t + '_r'], mt.r, L.length), L); HM[t] = many(AUD[t + '_h'], mt.r, L.length); }
+    for(const p of ['lap', 'open', 'shut']){ ARMS[p] = [many(AUD[`arm_${p}_c`], mt.c, HEADS.length), many(AUD[`arm_${p}_r`], mt.r, HEADS.length)]; put(ARMS[p][0], HEADS, true); put(ARMS[p][1], HEADS); }
+    HM.mask = many(AUD.mask, mt.m, HEADS.length); heads(); arms('lap'); }
   // 비상구: 천막 옆, 관객석 밖. 초록 표지 (2장 그림, 글자 없음)
   { const g2 = new THREE.Group(); g2.position.set(doorXZ[0] * 1.03, 0, doorXZ[1] * 1.03); g2.rotation.y = Math.atan2(-doorXZ[0], -doorXZ[1]); g.add(g2);
     box(g2, 1.5, 2.3, .1, std({color: 0x3a3a40, metalness: .5, roughness: .5}), 0, 1.15, 0);
@@ -397,8 +417,7 @@ SP.circus = (g, opt) => {
   const S = {fog: [0x1a0c0c, 14, 40], amb: [0xffd8b0, .35], tone: 1.1, spawn: [SEAT[0], SEAT[1], 0], snd: {hum: .004, verb: [1.6, .2]}, stand,
     near(){ if(!RM.chase && !S.escaping) return null; if(Math.hypot(me.x - doorXZ[0], me.z - doorXZ[1]) < 1.8) return {label: 'E · 비상구 열기', go: () => S.out()}; return null; },
     async out(){ RM.chase = false; S.escaping = false; flick(); await knot('circus_door'); waltz(false); await fadeTo(async () => { enter('cloud', {first: true}); }); busy = false; },
-    tick(dt){ if(tHeads) for(const h of HEADS){ const wp = h.p.position, ta = Math.atan2(wp.x - me.x, wp.z - me.z) - h.p.rotation.y;   // 고개만 나를 따라옴 (몸은 무대를 향한 채)
-        const cur2 = h.hd.rotation.y, d = Math.atan2(Math.sin(ta - cur2), Math.cos(ta - cur2)); h.hd.rotation.y += Math.max(-1.6, Math.min(1.6, d)) * dt * 1.4; }
+    tick(dt){ if(tHeads) { for(const h of HEADS){ const ta = Math.atan2(h.x - me.x, h.z - me.z) - h.ry, d = Math.atan2(Math.sin(ta - h.hr), Math.cos(ta - h.hr)); h.hr += Math.max(-1.6, Math.min(1.6, d)) * dt * 1.4; } if(AUD) heads(); }   // 고개만 나를 따라옴 (몸은 무대를 향한 채)
       if(S.escaping){ RM.v = Math.min(2.0, RM.v + dt * .15); chaseTick(dt, () => S.caught()); }
       else if(RM.chase && RM.m){ const m = RM.m.position, dx = me.x - m.x, dz = me.z - m.z, d = Math.hypot(dx, dz); if(d > 3){ m.x += dx / d * RM.v * dt; m.z += dz / d * RM.v * dt; } }
       if(S.escaping && exitL){ exitL.intensity = 1.2 + Math.sin(performance.now() / 160) * .9; } },
@@ -408,12 +427,12 @@ SP.circus = (g, opt) => {
       noise(.4, .2, 3000); clearTimeout(S.ht); S.ht = setTimeout(() => { if(S.escaping && Math.hypot(me.x - doorXZ[0], me.z - doorXZ[1]) > 6){ hint('초록 불'); setTimeout(() => hint(''), 2200); } }, 7000); },
     leave(){ RM.m = null; $('red').style.opacity = 0; }};
   EV.waltz = () => { waltz(true); WALTZ.rate = 1; WALTZ.det = 0; };
-  EV.clap = async () => { for(let i = 0; i < 8; i++){ noise(.09, .5, 2400); noise(.06, .35, 1300); await sleep(i % 2 ? 380 : 300); } };   // 수백 명이 한 사람처럼 같은 박자
+  EV.clap = async () => { arms('open'); await sleep(260); for(let i = 0; i < 8; i++){ noise(.09, .5, 2400); noise(.06, .35, 1300); arms('shut'); await sleep(130); arms('open'); await sleep(i % 2 ? 250 : 170); } arms('lap'); };   // 수백 명이 한 사람처럼 같은 박자
   EV.spot_ring = () => { spot.intensity = 2.2; warm.intensity = .35; RM.m.visible = true; tone(110, 1.2, 'sawtooth', .03); };
   EV.spot_us = () => { spotUs.intensity = 2.4; noise(.3, .3, 600); };
   EV.laugh = async () => { for(let i = 0; i < 5; i++){ noise(.12, .45, 900); noise(.1, .3, 500); await sleep(210); } await sleep(500); };   // 수백 명이 한 사람처럼 같은 박자로 웃음
   // 12/19 정웅: '다들 우리 쳐다봐'를 말로 하지 말고 장면으로 → 웃음이 뚝 끊기고, 가면 수백 개가 한 번에 딱 나를 봄 (짧고 마른 소리 한 번)
-  EV.heads = async () => { waltz(false); await sleep(900); for(const h of HEADS){ const wp = h.p.position; h.hd.rotation.y = Math.atan2(wp.x - me.x, wp.z - me.z) - h.p.rotation.y; }
+  EV.heads = async () => { waltz(false); await sleep(900); for(const h of HEADS) h.hr = Math.atan2(h.x - me.x, h.z - me.z) - h.ry; if(AUD) heads();
     tHeads = true; noise(.25, .55, 380); noise(.18, .3, 2600); await sleep(1600); };
   EV.approach = async () => { RM.chase = true; RM.v = .45; await sleep(1200); };   // 단장이 무대에서 우리 쪽으로 걸어 내려옴 (아직 못 잡음: S.escaping 전엔 chaseTick 안 돎 → tick에서 따로 걷게)
   EV.escape = () => { spot.color.set(0xff3030); spot.intensity = 1.4; spotUs.intensity = 0; warm.color.set(0xff4020); warm.intensity = .5; waltz(true); S.run(); };
@@ -502,16 +521,15 @@ SP.cloud = (g, opt) => {
     x.font = '21px serif'; ['이 층에서 평소와 다른 것을', '보셨다면, 들어오신 문으로', '돌아가 주십시오.', '', '다른 것이 없다면', '끝의 문으로 나가 주십시오.', '', `11층에 이르시면`, '출구가 열립니다.'].forEach((t, i) => x.fillText(t, w / 2, 130 + i * 34));
     x.font = 'italic 18px serif'; x.fillText('— 낙원 서비스', w / 2, h - 34); })}), -hw + .07, 1.55, -1.6, Math.PI / 2);
   // 의자 (이상 chair: 다리가 길어짐)
-  const chair = new THREE.Group(); chair.position.set(hw - .45, 0, -4.2); chair.rotation.y = -Math.PI / 2; g.add(chair);
+  const chair = new THREE.Group(); chair.position.set(hw - .45, 0, -4.2); chair.rotation.y = Math.PI / 2; g.add(chair);   // 등받이가 벽 쪽
   { const w = std({color: 0x6e4a32, roughness: .6}), cloth = std({color: 0x8a3a34, roughness: .9}), leg = A('chair') ? 1.25 : .42;
     for(const [lx, lz] of [[-.2, -.2], [.2, -.2], [-.2, .2], [.2, .2]]) box(chair, .04, leg, .04, w, lx, leg / 2, lz).castShadow = true;
     box(chair, .46, .08, .46, cloth, 0, leg + .04, 0).castShadow = true; box(chair, .46, .5, .05, w, 0, leg + .3, .21).castShadow = true; }
   // 이상 mannequin: 그 의자에 가면 쓴 관객이 앉아 있고 고개가 나를 따라옴
   let mq = null;
-  if(A('mannequin')){ mq = new THREE.Group(); mq.position.set(hw - .45, .46, -4.2); g.add(mq); const body = std({color: 0xe9e1d6, roughness: .35});
-    const t = new THREE.Mesh(new THREE.CylinderGeometry(.15, .18, .62, 10), std({color: 0x2a2630, roughness: .7})); t.position.y = .31; mq.add(t);
-    mq.hd = new THREE.Group(); mq.hd.position.y = .78; mq.add(mq.hd); const sk = new THREE.Mesh(new THREE.SphereGeometry(.12, 12, 10), body); sk.scale.set(.95, 1.2, 1); mq.hd.add(sk);
-    const mk = new THREE.Mesh(new THREE.PlaneGeometry(.21, .25), new THREE.MeshBasicMaterial({map: maskTex(), transparent: true, alphaTest: .4})); mk.position.z = .125; mq.hd.add(mk);
+  if(A('mannequin') && AUD){ mq = new THREE.Group(); mq.position.set(hw - .45, .46, -4.2); g.add(mq); const mt = audMats(), body = new THREE.Group(); body.rotation.y = Math.PI / 2; mq.add(body); mt.c.color.set(0x2c3038).convertSRGBToLinear();
+    for(const n of ['man_c', 'man_r', 'arm_lap_c', 'arm_lap_r']) body.add(new THREE.Mesh(AUD[n], mt[n.slice(-1)]));
+    mq.hd = new THREE.Group(); mq.hd.position.y = .68; mq.hd.rotation.y = -Math.PI / 2; mq.add(mq.hd); for(const [n, m] of [['man_h', mt.r], ['mask', mt.m]]){ const h = new THREE.Mesh(AUD[n], m); h.rotation.y = Math.PI; mq.hd.add(h); }   // hd는 +z가 앞
     mq.traverse(o => { if(o.isMesh) o.castShadow = true; }); }
   // 화분 (이상 plant: 기울어짐) Poly Haven potted_plant_02, CC0
   gltf('potted_plant_02').then(o => { if(!o || cur.g !== g) return; o.scale.setScalar(2.2); o.position.set(hw - .5, 0, -6.4); if(A('plant')){ o.rotation.z = .28; o.rotation.x = -.12; }
@@ -616,10 +634,6 @@ async function wrongFx(){ await sleep(500); for(let i = 0; i < 4; i++){ noise(.1
 /** 판에 글자 (층 번호·문패) */
 function plate(txt, W = 256, Hh = 92){ return new THREE.MeshBasicMaterial({map: ctex(W, Hh, (x, w, h) => { x.fillStyle = '#3e352e'; x.fillRect(0, 0, w, h); x.fillStyle = '#e8dcc0'; let fs = h * .5; do { x.font = `bold ${Math.round(fs)}px serif`; fs *= .9; } while(x.measureText(txt).width > w * .9); x.textAlign = 'center';   // 글자가 판보다 길면 줄임 (12/19: 1301에서 잘림)
     x.textBaseline = 'middle'; x.fillText(txt, w / 2, h / 2 + 2); })}); }
-/** 관객 가면 그림 (서커스·복도 같이 씀) */
-function maskTex(){ return ctex(128, 128, (x, w, h) => { x.fillStyle = '#efe9e0'; x.beginPath(); x.ellipse(64, 64, 50, 60, 0, 0, 7); x.fill();
-  x.fillStyle = '#111'; [[44, 54], [84, 54]].forEach(([cx, cy]) => { x.beginPath(); x.ellipse(cx, cy, 10, 6, 0, Math.PI, 0); x.fill(); });
-  x.beginPath(); x.moveTo(36, 78); x.quadraticCurveTo(64, 112, 92, 78); x.quadraticCurveTo(64, 96, 36, 78); x.fill(); }); }
 
 /* ═════════ 공간 3: 낙원마트 — 장보기 메모 (12/19 정웅 판정 뒤 다시 지음) ═════════
    규칙: 입구 카트의 메모를 읽음 → 단장을 피해 물건 4개(라면·식권·신발·동전)를 찾음 → 계산대에서 찍으면 출구 셔터가 올라감.
@@ -1500,7 +1514,7 @@ SP.end = () => {
 
 /* ───────── 시작 ───────── */
 async function start(skip){
-  audio(); $('start').style.display = 'none'; try{ await loadInk(); } finally { G?.ready(); }
+  audio(); $('start').style.display = 'none'; try{ await Promise.all([loadInk(), loadAud()]); } finally { G?.ready(); }
   if(skip === 'cloud' || skip === 'keylap'){ const o = skip === 'keylap' ? {streak: GOAL} : Q.get('anom') ? {anom: Q.get('anom'), streak: 1} : {first: true}; enter('cloud', o); $('fade').style.opacity = 0; busy = false; return; }
   if(skip === 'mart'){ enter('mart'); $('fade').style.opacity = 0; busy = false; return; }
   if(skip === 'moon'){ enter('moon'); $('fade').style.opacity = 0; await cur.intro(); return; }
